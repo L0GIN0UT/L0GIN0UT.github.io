@@ -929,16 +929,6 @@
       polyTube([q(0.022, 0.075), q(0.06, 0.045), q(0.065, 0.005)], 0.008 * s),
     ]
   }
-  // Film frame (outline, picture window, 4 perforations top and bottom), scaled by k, along direction d.
-  function filmFrame(c, d, g, k = 1) {
-    const ax = [[d[0], d[1], 0], [-d[1], d[0], 0], [0, 0, 1]]
-    const out = [
-      paint(polyTube(pts2(rect(0.22 * k, 0.15 * k)).map(([x, y, z]) => at3(c, ax, x, y, z)), 0.007 * k, 0.007 * k, true), g, 0.1, 2.5),
-      paint(plate(rect(0.15 * k, 0.075 * k), c, { axes: ax }), g, 0.15, 0.5),
-    ]
-    for (const y of [-0.057, 0.057]) for (const x of [-0.075, -0.025, 0.025, 0.075]) out.push(paint(plate(rect(0.024 * k, 0.017 * k), at3(c, ax, x * k, y * k, 0), { axes: ax }), g, 0, 7))
-    return out
-  }
   function filmReel(c, R) {
     const out = [torus(c, R, R * 0.14), disc(c, R * 0.22, [0, 0, 1])]
     for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.3; out.push(torus(add(c, [Math.cos(a) * R * 0.55, Math.sin(a) * R * 0.55, 0]), R * 0.2, R * 0.06)) }

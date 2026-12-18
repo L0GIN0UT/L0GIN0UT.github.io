@@ -430,6 +430,7 @@ dialog#brief::backdrop{background:rgba(4,4,3,.8)}
 })();
 </script>
 
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { VERT, FRAG, POINT_COLORS } from './depth-points.js';
@@ -871,7 +872,7 @@ const FORM_BY_ID = {
 };
 const formFor = (id) => FORMS[FORM_BY_ID[id]] || FORMS.lattice;
 
-/* Picked figures from shapes.js (chosen in concepts/figures.html), rendered like the lab's real-scale viewer:
+/* Picked figures from shapes.js, rendered like the lab's real-scale viewer:
    shape units ×16, the variant's yaw/pitch baked in, accent points tone 1, the rest the variant's tone ramp.
    gen() keeps the sample on its group so step() can animate it with the figure's own motion. */
 const SHAPE_UNIT = 16;
@@ -918,7 +919,7 @@ function nameForm(name) {
   };
 }
 
-/* Stack station: a constellation of the stack's marks (concepts/logo-marks.js: Simple Icons, edge-weighted points),
+/* Stack station: a constellation of the stack's marks (logo-marks.js: Simple Icons, edge-weighted points),
    one cluster per group of the stack list around Python as the hub, on a three-column grid that keeps a gap of at
    least 0.4 of a mark between marks. w: extra density, for the hub; thin dotted links run from the edge of each mark
    to the edge of its hub, along lanes clear of the other marks. The hub's lower-right shape (Python's second snake)

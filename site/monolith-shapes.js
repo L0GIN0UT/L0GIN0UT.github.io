@@ -1,4 +1,4 @@
-// Port of the CURRENT monolith figures (concepts/monolith.html, init()) for side-by-side comparison in the lab.
+// Port of the CURRENT monolith figures (monolith.html, init()), used by objects3d.js.
 // monolithItems(THREE, key) -> { items: [{ p, q:[x,y,z,w], s, g, t, ap, h }], rot: [pitch, yaw] } in page units,
 // with the same module budget (N = 2744, desktop), the same seeds and the same normalisation radius as the page.
 

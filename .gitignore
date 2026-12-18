@@ -12,12 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Raw un-decimated Meshy source GLBs (~39MB) — only public/models/*.glb
-# (the decimated output) ships to the browser. Re-run
-# scripts/decimate-models.mjs against these if you need to retune the
-# simplification ratio.
-meshy-source/
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

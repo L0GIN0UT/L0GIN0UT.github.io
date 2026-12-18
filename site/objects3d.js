@@ -1,6 +1,6 @@
 // Modular 3D project objects in the monolith language: every object is ONE instanced mesh of rounded modules
 // (cubes, flat plates, rods, tiles) with per-instance scale/orientation, visible gaps, and per-instance
-// glow + core heat exactly like concepts/monolith.html. Ideas are made for massive modular objects,
+// glow + core heat exactly like monolith.html. Ideas are made for massive modular objects,
 // not copied from the point figures.
 // OBJECTS[key] = [variant, ...]; variant = { name, note, view: { yaw, pitch }, picked?, start?, build(THREE, opts) -> { group, update(t, pointer), dispose() } }.
 // start: the animation time a page shows first when the figure arrives (the first frame of its build cycle); default 0.

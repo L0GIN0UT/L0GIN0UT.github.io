@@ -320,6 +320,7 @@ dialog.brief::backdrop{background:rgba(4,4,5,.78);backdrop-filter:blur(3px)}
 </dialog>
 
 <script src="data.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -967,7 +968,7 @@ function init() {
     heroState.C2[i] = px.col;
   });
 
-  /* figure station: the chosen figure of concepts/objects3d.js, animated by its own rig. Lite mode keeps an even
+  /* figure station: the chosen figure of objects3d.js, animated by its own rig. Lite mode keeps an even
      stride of its modules, at most the pool size, each a little larger so the outline stays closed. */
   function figureStation(key) {
     const rig = figureRig(THREE, key, { now: T().now }), keep = Math.min(1, NP / rig.n), sel = [];

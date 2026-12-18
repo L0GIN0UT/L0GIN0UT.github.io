@@ -1,4 +1,4 @@
-// Point material of the «Глубина» flight, shared with the figures lab (concepts/figures.html).
+// Point material of the «Глубина» flight.
 // VERT has a __NG__ placeholder for the number of groups.
 export const VERT = /* glsl */`
 #define NG __NG__
