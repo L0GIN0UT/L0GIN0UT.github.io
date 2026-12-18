@@ -1141,6 +1141,7 @@ function init() {
   /* ---------- layout ---------- */
   let vw = 1, vh = 1, camDist = 70;
   function resize() {
+    if (window.innerWidth < 2 || window.innerHeight < 2) return;
     vw = window.innerWidth; vh = window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowQ ? 1.25 : 1.75));
     renderer.setSize(vw, vh, false);
@@ -1163,7 +1164,7 @@ function init() {
   window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   const parallax = new THREE.Vector2();
   window.addEventListener('pointermove', (e) => {
-    ndc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
+    ndc.set(THREE.MathUtils.clamp((e.clientX / vw) * 2 - 1, -1, 1), THREE.MathUtils.clamp(-(e.clientY / vh) * 2 + 1, -1, 1));
     if (e.pointerType === 'mouse') pointerIn = true;
     if (!dragging) return;
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > slop) dragMoved = true;

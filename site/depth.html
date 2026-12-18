@@ -1272,7 +1272,7 @@ async function start() {
   const ptr = { x: 0, y: 0, sx: 0, sy: 0, seen: -99, hover: false, energy: 0 };
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = -(e.clientY / innerHeight * 2 - 1);
+    ptr.x = clamp(e.clientX / innerWidth * 2 - 1, -1, 1); ptr.y = clamp(-(e.clientY / innerHeight * 2 - 1), -1, 1);
     ptr.seen = clock; ptr.hover = true;
   }, { passive: true });
   document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) ptr.hover = false; });
@@ -1288,7 +1288,7 @@ async function start() {
   }, { passive: true });
   addEventListener('touchend', () => {
     if (!tap) return;
-    ptr.x = tap.x / innerWidth * 2 - 1; ptr.y = -(tap.y / innerHeight * 2 - 1);
+    ptr.x = clamp(tap.x / innerWidth * 2 - 1, -1, 1); ptr.y = clamp(-(tap.y / innerHeight * 2 - 1), -1, 1);
     ptr.seen = clock;
     tap = null;
   }, { passive: true });
