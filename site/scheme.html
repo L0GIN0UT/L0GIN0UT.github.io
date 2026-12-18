@@ -833,7 +833,7 @@ const RAIL_PAD = 24;
 const RW = () => W - (mobile() ? 4 : RAIL_PAD);
 function camGoal(F) {
   const s = small(), top = s ? 16 : 36, pad = s ? 8 : mobile() ? 18 : 14, padR = mobile() ? pad : RAIL_PAD, padB = s ? 8 : 44;
-  const aw = W - pad - padR, ah = H - top - padB, fitT = bb => Math.min(aw / (bb[2] - bb[0]), ah / (bb[3] - bb[1]), s ? 40 : 64);
+  const aw = Math.max(1, W - pad - padR), ah = Math.max(1, H - top - padB), fitT = bb => Math.min(aw / (bb[2] - bb[0]), ah / (bb[3] - bb[1]), s ? 40 : 64);
   const b = F.b.slice();
   let t = fitT(b);
   // labels are screen-space text: widen the bounds so the widest one stays inside the column
@@ -1959,6 +1959,7 @@ function stepPackets(dt) {
 // ---------- frame ----------
 let SORTED = [], last = 0, EDU = false;
 function frame(ts) {
+  requestAnimationFrame(frame);
   const dt = Math.min(.05, last ? (ts - last) / 1000 : .016);
   last = ts; NOW = clk();
   const kd = 1 - Math.exp(-dt * (HL ? 18 : 8));
@@ -2014,7 +2015,6 @@ function frame(ts) {
   const vg = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .85);
   vg.addColorStop(0, rgba(C.bg, 0)); vg.addColorStop(1, rgba(C.bg, .35));
   cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
-  requestAnimationFrame(frame);
 }
 
 // ---------- canvas size: backing store = CSS size × device pixels, exactly ----------
