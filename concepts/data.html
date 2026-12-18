@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тексты сайта — вычитка</title>
+<style>
+:root{--bg:#101010;--ink:#e8e6e1;--mu:#9a978f;--acc:#ff7a45;--line:#2a2a2a;--bad:#e5645a;--ok:#7fc48a}
+html{scrollbar-color:#3a3a3a var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+header{padding:28px 0 8px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:19px;margin:40px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:18px 0 4px}
+p{margin:6px 0}
+.m{color:var(--mu)}
+code{font-family:ui-monospace,monospace;font-size:13px;color:#cfccc4}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top;text-align:left}
+th{color:var(--mu);font-weight:500;font-size:13px}
+.bad{color:var(--bad)} .ok{color:var(--ok)}
+.opt{border:1px solid var(--line);padding:14px 16px;margin:10px 0}
+.opt b{font-size:18px;display:block;margin-bottom:6px}
+.opt.rec{border-color:var(--acc)}
+ol.need li{margin:8px 0}
+main.cols{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);margin-top:8px}
+main.cols section{padding:24px 24px 40px 0;min-width:0}
+main.cols section+section{padding-left:24px;border-left:1px solid var(--line)}
+h4{font:500 13px ui-monospace,monospace;color:var(--acc);margin:24px 0 8px}
+ul{margin:4px 0;padding-left:18px}
+.chips{font-family:ui-monospace,monospace;font-size:12px;color:#b9b6ad}
+.need-inline{color:var(--acc);font-family:ui-monospace,monospace;font-size:13px}
+a{color:var(--acc)}
+@media (max-width:820px){main.cols{grid-template-columns:1fr}main.cols section+section{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Тексты сайта</h1>
+  <p class="m">Источник фактов — основной сайт и ваши ответы. Правила — навыки copywriting, ru-editor и portfolio-case-study-writer. Все версии сайта берут текст из <code>concepts/data.js</code>.</p>
+</header>
+
+<h2>1. Что было не так</h2>
+<table>
+  <tr><th style="width:34%">Было</th><th style="width:34%">Стало</th><th>Почему</th></tr>
+  <tr><td class="bad">Я занимаюсь Python-разработкой и помогаю превращать сложные идеи в рабочие системы.</td><td class="ok">Пишу бэкенд на Python и довожу его до продакшена.</td><td>Первую фразу мог написать любой кандидат. «Довожу до продакшена» доказано проектом BCI Samara.</td></tr>
+  <tr><td class="bad">Собираю сервисы целиком: от схемы базы и очередей до деплоя за nginx.</td><td class="ok">Проектирую схему PostgreSQL, пишу API, настраиваю очереди и выкатываю всё в Docker за nginx.</td><td>«От X до Y» — штамп. Перечисление показывает, что именно вы делаете.</td></tr>
+  <tr><td class="bad">Захват → разбор → поиск аномалий → выдача через API.</td><td class="ok">Конвейер захватывает пакеты (PCAP), разбирает протокол, ищет аномалии и отдаёт результат через API.</td><td>Стрелки в тексте читаются как конспект. Глаголы показывают, что система делает.</td></tr>
+  <tr><td class="bad">Защиту закладываю в архитектуру, а не прикручиваю после релиза.</td><td class="ok">Учился на специалиста по информационной безопасности в СамГТУ: бакалавриат, сейчас магистратура.</td><td>Первой фразы нет на основном сайте, её дописали агенты. Это вывод, а не факт. Оставил то, что можно проверить.</td></tr>
+  <tr><td class="bad">Спокойная и понятная коммуникация. Надёжный и самостоятельный.</td><td class="ok">Убрано.</td><td>Так пишет каждый, и HR это пропускает. Если есть пример, вернём его фактом.</td></tr>
+  <tr><td class="bad">ЭМГ-управление и обратная связь (прототип, VR-кисть).</td><td class="ok">Управление VR-кистью по ЭМГ-сигналам.</td><td>Сначала результат (кисть двигается), потом метод. Медицина остаётся честной деталью.</td></tr>
+</table>
+
+<h2>2. Что ещё нужно от вас</h2>
+<ol class="need">
+  <li><b>PillPal:</b> на какой стадии? Опубликован в сторе или в разработке?</li>
+</ol>
+
+<h2>3. Текст целиком</h2>
+</div>
+<div class="wrap"><main class="cols" id="out"></main></div>
+<script src="data.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const li = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+const need = t => `<span class="need-inline">[NEED: ${t}]</span>`
+const render = (d, label) => `<section lang="${label}">
+  <h3>${esc(d.name)} · ${esc(d.nick)} <span class="m">${label.toUpperCase()}</span></h3>
+  <h4>Первый экран</h4><p class="m">${esc(d.eyebrow)}</p><p style="font-size:20px;font-weight:600">${esc(d.headline)}</p><p>${esc(d.subhead)}</p><p>${esc(d.status)}</p><p class="m">${esc(d.experience)}</p>
+  <h4>Главное для HR</h4>${li(d.summary)}
+  <h4>Цифры</h4>${d.highlights.map(h => `<p><b>${esc(h.value)}</b> ${esc(h.label)}</p>`).join('')}
+  <h4>Опыт</h4>${d.work.map(w => `<p><b>${esc(w.period)}</b> ${esc(w.place)}<br><i>${esc(w.role)}</i></p>${li(w.did)}`).join('')}
+  <h4>Обо мне</h4><p>${esc(d.about.short)}</p><p>${esc(d.about.long)}</p><p class="m">${esc(d.about.deploy)}</p>
+  <h4>Стек</h4>${d.stack.map(g => `<p><b>${esc(g.group)}:</b> ${g.items.map(esc).join(', ')}</p>`).join('')}
+  <h4>Проекты</h4>${d.projects.map(p => `<h3>${esc(p.title)}</h3><p class="m">${esc(p.context)}</p><p><i>${esc(p.role)}</i></p>${li(p.did)}<p>${p.result ? `<b>${esc(d.ui.result)}:</b> ${esc(p.result)}` : need('итог')}</p><p class="chips">${p.stack.length ? p.stack.map(esc).join(' · ') : need('стек')}</p>${p.link ? `<p><a href="${esc(p.link.href)}">${esc(p.link.label)}</a></p>` : ''}`).join('')}
+  <h4>Образование</h4>${d.education.map(e => `<p><b>${esc(e.period)}</b> ${esc(e.place)}, ${esc(e.degree)}${e.note ? `<br><span class="m">${esc(e.note)}</span>` : ''}</p>`).join('')}
+  <h4>Контакты</h4><p>${Object.values(d.contacts).map(esc).join('<br>')}</p>
+</section>`
+document.getElementById('out').innerHTML = render(SITE.ru, 'ru') + render(SITE.en, 'en')
+</script>
+</body>
+</html>

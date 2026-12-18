@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Терминал · макеты погружения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0b;--bg2:#111311;--line:#1e211d;--line2:#30342d;--tx:#e9e7e0;--mu:#9a9d93;--dim:#5f635a;--up:#93cf7c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Geologica',system-ui,sans-serif;padding:clamp(24px,6vw,80px)}
+h1{font-weight:500;font-size:clamp(28px,4vw,44px);margin:0 0 8px}
+p{color:var(--mu);margin:0 0 40px;max-width:60ch}
+ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+a{display:block;height:100%;padding:24px;border:1px solid var(--line2);background:var(--bg2);color:inherit;text-decoration:none;transition:border-color .15s}
+a:hover,a:focus-visible{border-color:var(--up);outline:0}
+.k{font:12px 'Martian Mono',monospace;color:var(--up)}
+.t{font-size:22px;margin:10px 0 6px}
+.d{color:var(--mu);font-size:15px}
+.nav{font:12px 'Martian Mono',monospace;color:var(--mu);margin-top:14px}
+</style>
+</head>
+<body>
+<h1>Терминал: погружение внутрь</h1>
+<p>Макеты одной темы. Содержание везде одинаковое, разные только идея и способ движения вглубь.</p>
+<ol>
+  <li><a href="step-into.html"><div class="k">01</div><div class="t">Step into</div><div class="d">Отладка программы «ivan»: каждый шаг уводит на уровень глубже, слева растёт стек вызовов.</div><div class="nav">скролл · клики · F10/F11</div></a></li>
+  <li><a href="ssh.html"><div class="k">02</div><div class="t">ssh внутрь меня</div><div class="d">Подключаешься к человеку и ходишь по его папкам: опыт, стек, проекты.</div><div class="nav">ввод команд · клики</div></a></li>
+  <li><a href="htop.html"><div class="k">03</div><div class="t">Процессы внутри</div><div class="d">Монитор того, что работает внутри: проекты как процессы, в каждый можно провалиться.</div><div class="nav">стрелки + Enter · клики</div></a></li>
+  <li><a href="nested.html"><div class="k">04</div><div class="t">Терминал в терминале</div><div class="d">Каждая команда открывает новое окно внутри старого, камера падает в него.</div><div class="nav">скролл</div></a></li>
+  <li><a href="dive.html"><div class="k">05</div><div class="t">Внутрь сервиса</div><div class="d">Один большой сервис «ivan-login». Камера проваливается внутрь: опыт, проекты, стек, а в каждом проекте его настоящая архитектура.</div><div class="nav">скролл · клик</div></a></li>
+  <li><a href="scrolly.html"><div class="k">06</div><div class="t">Скроллителлинг</div><div class="d">Слева обычный текст резюме, справа закреплённая схема «ivan-login». Пока читаешь, схема сама показывает то, о чём абзац: опыт, архитектуру проекта, стек.</div><div class="nav">скролл</div></a></li>
+  <li><a href="iso.html"><div class="k">07</div><div class="t">Изометрия: деплой</div><div class="d">Одна изометрическая платформа. Каждый блок текста — деплой: ненужные сервисы уходят в пол, нужные собираются слоями, общие (PostgreSQL, RabbitMQ, Nginx) стоят на месте и только перекладывают трубы.</div><div class="nav">скролл</div></a></li>
+</ol>
+</body>
+</html>

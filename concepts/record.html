@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Системы» — L0GIN0UT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECE8DF;--ink:#1C1B19;--muted:#5F5B54;--body:#D3CFC6;--body2:#C6C1B6;--key:#F4F2EC;
+  --c1:#FF5A1F;--c2:#2D5BFF;--c3:#1C1B19;--c4:#FFC21A;--c5:#9A958B;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font-family:'Golos Text',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+header.top nav{display:flex;gap:22px}
+header.top nav a{text-decoration:none}
+header.top nav a:hover{color:var(--c1)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding:24px 0 64px}
+.cover{position:relative;aspect-ratio:1;background:var(--ink);border-radius:4px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(28,27,25,.45)}
+.cover svg{position:absolute;inset:0;width:100%;height:100%}
+.cover .title{position:absolute;left:6%;bottom:5%;color:var(--paper);font-family:'Unbounded',sans-serif;font-weight:900;font-size:clamp(36px,6.4vw,92px);line-height:.85;letter-spacing:-.04em}
+.cover .tag{position:absolute;left:6%;top:6%;color:var(--paper);opacity:.7}
+.cover .side{position:absolute;right:6%;top:6%;color:var(--paper);opacity:.7}
+.rel h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,52px);line-height:1;letter-spacing:-.03em;margin:14px 0 18px}
+.z{position:relative;display:inline-block}.z::after{content:"";position:absolute;left:18%;right:18%;top:47%;height:.085em;background:currentColor;transform:rotate(-58deg)}
+.rel p{font-size:18px;line-height:1.55;margin:0 0 14px;max-width:520px}
+.rel .meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);margin:22px 0 30px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:12px;padding:16px 22px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:600;font-size:16px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:2px solid var(--c1);outline-offset:3px}
+.btn .dot{width:10px;height:10px;border-radius:50%;background:var(--c1)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);margin-left:8px}
+
+/* device */
+.device{--muted:#4A4740;margin:16px 0 96px;background:linear-gradient(180deg,var(--body),var(--body2));border-radius:22px;padding:clamp(16px,2.4vw,28px);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -2px 0 rgba(0,0,0,.08) inset,0 30px 60px -30px rgba(28,27,25,.5)}
+.dev-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,36px);align-items:stretch}
+.lcd{position:relative;background:#11120F;border-radius:10px;padding:14px 16px;min-height:150px;color:#F2EFE6;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);overflow:hidden}
+.lcd canvas{position:absolute;inset:0;width:100%;height:100%}
+.lcd .row{position:relative;display:flex;justify-content:space-between;color:#9C978C}
+.lcd .now{position:relative;font-family:'Unbounded',sans-serif;font-size:clamp(18px,2vw,26px);font-weight:700;margin-top:10px;color:#F2EFE6}
+.lcd .info{position:relative;font-size:14px;line-height:1.5;color:#C9C4B8;margin-top:6px;max-width:640px}
+.knobs{display:flex;gap:18px;align-items:center}
+.knob{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted)}
+.knob .k{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FBFAF6,#DAD6CD 60%,#BDB8AD);box-shadow:0 6px 10px -4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.12);position:relative;cursor:ns-resize;touch-action:none}
+.knob .k:focus-visible{outline:2px solid var(--c1);outline-offset:3px}
+.knob .k::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:var(--ink);transform-origin:50% 24px;transform:rotate(var(--r,0deg))}
+.knob .k.orange{background:radial-gradient(circle at 35% 30%,#FF8A5C,#FF5A1F 60%,#D8420F)}
+.knob .k.orange::after{background:#fff}
+.knob .v{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink)}
+.transport{display:flex;gap:10px;margin-top:14px}
+.tbtn{all:unset;cursor:pointer;width:52px;height:44px;border-radius:10px;background:var(--key);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #A9A499;transition:transform .08s,box-shadow .08s}
+.tbtn:active,.tbtn[aria-pressed=true]{transform:translateY(2px);box-shadow:0 1px 0 #A9A499}
+.tbtn:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.tbtn svg{width:18px;height:18px}
+
+.seq{margin-top:22px;overflow-x:auto;padding-bottom:6px}
+.seq table{border-collapse:separate;border-spacing:6px 8px;min-width:880px;width:100%}
+.seq th{text-align:left;font-weight:500;white-space:nowrap;padding-right:8px}
+.trk{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:8px}
+.trk:hover,.trk:focus-visible,.trk.sel{background:rgba(255,255,255,.5)}
+.trk .sw{width:14px;height:14px;border-radius:4px}
+.trk b{font-weight:600;font-size:14px}
+.trk small{display:block;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.mute{all:unset;cursor:pointer;width:28px;height:28px;border-radius:6px;background:var(--key);font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #A9A499}
+.mute[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.step{all:unset;cursor:pointer;display:block;width:100%;min-width:34px;height:36px;border-radius:7px;background:var(--key);box-shadow:0 3px 0 #ABA69B;transition:background .1s,transform .06s}
+.step.beat{background:#E3E0D8}
+.step.on{background:var(--c)}
+.step.ph{transform:translateY(2px);box-shadow:0 1px 0 #ABA69B;filter:brightness(1.12)}
+.step:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.steps-head td{text-align:center;color:var(--muted)}
+.steps-head td.ph{color:var(--c1)}
+.dev-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--muted)}
+
+section.block{border-top:1.5px solid var(--ink);padding:28px 0 72px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+section.block h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;margin:0;letter-spacing:-.02em}
+.tracklist{list-style:none;margin:0;padding:0}
+.tracklist li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;padding:18px 0;border-bottom:1px solid #CFCAC0}
+.tracklist .n{font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px}
+.tracklist h3{margin:0;font-size:20px;font-weight:600}
+.tracklist p{margin:8px 0 0;color:#46433E;line-height:1.55;max-width:640px}
+.tracklist .credits{margin-top:10px;color:var(--muted)}
+.tracklist .play{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);display:flex;align-items:center;justify-content:center}
+.tracklist .play:hover,.tracklist .play:focus-visible{background:var(--ink);color:var(--paper)}
+.tracklist .bonus{color:var(--muted)}
+.about p{font-size:20px;line-height:1.55;margin:0 0 16px;max-width:760px}
+.tour{list-style:none;margin:0;padding:0}
+.tour li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid #CFCAC0;font-size:17px}
+.tour .d{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.tour small{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.booking{display:flex;flex-wrap:wrap;gap:12px}
+footer{padding:36px 0 48px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .dev-top{grid-template-columns:1fr}
+  .knobs{justify-content:space-between}
+  section.block{grid-template-columns:1fr}
+  header.top nav{display:none}
+  .tour li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mono"><b>L0GIN0UT</b> records</span>
+    <nav class="mono"><a href="#device">играть</a><a href="#tracks">трек-лист</a><a href="#about">об артисте</a><a href="#tour">турне</a><a href="#booking">букинг</a></nav>
+    <span class="mono">RU / EN</span>
+  </header>
+
+  <section class="hero">
+    <div class="cover" aria-hidden="true">
+      <svg viewBox="0 0 100 100" id="art"></svg>
+      <span class="tag mono">LP · 05 треков</span>
+      <span class="side mono">сторона A</span>
+      <div class="title">СИСТЕ<br>МЫ</div>
+    </div>
+    <div class="rel">
+      <span class="mono" style="color:var(--muted)">Новый релиз · Самара · 2023 — 2026</span>
+      <h1>L<span class="z">0</span>GIN<span class="z">0</span>UT —<br>«Системы»</h1>
+      <p>Альбом Ивана Логина, Python-разработчика. Каждый трек — проект, где много частей должны играть в такт: сервисы, очереди, базы, сигналы с датчиков.</p>
+      <p>Это не метафора ради метафоры. Ниже — рабочий секвенсор: каждый проект звучит своим инструментом. Включайте.</p>
+      <div class="meta mono"><span>Python · FastAPI · Django</span><span>Docker · RabbitMQ</span><span>с 2023</span></div>
+      <button class="btn" id="heroPlay" type="button"><span class="dot"></span>Слушать альбом</button>
+      <a class="btn ghost" href="#booking">Букинг</a>
+    </div>
+  </section>
+
+  <section class="device" id="device" aria-label="Секвенсор SEQ-05">
+    <div class="dev-top">
+      <div>
+        <div class="lcd" id="lcd">
+          <canvas id="scope" aria-hidden="true"></canvas>
+          <div class="row mono"><span id="lcdTop">SEQ-05 · готов</span><span id="lcdStep">— / 16</span></div>
+          <div class="now" id="lcdNow">Выберите трек слева или нажмите ▶</div>
+          <div class="info" id="lcdInfo">Пять проектов — пять дорожек. Кликайте по клеткам, чтобы менять ритм. M — заглушить дорожку.</div>
+        </div>
+        <div class="transport">
+          <button class="tbtn" id="play" type="button" aria-label="Играть" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>
+          <button class="tbtn" id="stop" type="button" aria-label="Стоп"><svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button>
+          <button class="tbtn" id="rnd" type="button" aria-label="Случайный ритм"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h3l8 8h3M3 14h3l2-2M12 8l2-2h3M15 4l2 2-2 2M15 12l2 2-2 2"/></svg></button>
+          <button class="tbtn" id="clr" type="button" aria-label="Очистить"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+        </div>
+      </div>
+      <div class="knobs">
+        <div class="knob"><div class="k orange" id="kBpm" role="slider" tabindex="0" aria-label="Темп" aria-valuemin="70" aria-valuemax="170"></div><span class="v" id="vBpm"></span><span class="mono">темп</span></div>
+        <div class="knob"><div class="k" id="kCut" role="slider" tabindex="0" aria-label="Фильтр" aria-valuemin="0" aria-valuemax="100"></div><span class="v" id="vCut"></span><span class="mono">фильтр</span></div>
+        <div class="knob"><div class="k" id="kVol" role="slider" tabindex="0" aria-label="Громкость" aria-valuemin="0" aria-valuemax="100"></div><span class="v" id="vVol"></span><span class="mono">громк.</span></div>
+      </div>
+    </div>
+    <div class="seq"><table><tbody id="grid"></tbody></table></div>
+    <div class="dev-foot mono"><span>SEQ-05 · 5 дорожек · растёт вместе с портфолио</span><span>звук синтезируется в браузере, без сэмплов</span></div>
+  </section>
+
+  <section class="block" id="tracks">
+    <h2>Трек-лист</h2>
+    <ol class="tracklist" id="tracklist"></ol>
+  </section>
+
+  <section class="block about" id="about">
+    <h2>Об артисте</h2>
+    <div>
+      <p>Иван Логин — Python-разработчик из Самары. Любит задачи, где сначала нужно разобраться в запутанной ситуации, а потом собрать из множества частей систему, которая реально работает у людей.</p>
+      <p style="color:var(--muted)">Надёжный, самостоятельный, понятный в общении. Решения — на логике и контексте, не на догадках. В проде привык к контейнерам, nginx и осмысленному CI/CD.</p>
+    </div>
+  </section>
+
+  <section class="block" id="tour">
+    <h2>Турне</h2>
+    <ul class="tour">
+      <li><span class="d">2024 — 2026</span><span>СамГТУ · магистратура<small>Интеллектуальные средства в системах безопасности</small></span></li>
+      <li><span class="d">2023 — 2024</span><span>GeekBrains · ИТ-инженер<small>ООП, Python, Java, Linux, контейнеризация</small></span></li>
+      <li><span class="d">2020 — 2024</span><span>СамГТУ · бакалавриат<small>Информационная безопасность в промышленности</small></span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="booking">
+    <h2>Букинг</h2>
+    <div class="booking">
+      <a class="btn" href="https://t.me/L0GIN0UT"><span class="dot"></span>Telegram</a>
+      <a class="btn ghost" style="margin:0" href="mailto:ivan.login.02@mail.ru">ivan.login.02@mail.ru</a>
+      <a class="btn ghost" style="margin:0" href="https://github.com/L0GIN0UT">GitHub</a>
+    </div>
+  </section>
+
+  <footer class="mono"><span>℗ 2026 L0GIN0UT records</span><span>сведено на Python, мастеринг — Docker</span></footer>
+</div>
+
+<script>
+const TRACKS = [
+  { id: 'bci', title: 'BCI Samara', inst: 'лид', color: 'var(--c1)', hex: '#FF5A1F', text: 'Сайт международной конференции с нуля: микросервисный backend (FastAPI gateway, Django/DRF, JWT/OTP), React, прод на VPS с nginx и Docker Compose, очереди уведомлений. 2–3 недели до прода, без инцидентов.', credits: 'FastAPI · Django/DRF · PostgreSQL · Redis · RabbitMQ · Docker · Nginx', pattern: [1,0,0,1, 0,0,1,0, 0,0,1,0, 1,0,0,0], notes: [69,0,0,72, 0,0,74,0, 0,0,76,0, 74,0,0,0] },
+  { id: 'ids', title: 'Промышленная IDS', inst: 'хэты', color: 'var(--c2)', hex: '#2D5BFF', text: 'Анализ трафика Modbus TCP: от захвата до разбора, поиска аномалий и выдачи через API. Precision/Recall = 1 на сценариях ARP-спуфинга, ML-контур — 0,72.', credits: 'FastAPI · Django · ELK · RabbitMQ · Celery · ML', pattern: [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,1] },
+  { id: 'tbi', title: 'Скрининг ЧМТ', inst: 'бочка', color: 'var(--c3)', hex: '#1C1B19', text: 'Аппаратно-программный комплекс для скрининговой диагностики. Ведущий разработчик в команде из 5 человек: архитектура, спринты, зоны ответственности, серверная часть.', credits: 'FastAPI · Django · PostgreSQL · Celery · Redis · ELK', pattern: [1,0,0,0, 1,0,0,0, 1,0,0,1, 1,0,0,0] },
+  { id: 'fz', title: 'Фантазёр', inst: 'малый', color: 'var(--c4)', hex: '#FFC21A', text: 'Серверное ядро геймификации мероприятий: ролевая модель, контракты REST API, схема PostgreSQL под рост, чаты и уведомления через RabbitMQ.', credits: 'Django/DRF · PostgreSQL · RabbitMQ · Docker · ELK', pattern: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1] },
+  { id: 'emg', title: 'ЭМГ → VR-кисть', inst: 'бас', color: 'var(--c5)', hex: '#9A958B', text: 'ЭМГ-сигналы с предплечья в реальном времени превращаются в команды для VR-кисти в Unity. LSL-поток 500 Гц, до 8 каналов.', credits: 'Python · NumPy · SciPy · XGBoost · pylsl · Unity', pattern: [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,1,0], notes: [45,0,0,45, 0,0,48,0, 0,43,0,0, 45,0,50,0] },
+];
+const STEPS = 16;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { bpm: 112, cut: 78, vol: 70, playing: false, step: -1, sel: null, muted: new Set() };
+const lit = TRACKS.map(() => 0);
+
+/* ---------- audio ---------- */
+let ac, master, filter, analyser, noiseBuf;
+function audio() {
+  if (ac) return ac;
+  ac = new AudioContext();
+  filter = ac.createBiquadFilter(); filter.type = 'lowpass';
+  master = ac.createGain();
+  const comp = ac.createDynamicsCompressor();
+  analyser = ac.createAnalyser(); analyser.fftSize = 1024;
+  filter.connect(master); master.connect(comp); comp.connect(analyser); analyser.connect(ac.destination);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  applyParams();
+  return ac;
+}
+function applyParams() {
+  if (!ac) return;
+  filter.frequency.setTargetAtTime(200 * Math.pow(60, state.cut / 100), ac.currentTime, 0.02);
+  master.gain.setTargetAtTime((state.vol / 100) * 0.9, ac.currentTime, 0.02);
+}
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function env(g, t, peak, dec) { g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.001, t + dec); }
+function noise(t, hp, peak, dec) {
+  const s = ac.createBufferSource(); s.buffer = noiseBuf;
+  const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+  const g = ac.createGain(); env(g, t, peak, dec);
+  s.connect(f); f.connect(g); g.connect(filter); s.start(t); s.stop(t + dec + 0.02);
+}
+function tone(t, type, freq, peak, dec, to) {
+  const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dec * 0.4);
+  const g = ac.createGain(); env(g, t, peak, dec);
+  o.connect(g); g.connect(filter); o.start(t); o.stop(t + dec + 0.02);
+}
+const VOICES = {
+  bci: (t, n) => { tone(t, 'square', mtof(n), 0.09, 0.22); tone(t, 'sawtooth', mtof(n) * 1.005, 0.05, 0.22); },
+  ids: (t) => noise(t, 7000, 0.22, 0.045),
+  tbi: (t) => tone(t, 'sine', 150, 1, 0.38, 42),
+  fz: (t) => { noise(t, 1200, 0.5, 0.16); tone(t, 'triangle', 190, 0.25, 0.08); },
+  emg: (t, n) => { tone(t, 'sawtooth', mtof(n), 0.28, 0.24); tone(t, 'sine', mtof(n) / 2, 0.3, 0.26); },
+};
+
+/* ---------- scheduler ---------- */
+let nextTime = 0, nextStep = 0, timer;
+const queue = [];
+function schedule() {
+  const spb = 60 / state.bpm / 4;
+  while (nextTime < ac.currentTime + 0.12) {
+    TRACKS.forEach((tr, i) => {
+      if (tr.pattern[nextStep] && !state.muted.has(tr.id)) VOICES[tr.id](nextTime, tr.notes ? tr.notes[nextStep] || tr.notes.find(Boolean) : 0);
+    });
+    queue.push([nextStep, nextTime]);
+    nextTime += spb; nextStep = (nextStep + 1) % STEPS;
+  }
+}
+async function play() {
+  audio(); await ac.resume();
+  if (state.playing) return;
+  state.playing = true; nextStep = 0; nextTime = ac.currentTime + 0.05;
+  timer = setInterval(schedule, 25); schedule();
+  syncTransport();
+}
+function stop() {
+  state.playing = false; clearInterval(timer); queue.length = 0; state.step = -1;
+  syncTransport(); paintPlayhead();
+}
+function syncTransport() {
+  document.getElementById('play').setAttribute('aria-pressed', state.playing);
+  document.getElementById('heroPlay').lastChild.textContent = state.playing ? 'Пауза' : 'Слушать альбом';
+  document.getElementById('lcdTop').textContent = state.playing ? `SEQ-05 · играет · ${state.bpm} BPM` : 'SEQ-05 · готов';
+}
+
+/* ---------- grid ---------- */
+const grid = document.getElementById('grid');
+const cells = [];
+function buildGrid() {
+  const head = document.createElement('tr'); head.className = 'steps-head';
+  head.innerHTML = '<td></td><td></td>' + Array.from({ length: STEPS }, (_, i) => `<td class="mono">${i + 1}</td>`).join('');
+  grid.append(head);
+  TRACKS.forEach((tr, r) => {
+    const row = document.createElement('tr');
+    const th = document.createElement('th');
+    th.innerHTML = `<button class="trk" type="button"><span class="sw" style="background:${tr.color}"></span><span><b></b><small></small></span></button>`;
+    th.querySelector('b').textContent = tr.title;
+    th.querySelector('small').textContent = tr.inst;
+    th.querySelector('.trk').onclick = () => selectTrack(r);
+    const mt = document.createElement('td');
+    mt.innerHTML = `<button class="mute" type="button" aria-pressed="false" aria-label="Заглушить ${tr.title}">M</button>`;
+    mt.firstChild.onclick = (e) => { const m = !state.muted.has(tr.id); m ? state.muted.add(tr.id) : state.muted.delete(tr.id); e.currentTarget.setAttribute('aria-pressed', m); };
+    row.append(th, mt);
+    cells[r] = [];
+    for (let s = 0; s < STEPS; s++) {
+      const td = document.createElement('td');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'step' + (s % 4 === 0 ? ' beat' : '');
+      b.style.setProperty('--c', tr.color);
+      b.setAttribute('aria-label', `${tr.title}, шаг ${s + 1}`);
+      b.onclick = () => { tr.pattern[s] ^= 1; paintCell(r, s); if (!state.playing && tr.pattern[s] && ac) VOICES[tr.id](ac.currentTime, tr.notes ? tr.notes.find(Boolean) : 0); };
+      td.append(b); row.append(td); cells[r][s] = b;
+    }
+    grid.append(row);
+  });
+  TRACKS.forEach((_, r) => { for (let s = 0; s < STEPS; s++) paintCell(r, s); });
+}
+function paintCell(r, s) {
+  const on = !!TRACKS[r].pattern[s];
+  cells[r][s].classList.toggle('on', on);
+  cells[r][s].setAttribute('aria-pressed', on);
+}
+let lastPh = -1;
+function paintPlayhead() {
+  if (lastPh === state.step) return;
+  cells.forEach((row) => { if (lastPh >= 0) row[lastPh].classList.remove('ph'); if (state.step >= 0) row[state.step].classList.add('ph'); });
+  const heads = grid.firstChild.children;
+  if (lastPh >= 0) heads[lastPh + 2].classList.remove('ph');
+  if (state.step >= 0) heads[state.step + 2].classList.add('ph');
+  lastPh = state.step;
+  document.getElementById('lcdStep').textContent = state.step >= 0 ? `${String(state.step + 1).padStart(2, '0')} / 16` : '— / 16';
+}
+function selectTrack(r) {
+  state.sel = r;
+  document.querySelectorAll('.trk').forEach((b, i) => b.classList.toggle('sel', i === r));
+  const tr = TRACKS[r];
+  document.getElementById('lcdNow').textContent = `${String(r + 1).padStart(2, '0')}. ${tr.title}`;
+  document.getElementById('lcdInfo').textContent = tr.text;
+  if (ac && !state.playing) VOICES[tr.id](ac.currentTime + 0.01, tr.notes ? tr.notes.find(Boolean) : 0);
+}
+
+/* ---------- knobs ---------- */
+function knob(id, key, min, max, fmt) {
+  const el = document.getElementById(id), out = document.getElementById('v' + id.slice(1));
+  const set = (v) => {
+    state[key] = Math.round(Math.min(max, Math.max(min, v)));
+    const f = (state[key] - min) / (max - min);
+    el.style.setProperty('--r', `${-135 + f * 270}deg`);
+    el.setAttribute('aria-valuenow', state[key]);
+    out.textContent = fmt(state[key]);
+    applyParams(); if (state.playing) syncTransport();
+  };
+  let y0, v0;
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); y0 = e.clientY; v0 = state[key]; });
+  el.addEventListener('pointermove', (e) => { if (y0 === undefined) return; set(v0 + (y0 - e.clientY) * (max - min) / 180); });
+  el.addEventListener('pointerup', () => { y0 = undefined; });
+  el.addEventListener('keydown', (e) => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); set(state[key] + d * Math.max(1, (max - min) / 50)); }
+  });
+  set(state[key]);
+}
+knob('kBpm', 'bpm', 70, 170, (v) => v + ' bpm');
+knob('kCut', 'cut', 0, 100, (v) => v + '%');
+knob('kVol', 'vol', 0, 100, (v) => v + '%');
+
+/* ---------- cover art + scope ---------- */
+const art = document.getElementById('art');
+const NS = 'http://www.w3.org/2000/svg';
+const rings = TRACKS.map((tr, i) => {
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('cx', 62); c.setAttribute('cy', 40); c.setAttribute('r', 8 + i * 6.5);
+  c.setAttribute('fill', 'none'); c.setAttribute('stroke', tr.hex === '#1C1B19' ? '#ECE8DF' : tr.hex);
+  c.setAttribute('stroke-width', 2.6); c.setAttribute('stroke-dasharray', `${12 + i * 7} ${4 + i * 2}`);
+  art.append(c); return c;
+});
+const scope = document.getElementById('scope'), sc = scope.getContext('2d');
+let buf;
+let rot = 0, lastT = performance.now();
+function loop(now) {
+  const dt = (now - lastT) / 1000; lastT = now;
+  while (queue.length && ac && queue[0][1] <= ac.currentTime) {
+    const [s] = queue.shift(); state.step = s;
+    TRACKS.forEach((tr, i) => { if (tr.pattern[s] && !state.muted.has(tr.id)) lit[i] = 1; });
+  }
+  paintPlayhead();
+  if (!reduce.matches && state.playing) rot += dt * state.bpm * 0.6;
+  rings.forEach((c, i) => {
+    lit[i] *= 0.9;
+    c.setAttribute('stroke-width', 2.6 + lit[i] * 3.2);
+    c.setAttribute('transform', `rotate(${(i % 2 ? -1 : 1) * rot * (1 + i * 0.15)} 62 40)`);
+  });
+  const w = scope.clientWidth, h = scope.clientHeight, dpr = devicePixelRatio || 1;
+  if (scope.width !== w * dpr) { scope.width = w * dpr; scope.height = h * dpr; }
+  sc.setTransform(dpr, 0, 0, dpr, 0, 0); sc.clearRect(0, 0, w, h);
+  if (analyser && state.playing) {
+    buf = buf || new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(buf);
+    sc.strokeStyle = 'rgba(255,90,31,.55)'; sc.lineWidth = 1.5; sc.beginPath();
+    for (let i = 0; i < buf.length; i++) { const x = i / (buf.length - 1) * w, y = h * 0.72 + (buf[i] - 128) / 128 * h * 0.3; i ? sc.lineTo(x, y) : sc.moveTo(x, y); }
+    sc.stroke();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- tracklist ---------- */
+const tl = document.getElementById('tracklist');
+TRACKS.forEach((tr, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><div><h3></h3><p></p><div class="credits mono"></div></div><button class="play" type="button"><svg width="14" height="14" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg></button>`;
+  li.querySelector('h3').textContent = tr.title;
+  li.querySelector('p').textContent = tr.text;
+  li.querySelector('.credits').textContent = 'состав: ' + tr.credits;
+  const pb = li.querySelector('.play');
+  pb.setAttribute('aria-label', `Соло: ${tr.title}`);
+  pb.onclick = async () => {
+    state.muted = new Set(TRACKS.filter((t) => t.id !== tr.id).map((t) => t.id));
+    document.querySelectorAll('.mute').forEach((m, j) => m.setAttribute('aria-pressed', j !== i));
+    selectTrack(i); document.getElementById('device').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+    await play();
+  };
+  tl.append(li);
+});
+const bonus = document.createElement('li');
+bonus.className = 'bonus';
+bonus.innerHTML = '<span class="n">+</span><div><h3>Бонус-треки</h3><p>Новые проекты добавляются сюда и становятся новыми дорожками секвенсора.</p></div><span></span>';
+tl.append(bonus);
+
+/* ---------- wiring ---------- */
+buildGrid();
+document.getElementById('play').onclick = () => (state.playing ? stop() : play());
+document.getElementById('stop').onclick = stop;
+document.getElementById('heroPlay').onclick = () => (state.playing ? stop() : play());
+document.getElementById('rnd').onclick = () => { TRACKS.forEach((tr, r) => { tr.pattern = tr.pattern.map((_, s) => +(Math.random() < [0.25, 0.5, 0.28, 0.15, 0.3][r] || (r === 2 && s % 8 === 0))); for (let s = 0; s < STEPS; s++) paintCell(r, s); }); };
+document.getElementById('clr').onclick = () => { TRACKS.forEach((tr, r) => { tr.pattern = tr.pattern.map(() => 0); for (let s = 0; s < STEPS; s++) paintCell(r, s); }); };
+</script>
+</body>
+</html>

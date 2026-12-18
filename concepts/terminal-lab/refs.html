@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Терминал · референсы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300..800&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0b;--bg2:#111311;--line:#1e211d;--line2:#30342d;--tx:#e9e7e0;--mu:#9a9d93;--dim:#5f635a;--up:#93cf7c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Geologica',system-ui,sans-serif;padding:clamp(24px,6vw,80px)}
+h1{font-weight:500;font-size:clamp(28px,4vw,44px);margin:0 0 8px}
+.lead{color:var(--mu);margin:0 0 48px;max-width:60ch}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:56px}
+li{border-top:1px solid var(--line2);padding-top:24px}
+.head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.k{font:12px 'Martian Mono',monospace;color:var(--up)}
+.t{font-size:22px;margin:0}
+.u{font:12px 'Martian Mono',monospace;color:var(--mu);text-decoration:none;border-bottom:1px solid var(--line2)}
+.u:hover,.u:focus-visible{color:var(--up);border-color:var(--up);outline:0}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px}
+.shots img{width:100%;height:auto;display:block;border:1px solid var(--line2);background:var(--bg2)}
+.d{margin:0;color:var(--mu);max-width:70ch}
+.d b{color:var(--tx);font-weight:500}
+.d + .d{margin-top:4px}
+.d .g{color:var(--up)}
+</style>
+</head>
+<body>
+<h1>Референсы: погружение без потери скорости</h1>
+<p class="lead">Восемь живых сайтов. Везде инфа читается сразу, а «погружение» идёт рядом с текстом, а не вместо него.</p>
+<ol>
+  <li>
+    <div class="head"><span class="k">01</span><h2 class="t">The Deep Sea · neal.fun</h2><a class="u" href="https://neal.fun/deep-sea/" target="_blank" rel="noopener">neal.fun/deep-sea</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-01-a.jpg" alt="The Deep Sea, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-01-b.jpg" alt="The Deep Sea, глубина 888 м" loading="lazy"></div>
+    <p class="d"><b>Как:</b> обычный скролл = спуск вниз, счётчик глубины, по пути подписанные объекты.</p>
+    <p class="d"><span class="g">Берём:</span> «погружение» как простой скролл с индикатором глубины (уровень/слой системы), без кликов и ожидания.</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">02</span><h2 class="t">R2D3 · A Visual Introduction to ML</h2><a class="u" href="https://r2d3.us/visual-intro-to-machine-learning-part-1/" target="_blank" rel="noopener">r2d3.us</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-02-a.jpg" alt="R2D3, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-02-b.jpg" alt="R2D3, закреплённая графика и текст" loading="lazy"></div>
+    <p class="d"><b>Как:</b> классический скроллителлинг: текст справа листается, графика слева закреплена и перестраивается под каждый абзац.</p>
+    <p class="d"><span class="g">Берём:</span> ровно схему «текст + закреплённая схема Ивана», которая меняется под блок опыта/проекта.</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">03</span><h2 class="t">Load Balancing · Sam Rose</h2><a class="u" href="https://samwho.dev/load-balancing/" target="_blank" rel="noopener">samwho.dev/load-balancing</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-03-a.jpg" alt="Load Balancing, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-03-b.jpg" alt="Load Balancing, симуляция запросов" loading="lazy"></div>
+    <p class="d"><b>Как:</b> короткий текст, между абзацами живые мини-симуляции: запросы бегут к серверам. Слова в тексте окрашены как элементы схемы.</p>
+    <p class="d"><span class="g">Берём:</span> маленькие живые схемы проектов прямо в ленте + цветовая связка «слово в тексте = узел на схеме».</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">04</span><h2 class="t">Mechanical Watch · Bartosz Ciechanowski</h2><a class="u" href="https://ciechanow.ski/mechanical-watch/" target="_blank" rel="noopener">ciechanow.ski/mechanical-watch</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-04-a.jpg" alt="Mechanical Watch, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-04-b.jpg" alt="Mechanical Watch, интерактивная деталь" loading="lazy"></div>
+    <p class="d"><b>Как:</b> разбор механизма по деталям, каждая деталь — интерактив с одним ползунком. Сначала целое, потом внутренности.</p>
+    <p class="d"><span class="g">Берём:</span> «разобрать систему по частям» вместо зума: целая архитектура → один узел крупно, один контрол.</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">05</span><h2 class="t">Brittany Chiang · портфолио</h2><a class="u" href="https://brittanychiang.com/" target="_blank" rel="noopener">brittanychiang.com</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-05-a.jpg" alt="Brittany Chiang, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-05-b.jpg" alt="Brittany Chiang, лента опыта" loading="lazy"></div>
+    <p class="d"><b>Как:</b> слева закреплены имя, роль и навигация, справа плотная лента: даты, роль, 2 строки, теги стека. HR сканирует за секунды.</p>
+    <p class="d"><span class="g">Берём:</span> эталон скорости и плотности. Левую колонку заменить на живую схему «Иван Логин».</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">06</span><h2 class="t">IO devices and latency · PlanetScale</h2><a class="u" href="https://planetscale.com/blog/io-devices-and-latency" target="_blank" rel="noopener">planetscale.com/blog</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-06-a.jpg" alt="PlanetScale, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-06-b.jpg" alt="PlanetScale, анимированная лента IO" loading="lazy"></div>
+    <p class="d"><b>Как:</b> моноширинный текст + анимированные «железные» схемы с логом операций, справа закреплённое оглавление.</p>
+    <p class="d"><span class="g">Берём:</span> терминальную эстетику без интерфейса-панелей: моно-текст, лог событий внутри схемы, оглавление как «путь».</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">07</span><h2 class="t">Film Dialogue · The Pudding</h2><a class="u" href="https://pudding.cool/2017/03/film-dialogue/" target="_blank" rel="noopener">pudding.cool</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-07-a.jpg" alt="The Pudding, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-07-b.jpg" alt="The Pudding, закреплённый график и карточка фильма" loading="lazy"></div>
+    <p class="d"><b>Как:</b> закреплённая шкала сверху, под ней текст. Наведение на точку раскрывает карточку с деталями фильма.</p>
+    <p class="d"><span class="g">Берём:</span> обзор всех проектов одной полосой, наведение = мгновенная карточка «стек, роль, результат», без перехода.</p>
+  </li>
+  <li>
+    <div class="head"><span class="k">08</span><h2 class="t">Rate limiting algorithms · smudge.ai</h2><a class="u" href="https://smudge.ai/blog/ratelimit-algorithms" target="_blank" rel="noopener">smudge.ai/blog</a></div>
+    <div class="shots"><img src="../../.playwright-mcp/ref-08-a.jpg" alt="smudge.ai, первый экран" loading="lazy"><img src="../../.playwright-mcp/ref-08-b.jpg" alt="smudge.ai, интерактивный виджет лимитера" loading="lazy"></div>
+    <p class="d"><b>Как:</b> тёмная статья, после каждого алгоритма узкий виджет на одну строку: жмёшь «Hit», видишь, как лимитер режет запросы.</p>
+    <p class="d"><span class="g">Берём:</span> бэкенд-фишку проекта показать однострочным живым виджетом, а не отдельной сценой.</p>
+  </li>
+</ol>
+</body>
+</html>

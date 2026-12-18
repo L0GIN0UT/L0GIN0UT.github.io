@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фигуры проектов — выбор вариантов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<script src="boot.js"></script>
+<script src="shapes.js"></script>
+<script src="data.js"></script>
+<style>
+:root{
+  --bg:#070708;--ink:#e6e3dc;--mute:#8d8b86;--soft:#bdb9b1;--line:rgba(230,227,220,.12);--accent:#ff5a1f;
+  --display:"Unbounded",system-ui,sans-serif;--body:"Golos Text",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#2c2b2e var(--bg);scrollbar-width:thin}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+main{position:relative;z-index:1;padding:clamp(20px,4vw,48px);max-width:1500px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--line)}
+h1{font:500 clamp(22px,3vw,36px)/1.1 var(--display);margin:0 0 10px;letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);max-width:640px}
+.lead b{color:var(--accent);font-weight:500}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px}
+.group{display:flex;flex-direction:column;gap:6px}
+.group span{font:400 11px/1 var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.seg{display:flex;border:1px solid #2c2b2e}
+.seg button{font:500 12px/1 var(--mono);background:none;border:0;color:var(--mute);padding:10px 13px;cursor:pointer;transition:color .2s,background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+section{padding:34px 0 8px}
+h2{font:500 clamp(16px,1.7vw,21px)/1.2 var(--display);margin:0 0 4px}
+.key{font:400 12px/1 var(--mono);color:var(--accent);margin:0 0 16px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0;border:1px solid var(--line);background:transparent}
+.view{aspect-ratio:1/1;cursor:grab;touch-action:pan-y;background:radial-gradient(58% 58% at 50% 47%,rgba(236,232,224,.07),rgba(236,232,224,0) 72%),#0b0b0d}
+.view:active{cursor:grabbing}
+figcaption{border-top:1px solid var(--line);padding:12px 14px 14px;background:rgba(7,7,8,.88)}
+.vname{font:500 14px/1.3 var(--body);margin:0 0 4px}
+.vname i{font:400 12px/1 var(--mono);font-style:normal;color:var(--accent);margin-right:8px}
+.pick{display:inline-block;margin-left:8px;padding:3px 6px 2px;font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--accent);vertical-align:2px}
+.note{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+footer{padding:40px 0 10px;color:var(--mute);font:400 12px/1.6 var(--mono)}
+@media (prefers-reduced-motion:reduce){.seg button{transition:none}}
+/* real-scale viewer: one figure rendered exactly like a station of «Глубина» (depth.html) */
+#real{display:none;position:fixed;inset:0;background:#080807;z-index:3;--pad:clamp(16px,4vw,48px)}
+.real #real{display:block}
+.real main,.real #gl{display:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#real .vignette{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.rbar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px var(--pad)}
+.rbar .seg{background:rgba(8,8,7,.7)}
+.rcount{font:400 12px/1 var(--mono);color:var(--mute);min-width:52px;text-align:center}
+.rpanel{position:absolute;z-index:2;left:clamp(20px,6vw,104px);top:0;bottom:0;margin:auto 0;height:fit-content;width:min(460px,40vw);pointer-events:none}
+.rpanel h2{font:500 clamp(20px,2.4vw,30px)/1.15 var(--display);margin:0 0 12px}
+.rpanel .vname{font-size:15px;margin:0 0 8px}
+.rpanel .note{font-size:14px;color:var(--soft)}
+@media (max-width:760px),(max-aspect-ratio:9/10){
+  .rpanel{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:max(18px,env(safe-area-inset-bottom));margin:0;max-height:52vh}
+}
+</style>
+</head>
+<body>
+<section id="real" aria-label="Фигура в реальном масштабе «Глубины»">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <nav class="rbar" aria-label="Выбор фигуры">
+    <div class="seg"><button type="button" data-r="prev" aria-label="Предыдущий проект">←</button><span class="rcount" aria-live="polite"></span><button type="button" data-r="next" aria-label="Следующий проект">→</button></div>
+    <div class="seg" id="rvars" aria-label="Вариант"></div>
+    <div class="seg" id="rmotion" aria-label="Движение"><button type="button" data-v="on">Движение</button><button type="button" data-v="off">Стоп</button></div>
+    <div class="seg"><button type="button" data-r="grid">Сетка</button></div>
+  </nav>
+  <aside class="rpanel"><p class="key"></p><h2></h2><p class="vname"></p><p class="note"></p></aside>
+</section>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div>
+      <h1>Фигуры проектов</h1>
+      <p class="lead">Сетка для сравнения; основной вид — «Реальный масштаб», как фигура в «Глубине». Для каждого проекта 1–3 варианта узнаваемого предмета. Метка <b>«выбран»</b> — ваш выбор из прошлого раунда, он стоит первым. Фигуру можно вращать мышью или пальцем, «Живой глаз» следит за курсором.</p>
+    </div>
+    <div class="controls">
+      <div class="group"><span>Вид</span><div class="seg"><button type="button" data-r="real">Реальный масштаб</button></div></div>
+      <div class="group"><span>Материал</span><div class="seg" data-ctl="mode"><button type="button" data-v="points" aria-pressed="true">Точки</button><button type="button" data-v="voxels" aria-pressed="false">Воксели</button></div></div>
+      <div class="group"><span>Точки</span><div class="seg" data-ctl="n"><button type="button" data-v="950" aria-pressed="true">950</button><button type="button" data-v="2200" aria-pressed="false">2200</button></div></div>
+      <div class="group"><span>Кубы</span><div class="seg" data-ctl="vn"><button type="button" data-v="800" aria-pressed="false">800</button><button type="button" data-v="1600" aria-pressed="true">1600</button><button type="button" data-v="2800" aria-pressed="false">2800</button></div></div>
+      <div class="group"><span>Палитра</span><div class="seg" data-ctl="pal"><button type="button" data-v="heat" aria-pressed="true">Ядро</button><button type="button" data-v="height" aria-pressed="false">Высота</button><button type="button" data-v="steel" aria-pressed="false">Сталь</button><button type="button" data-v="depth" aria-pressed="false">Глубина</button></div></div>
+      <div class="group"><span>Движение</span><div class="seg" data-ctl="motion"><button type="button" data-v="on" aria-pressed="true">Вкл</button><button type="button" data-v="off" aria-pressed="false">Выкл</button></div></div>
+    </div>
+  </header>
+  <div id="list"></div>
+  <footer>Источник фигур: concepts/shapes.js — одна и та же библиотека рисуется точками (как «Глубина») и вокселями (как «Монолит»).</footer>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { VERT, FRAG, POINT_COLORS } from './depth-points.js';
+
+const SHAPES = window.SHAPES, VOX = window.SHAPE_VOXELS;
+const TITLES = {
+  'bci-samara': 'BCI Samara — конференция по нейроинтерфейсам',
+  traumagaze: 'TraumaGaze — айтрекинг',
+  'limb-function': 'Оценка походки по видео',
+  'industrial-ids': 'Промышленная IDS',
+  oncue: 'Guessverse — квизы по музыке, фильмам и аниме',
+  pillpal: 'PillPal — напоминания о лекарствах',
+  'vr-hand': 'VR-кисть по ЭМГ-сигналам',
+  fantazer: 'Фантазёр — геймификация мероприятий',
+  experience: 'Опыт',
+  service: 'Как я строю сервис',
+  stack: 'Стек',
+  education: 'Образование',
+  contacts: 'Контакты',
+};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { mode: 'points', n: 950, vn: 1600, pal: 'heat', motion: !reduced };
+const ZERO = { x: 0, y: 0 };
+
+const list = document.getElementById('list');
+const cards = [];
+for (const id of Object.keys(SHAPES)) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2></h2><p class="key"></p><div class="row"></div>`;
+  sec.querySelector('h2').textContent = TITLES[id] || id;
+  sec.querySelector('.key').textContent = id;
+  const row = sec.querySelector('.row');
+  SHAPES[id].forEach((v, vi) => {
+    const fig = document.createElement('figure');
+    fig.innerHTML = `<div class="view" role="img"></div><figcaption><p class="vname"><i></i></p><p class="note"></p></figcaption>`;
+    const view = fig.querySelector('.view'), vname = fig.querySelector('.vname');
+    view.setAttribute('aria-label', `${TITLES[id] || id}: вариант ${vi + 1}, ${v.name}`);
+    vname.querySelector('i').textContent = `Вариант ${vi + 1}`;
+    vname.append(v.name);
+    if (v.picked) {
+      const tag = document.createElement('b');
+      tag.className = 'pick';
+      tag.textContent = 'выбран';
+      vname.append(tag);
+    }
+    fig.querySelector('.note').textContent = v.note;
+    row.append(fig);
+    cards.push({ v, view, idx: cards.length, phase: cards.length * 0.9, yaw: v.view.yaw, pitch: v.view.pitch, ptr: { x: 0, y: 0 }, aim: { x: 0, y: 0 }, holder: new THREE.Group() });
+  });
+  list.append(sec);
+}
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false;
+const resize = () => renderer.setSize(innerWidth, innerHeight, false);
+resize();
+addEventListener('resize', resize);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
+camera.position.set(0, 0, 3.7);
+camera.lookAt(0, 0, 0);
+
+/* studio: lit background and strips on every side, so camera-facing cube faces always catch a reflection */
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x0d0e10);
+const strip = (w, h, hex, k, pos) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+  m.position.set(...pos); m.lookAt(0, 0, 0); envScene.add(m);
+};
+strip(12, 1, 0xffffff, 5, [0, 9, 1]);
+strip(1, 9, 0xffa56a, 6, [-8, 1, -5]);
+strip(0.8, 9, 0xdde6ee, 6, [8, 2, -4]);
+strip(8, 3, 0xffffff, 1.4, [0, 1, 9]);
+strip(16, 0.25, 0xffffff, 3, [0, -6, -8]);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+pmrem.dispose();
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+keyLight.position.set(3, 6, 5);
+const rimLight = new THREE.DirectionalLight(0xe4ecf4, 2.0);
+rimLight.position.set(8, 4, -8);
+scene.add(keyLight, rimLight, new THREE.HemisphereLight(0x8a8f99, 0x0a0a0c, 0.6));
+for (const c of cards) { c.holder.visible = false; scene.add(c.holder); }
+
+const pointsMat = new THREE.ShaderMaterial({
+  uniforms: { uSize: { value: 1 } },
+  vertexShader: `
+    attribute float aAcc;
+    attribute float aVis;
+    uniform float uSize;
+    varying float vA;
+    varying float vV;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = uSize * (1.0 + aAcc * 0.5) * (0.4 + 0.6 * aVis) / -mv.z;
+      vA = aAcc;
+      vV = aVis;
+    }`,
+  fragmentShader: `
+    varying float vA;
+    varying float vV;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5 || vV < 0.01) discard;
+      float f = smoothstep(0.5, 0.0, d) * vV;
+      vec3 col = mix(vec3(0.92, 0.9, 0.84) * 0.7, vec3(1.0, 0.36, 0.12), vA);
+      gl_FragColor = vec4(col * f, f);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+const cubeGeo = new Map();
+const cubeFor = (cell) => {
+  if (!cubeGeo.has(cell)) cubeGeo.set(cell, new RoundedBoxGeometry(cell * 0.88, cell * 0.88, cell * 0.88, 2, cell * 0.12));
+  return cubeGeo.get(cell);
+};
+const col = (hex) => new THREE.Color(hex);
+const PAL = {
+  accent: col(0xff5a1f), graphite: col(0x4a4e57), ember: col(0x8a3518), low: col(0x2c3038), amber: col(0xd9a05a),
+  steel: col(0x6d7c90), rimTint: col(0xc5d2e0), far: col(0x25282e), near: col(0xa9b0bc),
+};
+const tint = new THREE.Color();
+const blend = (a, b, t, k) => { tint.r = (a.r + (b.r - a.r) * t) * k; tint.g = (a.g + (b.g - a.g) * t) * k; tint.b = (a.b + (b.b - a.b) * t) * k; return tint; };
+const darkMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.42, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 1.6 });
+const accMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xff5a1f, emissiveIntensity: 0.25, metalness: 0.1, roughness: 0.5 });
+
+/* per-instance colour by palette: heat = warmer core, height = graphite→amber upwards,
+   steel = blue-grey body with a light rim, depth = faces nearer the camera are lighter */
+function bodyColor(c, j) {
+  const s = c.sh, k = s.ao[j];
+  switch (state.pal) {
+    case 'height': return blend(PAL.low, PAL.amber, s.h[j], k);
+    case 'steel': return blend(PAL.steel, PAL.rimTint, 0.6 * Math.max(0, (s.r[j] - 0.7) / 0.3), k * (0.7 + 0.3 * s.h[j]));
+    case 'depth': return blend(PAL.far, PAL.near, c.zv[j], k);
+    default: return blend(PAL.graphite, PAL.ember, 0.8 * Math.pow(1 - s.r[j], 1.5), k * (0.55 + 0.45 * s.h[j]));
+  }
+}
+function writeColors(c) {
+  const s = c.sh, cap = c.cap;
+  if (state.pal === 'depth') {
+    if (c.zv.length < s.x.length) c.zv = new Float32Array(s.x.length);
+    const rx = c.holder.rotation.x, ry = c.holder.rotation.y, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
+    let lo = Infinity, hi = -Infinity;
+    for (let j = 0; j < s.count; j++) {
+      const z = s.y[j] * sx + (-s.x[j] * sy + s.z[j] * cy) * cx;
+      c.zv[j] = z; lo = Math.min(lo, z); hi = Math.max(hi, z);
+    }
+    for (let j = 0; j < s.count; j++) c.zv[j] = hi > lo ? (c.zv[j] - lo) / (hi - lo) : 0.5;
+  }
+  let nd = 0, na = 0;
+  for (let j = 0; j < s.count; j++) {
+    if (s.acc[j]) { if (na < cap) c.acc.setColorAt(na, blend(PAL.accent, PAL.accent, 0, 0.6 + 0.4 * (0.55 + 0.45 * s.h[j]) * s.ao[j])); na++; }
+    else { if (nd < cap) c.dark.setColorAt(nd, bodyColor(c, j)); nd++; }
+  }
+  c.dark.instanceColor.needsUpdate = true; c.acc.instanceColor.needsUpdate = true;
+}
+/* union with the previous rebuild keeps cells from blinking while parts move */
+function fillVoxels(c) {
+  const raw = c.mapA;
+  raw.clear();
+  VOX.cells(c.cur, c.data.a, c.vis, c.cell, raw);
+  let m = raw;
+  if (state.motion && c.v.motion) {
+    m = c.mrg; m.clear();
+    c.mapB.forEach(c.copyIn); raw.forEach(c.copyIn);
+    c.mapA = c.mapB; c.mapB = raw;
+  }
+  VOX.close(m, c.scratch);
+  c.sh = VOX.shell(m, c.sh);
+  const s = c.sh, CELL = c.cell, cap = c.cap;
+  let nd = 0, na = 0;
+  for (let j = 0; j < s.count; j++) {
+    const acc = s.acc[j] === 1, mesh = acc ? c.acc : c.dark, idx = acc ? na++ : nd++;
+    if (idx >= cap) continue;
+    const arr = mesh.instanceMatrix.array, o = idx * 16;
+    arr.fill(0, o, o + 16);
+    arr[o] = arr[o + 5] = arr[o + 10] = arr[o + 15] = 1;
+    arr[o + 12] = s.x[j] * CELL; arr[o + 13] = s.y[j] * CELL; arr[o + 14] = s.z[j] * CELL;
+  }
+  c.dark.count = Math.min(nd, cap); c.acc.count = Math.min(na, cap);
+  c.dark.instanceMatrix.needsUpdate = true; c.acc.instanceMatrix.needsUpdate = true;
+  writeColors(c);
+}
+
+function pose(c, t) {
+  c.cur.set(c.data.p);
+  c.vis.fill(1);
+  if (c.v.motion) c.v.motion(t, c.data.p, c.cur, c.data.g, state.motion ? c.ptr : ZERO, c.vis);
+}
+function refresh(c) {
+  if (state.mode === 'points') { c.posAttr.needsUpdate = true; c.visAttr.needsUpdate = true; }
+  else fillVoxels(c);
+}
+
+function clearCard(c) {
+  for (const o of c.holder.children.slice()) { c.holder.remove(o); if (o.isPoints) o.geometry.dispose(); else o.dispose(); }
+  c.built = false;
+}
+/* cards are built when they first scroll into view */
+function build(c) {
+  const vox = state.mode === 'voxels', n = vox ? VOX.sampleN(state.vn) : state.n;
+  c.data = c.v.sample(n, 7);
+  c.cur = c.data.p.slice();
+  c.vis = new Float32Array(n).fill(1);
+  if (!state.motion) pose(c, c.v.still);
+  if (!vox) {
+    const geo = new THREE.BufferGeometry();
+    c.posAttr = new THREE.BufferAttribute(c.cur, 3);
+    c.visAttr = new THREE.BufferAttribute(c.vis, 1);
+    geo.setAttribute('position', c.posAttr);
+    geo.setAttribute('aAcc', new THREE.BufferAttribute(c.data.a, 1));
+    geo.setAttribute('aVis', c.visAttr);
+    const pts = new THREE.Points(geo, pointsMat);
+    pts.frustumCulled = false;
+    c.holder.add(pts);
+  } else {
+    c.cell = VOX.cellFor(c.v, state.vn);
+    c.cap = state.vn * 3;
+    c.mapA = new Map(); c.mapB = new Map(); c.mrg = new Map(); c.scratch = [];
+    c.copyIn = (a, k) => c.mrg.set(k, a);
+    const room = state.vn * 10;
+    c.sh = { x: new Int16Array(room), y: new Int16Array(room), z: new Int16Array(room), acc: new Uint8Array(room), ao: new Float32Array(room), h: new Float32Array(room), r: new Float32Array(room), count: 0 };
+    c.zv = new Float32Array(room);
+    c.dark = new THREE.InstancedMesh(cubeFor(c.cell), darkMat, c.cap);
+    c.acc = new THREE.InstancedMesh(cubeFor(c.cell), accMat, c.cap);
+    for (const mesh of [c.dark, c.acc]) { mesh.frustumCulled = false; mesh.setColorAt(0, PAL.graphite); }
+    c.holder.add(c.dark, c.acc);
+    fillVoxels(c);
+  }
+  c.built = true;
+}
+const reset = () => cards.forEach(clearCard);
+
+for (const seg of document.querySelectorAll('main .seg')) {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b));
+    const ctl = seg.dataset.ctl, v = b.dataset.v;
+    if (ctl === 'mode') { state.mode = v; reset(); }
+    else if (ctl === 'n') { state.n = Number(v); if (state.mode === 'points') reset(); }
+    else if (ctl === 'vn') { state.vn = Number(v); if (state.mode === 'voxels') reset(); }
+    else if (ctl === 'pal') { state.pal = v; if (state.mode === 'voxels') for (const c of cards) if (c.built) writeColors(c); }
+    else {
+      state.motion = v === 'on';
+      if (!state.motion) for (const c of cards) if (c.built) { c.mapB && c.mapB.clear(); pose(c, c.v.still); refresh(c); }
+    }
+  });
+}
+if (!state.motion) for (const b of document.querySelectorAll('[data-ctl="motion"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === 'off'));
+
+for (const c of cards) {
+  let drag = null;
+  c.view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: c.yaw, pitch: c.pitch }; c.view.setPointerCapture(e.pointerId); });
+  c.view.addEventListener('pointermove', (e) => {
+    const r = c.view.getBoundingClientRect();
+    c.aim.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    c.aim.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+    if (!drag) return;
+    c.yaw = drag.yaw + (e.clientX - drag.x) * 0.01;
+    c.pitch = Math.max(-0.9, Math.min(0.9, drag.pitch + (e.clientY - drag.y) * 0.006));
+  });
+  const end = () => { drag = null; };
+  c.view.addEventListener('pointerup', end);
+  c.view.addEventListener('pointercancel', end);
+  c.view.addEventListener('pointerleave', () => { c.aim.x = 0; c.aim.y = 0; });
+}
+
+let tick = 0;
+function frame(now) {
+  const t = now / 1000, H = canvas.clientHeight, W = canvas.clientWidth;
+  tick++;
+  renderer.setScissorTest(false);
+  renderer.clear();
+  renderer.setScissorTest(true);
+  for (const c of cards) {
+    const r = c.view.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W || r.width === 0) continue;
+    if (!c.built) build(c);
+    c.ptr.x += (c.aim.x - c.ptr.x) * 0.12;
+    c.ptr.y += (c.aim.y - c.ptr.y) * 0.12;
+    c.holder.rotation.set(c.pitch, c.yaw + (state.motion ? c.v.sway * Math.sin(t * 0.45 + c.phase) : 0), 0);
+    const voxTurn = state.mode === 'voxels' && (tick + c.idx) % 2 === 0;
+    if (state.motion && c.v.motion && (state.mode === 'points' || voxTurn)) { pose(c, t); refresh(c); }
+    else if (voxTurn && state.pal === 'depth') writeColors(c);
+    pointsMat.uniforms.uSize.value = r.height * DPR * (state.n > 2000 ? 0.042 : 0.06);
+    renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
+    renderer.setScissor(r.left, H - r.bottom, r.width, r.height);
+    camera.aspect = r.width / r.height;
+    camera.updateProjectionMatrix();
+    c.holder.visible = true;
+    renderer.render(scene, camera);
+    c.holder.visible = false;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---- real-scale viewer: one figure as a station of «Глубина» — same material, camera, fog, budget and ambient dust ---- */
+(() => {
+  const real = document.getElementById('real'), rcanvas = document.getElementById('scene');
+  const KEYS = Object.keys(SHAPES), TAN = Math.tan(THREE.MathUtils.degToRad(25)), FOV = 50, STEP = 110, UNIT = 16;
+  const weak = matchMedia('(max-width:768px)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const budget = weak ? 33000 : 78000, last = window.SITE.ru.projects.length + 4;
+  const nameN = Math.round(budget * (weak ? 0.16 : 0.13)), ambN = Math.round(budget * (weak ? 0.14 : 0.17));
+  const perStation = Math.max(1800, Math.round((budget - nameN - ambN) / last));
+  const corridor = last * STEP, ambDepth = 240, ambCount = Math.round(ambN * ambDepth / (corridor + 160));
+  const mobileQuery = matchMedia('(max-width:760px),(max-aspect-ratio:9/10)');
+  // Figures may ask for a larger share of the station budget (variant.dens); buffers hold the largest one.
+  const maxN = Math.round(perStation * Math.max(...Object.values(SHAPES).flat().map((v) => v.dens)));
+  const total = maxN + ambCount;
+  const rnd = (seed) => { let a = seed >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const gauss = (R) => { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()); };
+
+  const renderer = new THREE.WebGLRenderer({ canvas: rcanvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x080807, 1);
+  const A = {
+    dust: new Float32Array(total * 3), target: new Float32Array(total * 3), b: new Float32Array(total * 3),
+    group: new Float32Array(total), seed: new Float32Array(total), tone: new Float32Array(total), mode: new Float32Array(total), size: new Float32Array(total),
+  };
+  const Rd = rnd(77);
+  for (let i = maxN; i < total; i++) {
+    const j = i * 3;
+    A.dust[j] = gauss(Rd) * 34; A.dust[j + 1] = gauss(Rd) * 22; A.dust[j + 2] = 40 - Rd() * ambDepth;
+    A.group[i] = 1; A.seed[i] = Rd(); A.tone[i] = 0.1 + Rd() * 0.25; A.size[i] = (0.75 + Rd() * 0.5) * 0.65;
+  }
+  const geo = new THREE.BufferGeometry(), attr = {};
+  for (const [k, arr, w] of [['position', A.dust, 3], ['aTarget', A.target, 3], ['aB', A.b, 3], ['aGroup', A.group, 1], ['aSeed', A.seed, 1], ['aTone', A.tone, 1], ['aMode', A.mode, 1], ['aSize', A.size, 1]]) {
+    attr[k] = new THREE.BufferAttribute(arr, w);
+    geo.setAttribute(k, attr[k]);
+  }
+  const U = {
+    uTime: { value: 0 }, uPR: { value: 1 }, uScale: { value: 1 }, uSize: { value: 0.1 },
+    uFogNear: { value: 40 }, uFogFar: { value: 140 }, uRepel: { value: 0 }, uFlow: { value: 0.35 },
+    uForm: { value: [0, 0] }, uYaw: { value: [0, 0] }, uGScale: { value: [1, 1] },
+    uCenter: { value: [new THREE.Vector3(), new THREE.Vector3()] },
+    uRayO: { value: new THREE.Vector3() }, uRayD: { value: new THREE.Vector3(0, 0, -1) },
+    uDim: { value: new THREE.Color(POINT_COLORS.dim) }, uBase: { value: new THREE.Color(POINT_COLORS.base) }, uAcc: { value: new THREE.Color(POINT_COLORS.acc) },
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT.replace('__NG__', '2'), fragmentShader: FRAG, uniforms: U,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  const rscene = new THREE.Scene();
+  rscene.add(pts);
+  const rcam = new THREE.PerspectiveCamera(FOV, 1, 0.1, 1200);
+
+  const R = { k: 0, vi: 0, n: 0, motion: state.motion, on: true, form: 0, drag: 0, dist: 36, time: 0, data: null, cur: null, vis: null, size0: new Float32Array(maxN), bounds: [1, 1, 1] };
+  const panel = real.querySelector('.rpanel'), bar = real.querySelector('.rbar'), vars = document.getElementById('rvars');
+
+  // Shape points in depth units (×16) with the variant's pitch applied. The depth shader has no per-point alpha,
+  // so a fading point shrinks with its visibility and only fully hidden ones (and unused slots) go behind the camera.
+  function writeTargets(p) {
+    const v = SHAPES[KEYS[R.k]][R.vi], c = Math.cos(v.view.pitch), s = Math.sin(v.view.pitch), back = (R.dist + 30) / U.uGScale.value[0];
+    for (let i = 0; i < maxN; i++) {
+      const j = i * 3, vis = i < R.n ? R.vis[i] : 0;
+      A.size[i] = R.size0[i] * vis;
+      if (vis < 0.02) { A.target[j] = 0; A.target[j + 1] = 0; A.target[j + 2] = back; continue }
+      const x = p[j] * UNIT, y = p[j + 1] * UNIT, z = p[j + 2] * UNIT;
+      A.target[j] = x; A.target[j + 1] = y * c - z * s; A.target[j + 2] = y * s + z * c;
+    }
+    attr.aTarget.needsUpdate = true;
+    attr.aSize.needsUpdate = true;
+  }
+  function pose(t) {
+    const v = SHAPES[KEYS[R.k]][R.vi];
+    R.cur.set(R.data.p);
+    R.vis.fill(1);
+    if (v.motion) v.motion(t, R.data.p, R.cur, R.data.g, ZERO, R.vis);
+  }
+  function load() {
+    const v = SHAPES[KEYS[R.k]][R.vi], Rs = rnd(1009 + R.k * 7919);
+    R.n = Math.round(perStation * v.dens);
+    R.data = v.sample(R.n, 7);
+    R.cur = R.data.p.slice();
+    R.vis = new Float32Array(R.n).fill(1);
+    for (let i = 0; i < R.n; i++) {
+      const j = i * 3, a = R.data.a[i], tone = a >= 0.5 ? 1 : Math.min(0.62, v.tone[0] + v.tone[1] * a);
+      A.dust[j] = gauss(Rs) * 22; A.dust[j + 1] = gauss(Rs) * 14; A.dust[j + 2] = (Rs() - 0.5) * STEP * 1.15;
+      A.group[i] = 0; A.seed[i] = Rs(); A.tone[i] = tone; R.size0[i] = (0.75 + Rs() * 0.5) * (tone > 0.9 ? 1.3 : 1);
+    }
+    for (const k of ['position', 'aGroup', 'aSeed', 'aTone', 'aSize']) attr[k].needsUpdate = true;
+    const c = Math.cos(v.view.pitch), s = Math.sin(v.view.pitch), cyM = Math.cos(0.14), syM = Math.sin(0.14);
+    let ex = 0, ey = 0, ez = 0;
+    for (let i = 0; i < R.n; i++) {
+      const j = i * 3, x = R.data.p[j] * UNIT, y0 = R.data.p[j + 1] * UNIT, z0 = R.data.p[j + 2] * UNIT, y = y0 * c - z0 * s, z = y0 * s + z0 * c;
+      ex = Math.max(ex, Math.abs(x) * cyM + Math.abs(z) * syM); ey = Math.max(ey, Math.abs(y)); ez = Math.max(ez, Math.abs(z) * cyM + Math.abs(x) * syM);
+    }
+    R.bounds = [ex, ey, ez];
+    R.form = 0; R.drag = 0;
+    render();
+    layout();
+    pose(R.motion ? R.time : v.still);
+    writeTargets(R.cur);
+  }
+  function render() {
+    const id = KEYS[R.k], list = SHAPES[id], v = list[R.vi];
+    real.querySelector('.rcount').textContent = `${R.k + 1} / ${KEYS.length}`;
+    panel.querySelector('.key').textContent = id;
+    panel.querySelector('h2').textContent = TITLES[id] || id;
+    const vn = panel.querySelector('.vname');
+    vn.textContent = `Вариант ${R.vi + 1} · ${v.name}`;
+    if (v.picked) { const tag = document.createElement('b'); tag.className = 'pick'; tag.textContent = 'выбран'; vn.append(tag); }
+    panel.querySelector('.note').textContent = v.note;
+    vars.replaceChildren(...list.map((x, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = String(i + 1); b.title = x.name; b.dataset.vi = String(i);
+      b.setAttribute('aria-pressed', String(i === R.vi));
+      return b;
+    }));
+    for (const b of document.querySelectorAll('#rmotion button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'on') === R.motion));
+  }
+  // Same fit as depth.html layout(): the figure fills the screen area left free by the header, the rail and the text panel.
+  function layout() {
+    const w = innerWidth, h = innerHeight, aspect = w / h, mobile = mobileQuery.matches;
+    const pr = Math.min(devicePixelRatio || 1, weak ? 1.5 : 2);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    rcam.aspect = aspect; rcam.fov = FOV; rcam.updateProjectionMatrix();
+    R.dist = Math.max(34, 38 / aspect) / (2 * TAN);
+    rcam.position.set(0, 0, R.dist); rcam.lookAt(0, 0, 0);
+    const wpp = 2 * R.dist * TAN / h, top = bar.getBoundingClientRect().bottom + 10, pr0 = panel.getBoundingClientRect();
+    let r;
+    if (mobile) r = { l: 10, r: w - 10, t: top, b: pr0.top - 14 };
+    else {
+      const pad = Math.min(48, Math.max(16, w * 0.04)), rail = Math.min(180, Math.max(90, w * 0.13)) + 25;
+      r = { l: pr0.right + 36, r: w - pad - rail - 28, t: top, b: h - 28 };
+    }
+    if (r.b - r.t < 120) r.b = r.t + 120;
+    if (r.r - r.l < 160) r.l = r.r - 160;
+    const b = R.bounds, hw = (r.r - r.l) / 2 * wpp * 0.92, hh = (r.b - r.t) / 2 * wpp * 0.9;
+    U.uGScale.value[0] = Math.min(1.5, Math.max(0.12, Math.min(hw / (b[0] + hw * b[2] / R.dist), hh / (b[1] + hh * b[2] / R.dist))));
+    U.uCenter.value[0].set(((r.l + r.r) / 2 - w / 2) * wpp, -((r.t + r.b) / 2 - h / 2) * wpp, 0);
+    U.uPR.value = pr;
+    U.uScale.value = h / (2 * TAN);
+    U.uSize.value = 0.095 * R.dist / 32 * (weak ? 1.15 : 1);
+    U.uFogNear.value = R.dist + 4;
+    U.uFogFar.value = R.dist + STEP * 0.95;
+  }
+  const go = (dk, vi = 0) => { R.k = (R.k + dk + KEYS.length) % KEYS.length; R.vi = vi; load(); };
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.r === 'prev') go(-1);
+    else if (b.dataset.r === 'next') go(1);
+    else if (b.dataset.r === 'grid') show(false);
+    else if (b.dataset.vi) go(0, Number(b.dataset.vi));
+    else if (b.dataset.v) {
+      R.motion = b.dataset.v === 'on';
+      if (!R.motion) { pose(SHAPES[KEYS[R.k]][R.vi].still); writeTargets(R.cur); }
+      render();
+    }
+  });
+  addEventListener('keydown', (e) => {
+    if (!R.on || e.altKey || e.ctrlKey || e.metaKey) return;
+    const n = SHAPES[KEYS[R.k]].length;
+    if (e.key === 'ArrowRight') go(1);
+    else if (e.key === 'ArrowLeft') go(-1);
+    else if (e.key === 'ArrowDown') go(0, (R.vi + 1) % n);
+    else if (e.key === 'ArrowUp') go(0, (R.vi + n - 1) % n);
+    else if (e.key >= '1' && e.key <= String(n)) go(0, Number(e.key) - 1);
+    else return;
+    e.preventDefault();
+  });
+  let dragX = null;
+  rcanvas.addEventListener('pointerdown', (e) => { dragX = e.clientX - R.drag / 0.01; rcanvas.setPointerCapture(e.pointerId); });
+  rcanvas.addEventListener('pointermove', (e) => { if (dragX !== null) R.drag = (e.clientX - dragX) * 0.01; });
+  const stop = () => { dragX = null; };
+  rcanvas.addEventListener('pointerup', stop);
+  rcanvas.addEventListener('pointercancel', stop);
+  addEventListener('resize', () => { if (R.on) layout(); });
+
+  let prev = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - prev) / 1000);
+    prev = now;
+    if (R.on) {
+      if (!reduced) R.time += dt;
+      const v = SHAPES[KEYS[R.k]][R.vi];
+      R.form = reduced ? 1 : Math.min(1, R.form + dt / 1.6);
+      U.uForm.value[0] = R.form;
+      U.uYaw.value[0] = v.view.yaw + R.drag + (R.motion ? Math.sin(R.time * 0.18 + R.k) * 0.1 : 0);
+      U.uTime.value = R.time;
+      if (R.motion && v.motion) { pose(R.time); writeTargets(R.cur); }
+      renderer.render(rscene, rcam);
+    }
+    requestAnimationFrame(frame);
+  }
+  function show(on) {
+    R.on = on;
+    document.body.classList.toggle('real', on);
+    if (on) { layout(); writeTargets(R.cur); }
+  }
+  document.querySelector('main [data-r="real"]').addEventListener('click', () => show(true));
+  load();
+  show(true);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

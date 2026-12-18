@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Иван Логин — Python backend-разработчик</title>
+<meta name="description" content="Иван Логин — Python backend-разработчик (FastAPI, Django), пишет и фронт на React и TypeScript. Самара.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;700;800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06070a;
+    --ink: #e8e6e0;
+    --mute: #a09f99;
+    --dim: #8a8983;
+    --ember: #ff5c21;
+    --rule: #26272b;
+    --panel: #0c0d10;
+    --display: "Geologica", system-ui, sans-serif;
+    --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --pad: clamp(20px, 6vw, 96px);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  html.locked { overflow: hidden; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
+
+  #field {
+    position: fixed; inset: 0;
+    width: 100%; height: 100vh; height: 100lvh;
+    display: block; z-index: 0; pointer-events: none;
+  }
+
+  .bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 16px clamp(14px, 4vw, 40px);
+    pointer-events: none;
+  }
+  .bar > * { pointer-events: auto; }
+  .brand {
+    font: 400 12px/1 var(--mono); color: var(--ink); text-decoration: none;
+    padding: 8px 0; white-space: nowrap;
+  }
+  .brief-btn {
+    font: 500 13px/1 var(--display); color: var(--ink);
+    background: #0a0b0e; border: 1px solid #3a3a3e; border-radius: 2px;
+    padding: 12px 14px 12px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+    transition: border-color .2s, background .2s;
+  }
+  .brief-btn::before { content: ""; width: 7px; height: 7px; background: var(--ember); flex: none; }
+  .brief-btn:hover { border-color: var(--ember); background: #110c0a; }
+
+  main { position: relative; z-index: 1; text-shadow: 0 0 2px rgba(6,7,10,.9), 0 0 20px rgba(6,7,10,.85); }
+
+  .sec {
+    min-height: 100vh;
+    padding: 16vh var(--pad);
+    display: flex; align-items: center;
+  }
+  .col { max-width: 35rem; }
+
+  /* hero */
+  .hero { position: relative; align-items: flex-end; padding-bottom: 18vh; }
+  h1 {
+    margin: 0;
+    font-weight: 300;
+    font-size: clamp(3.4rem, 10.5vw, 9.5rem);
+    line-height: .9;
+    letter-spacing: -.04em;
+  }
+  h1 span { display: block; }
+  h1 span + span { padding-left: .55em; }
+  .role {
+    margin: 2.2rem 0 0;
+    font-size: clamp(1.05rem, 1.55vw, 1.3rem);
+    line-height: 1.5;
+    max-width: 30ch;
+  }
+  .role b { font-weight: 500; }
+  .hint {
+    position: absolute; left: var(--pad); bottom: 5vh; margin: 0;
+    font: 400 12px/1.6 var(--mono); color: var(--dim); max-width: 46ch;
+  }
+  .hint .touch { display: none; }
+  @media (hover: none) { .hint .touch { display: inline; } .hint .mouse { display: none; } }
+
+  h2 {
+    margin: 0 0 1.4rem;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 4.6vw, 3.8rem);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+  }
+  .lead { margin: 0 0 1.1rem; color: var(--ink); }
+  .muted { color: var(--mute); }
+  .flow {
+    margin: 2rem 0 0; padding: 0; list-style: none;
+    display: flex; flex-wrap: wrap; gap: 6px 0;
+    font: 400 12.5px/1.8 var(--mono); color: var(--mute);
+  }
+  .flow li + li::before { content: "→"; color: var(--ember); margin: 0 .7em; }
+
+  /* stack */
+  .stack-list { margin: 2rem 0 0; display: grid; grid-template-columns: 11rem 1fr; gap: 14px 24px; }
+  .stack-list dt { color: var(--mute); font-size: 15px; }
+  .stack-list dd { margin: 0; font: 400 13px/1.9 var(--mono); }
+
+  /* projects */
+  .projects-head { min-height: 70vh; }
+  .project {
+    min-height: 92vh;
+    padding: 12vh var(--pad);
+    display: flex; align-items: center;
+  }
+  .project .col { max-width: 32rem; }
+  .project h3 {
+    margin: 0 0 1rem;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+    line-height: 1.05; letter-spacing: -.025em;
+  }
+  .project .num { font: 400 13px/1 var(--mono); color: var(--ember); margin-right: .9em; letter-spacing: 0; vertical-align: .55em; }
+  .project p { margin: 0 0 1rem; }
+  .metric { font: 400 13px/1.7 var(--mono); color: var(--ember); }
+  .tags { list-style: none; margin: 1.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 12px/1.8 var(--mono); color: var(--mute); }
+  .ext {
+    display: inline-block; margin-top: 1.4rem;
+    text-decoration: underline; text-decoration-color: var(--ember);
+    text-underline-offset: 6px; text-decoration-thickness: 1px;
+  }
+  .ext:hover { color: var(--ember); }
+
+  /* end */
+  .end { align-items: center; }
+  .end-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6vh 8vw; width: 100%; max-width: 72rem; }
+  .edu { list-style: none; margin: 0; padding: 0; }
+  .edu li { padding: 14px 0; border-top: 1px solid var(--rule); }
+  .edu .yrs { display: block; font: 400 12px/1.6 var(--mono); color: var(--mute); }
+  .contacts { list-style: none; margin: 0; padding: 0; }
+  .contacts a {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 16px 0; border-top: 1px solid var(--rule); text-decoration: none;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+  }
+  .contacts a span:last-child { font: 400 12px/1 var(--mono); color: var(--mute); }
+  .contacts a:hover { color: var(--ember); }
+  footer { position: relative; z-index: 1; padding: 0 var(--pad) 40px; font: 400 12px/1.6 var(--mono); color: var(--dim); }
+
+  /* brief dialog */
+  dialog#brief {
+    margin: 0 0 0 auto; padding: 0;
+    width: min(640px, 100%); max-width: 100%;
+    height: 100%; max-height: 100%;
+    border: 0; border-left: 1px solid var(--rule);
+    background: var(--panel); color: var(--ink);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  dialog#brief::backdrop { background: rgba(3, 4, 6, .74); }
+  .brief-inner { padding: 26px clamp(20px, 5vw, 44px) 56px; font-size: 15.5px; line-height: 1.6; }
+  .brief-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .brief-top h2 { font-size: 2rem; margin: 0 0 .4rem; }
+  .close-btn {
+    flex: none; background: none; color: var(--ink); cursor: pointer;
+    border: 1px solid #3a3a3e; border-radius: 2px; padding: 10px 12px;
+    font: 500 13px/1 var(--display);
+  }
+  .close-btn:hover { border-color: var(--ember); }
+  .brief-role { margin: 0; color: var(--mute); }
+  .brief-contacts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+  .brief-contacts a { text-decoration: underline; text-decoration-color: var(--ember); text-underline-offset: 5px; }
+  .brief-inner h3 { margin: 2rem 0 .7rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 15px; font-weight: 600; }
+  .brief-inner p { margin: 0 0 .6rem; }
+  .brief-stack { font: 400 12.5px/1.9 var(--mono); color: var(--ink); }
+  .brief-projects { margin: 0; padding: 0; list-style: none; counter-reset: p; }
+  .brief-projects li { padding: 10px 0 12px; border-bottom: 1px solid #1b1c1f; }
+  .brief-projects b { font-weight: 600; }
+  .brief-projects .st { display: block; font: 400 11.5px/1.7 var(--mono); color: var(--mute); margin-top: 4px; }
+  .brief-edu { margin: 0; padding: 0; list-style: none; }
+  .brief-edu li { margin-bottom: .5rem; }
+  .brief-edu span { font: 400 12px/1 var(--mono); color: var(--mute); margin-right: .6em; }
+
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .sec { padding: 14vh var(--pad); }
+    .hero { padding-bottom: 20vh; }
+    h1 span + span { padding-left: 0; }
+    .stack-list { grid-template-columns: 1fr; gap: 2px; }
+    .stack-list dd { margin-bottom: 14px; }
+    .project { align-items: flex-end; padding-top: 44vh; padding-bottom: 8vh; min-height: 100vh; }
+    .end-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 359px) { .brand { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .brief-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#top">Иван Логин</a>
+  <button class="brief-btn" type="button" id="open-brief" aria-haspopup="dialog">Коротко: резюме и контакты</button>
+</header>
+
+<main id="top">
+  <section class="sec hero" id="s-hero" aria-label="Вступление">
+    <div class="col" data-quiet>
+      <h1><span>Иван</span><span>Логин</span></h1>
+      <p class="role"><b>Python backend-разработчик</b> — FastAPI, Django. Пишу и фронт на React и TypeScript. Самара.</p>
+    </div>
+    <p class="hint"><span class="mouse">Ведите курсором — поле отвечает.</span><span class="touch">Проведите пальцем — поле отвечает.</span> При прокрутке оно выстраивается в структуру.</p>
+  </section>
+
+  <section class="sec" id="s-about" aria-labelledby="h-about">
+    <div class="col" data-quiet>
+      <h2 id="h-about">Собираю сервис целиком</h2>
+      <p class="lead">Беру задачу от схемы базы до деплоя: модели данных, очереди, API на FastAPI и Django, интерфейс на React — и выкатываю в Docker за nginx.</p>
+      <p class="muted">По образованию — специалист по информационной безопасности. Поэтому защита закладывается в архитектуру с первого дня, а не прикручивается перед релизом.</p>
+      <ol class="flow" aria-label="Что делаю в проекте">
+        <li>схема БД</li><li>очереди</li><li>API</li><li>интерфейс</li><li>Docker</li><li>nginx</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="s-stack" aria-labelledby="h-stack">
+    <div class="col" data-quiet>
+      <h2 id="h-stack">Инструменты</h2>
+      <p class="muted">То, на чём собраны проекты ниже.</p>
+      <dl class="stack-list">
+        <dt>Бэкенд</dt><dd>Python · FastAPI · Django / DRF · Celery</dd>
+        <dt>Данные и очереди</dt><dd>PostgreSQL · Redis · RabbitMQ</dd>
+        <dt>Инфраструктура</dt><dd>Docker · Nginx · ELK · GitHub Actions</dd>
+        <dt>Фронтенд</dt><dd>React · TypeScript</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="s-projects" aria-labelledby="h-projects">
+    <div class="sec projects-head">
+      <div class="col" data-quiet>
+        <h2 id="h-projects">Проекты</h2>
+        <p class="muted">Системы, которые я спроектировал и довёл до работы. Поле собирается вокруг каждой — номер проекта проступает в нём.</p>
+      </div>
+    </div>
+    <div id="project-list"></div>
+  </section>
+
+  <section class="sec end" id="s-end" aria-label="Образование и контакты">
+    <div class="end-grid">
+      <div data-quiet>
+        <h2 id="h-edu">Образование</h2>
+        <ul class="edu" id="edu-list"></ul>
+      </div>
+      <div data-quiet id="contact-block">
+        <h2 id="h-contacts">Связаться</h2>
+        <ul class="contacts" id="contact-list"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Иван Логин — Самара</footer>
+
+<dialog id="brief" aria-labelledby="brief-title">
+  <div class="brief-inner">
+    <div class="brief-top">
+      <div>
+        <h2 id="brief-title">Иван Логин</h2>
+        <p class="brief-role">Python backend-разработчик (FastAPI, Django). Пишу и фронт: React, TypeScript. Самара.</p>
+      </div>
+      <button class="close-btn" type="button" id="close-brief" autofocus>Закрыть</button>
+    </div>
+    <ul class="brief-contacts" id="brief-contacts"></ul>
+
+    <h3>Коротко</h3>
+    <p>Делаю сервисы от начала до конца: схема БД, очереди, API, фронт, деплой за nginx. Образование в информационной безопасности — защиту закладываю в архитектуру сразу.</p>
+
+    <h3>Стек</h3>
+    <p class="brief-stack" id="brief-stack"></p>
+
+    <h3>Проекты</h3>
+    <ol class="brief-projects" id="brief-projects"></ol>
+
+    <h3>Образование</h3>
+    <ul class="brief-edu" id="brief-edu"></ul>
+  </div>
+</dialog>
+
+<script type="module">
+/* ---------- content ---------- */
+const projects = [
+  {
+    title: 'BCI Samara',
+    summary: 'Сайт международной конференции — с нуля до продакшена за 2–3 недели. FastAPI-шлюз, Django/DRF, авторизация по JWT и OTP, фронт на React, очереди уведомлений на RabbitMQ, деплой на VPS через Docker Compose за nginx.',
+    metric: '2–3 недели до прода · без инцидентов после релиза',
+    brief: 'Сайт международной конференции: с нуля до прода за 2–3 недели, без инцидентов после релиза.',
+    stack: ['FastAPI', 'Django/DRF', 'JWT/OTP', 'React', 'RabbitMQ', 'Docker Compose', 'Nginx'],
+    link: { href: 'https://bcisamara.org', label: 'bcisamara.org' },
+  },
+  {
+    title: 'Промышленная IDS',
+    summary: 'Система обнаружения вторжений для трафика Modbus TCP: захват → разбор → поиск аномалий → выдача результатов через API.',
+    metric: 'Precision / Recall = 1 на сценариях ARP-спуфинга · ML-контур 0,72',
+    brief: 'Анализ трафика Modbus TCP: захват, разбор, поиск аномалий, API. Precision/Recall = 1 на ARP-спуфинге.',
+    stack: ['FastAPI', 'Django', 'PostgreSQL', 'ELK', 'RabbitMQ', 'Celery'],
+    link: null,
+  },
+  {
+    title: 'Аппаратно-программный комплекс',
+    summary: 'Ведущий разработчик в команде из пяти человек: архитектура модульной системы, планирование спринтов, распределение зон ответственности, серверная часть.',
+    metric: 'Ведущий разработчик · команда из 5',
+    brief: 'Ведущий разработчик в команде из 5: архитектура модульной системы, спринты, серверная часть.',
+    stack: ['FastAPI', 'Django', 'PostgreSQL', 'Celery', 'RabbitMQ', 'Redis', 'ELK'],
+    link: null,
+  },
+  {
+    title: 'Фантазёр',
+    summary: 'Серверное ядро платформы геймификации мероприятий: ролевая модель, REST-контракты, схема PostgreSQL с запасом на рост, чаты и уведомления через RabbitMQ.',
+    metric: 'Ядро платформы · ролевая модель и REST-контракты',
+    brief: 'Серверное ядро геймификации мероприятий: роли, REST-контракты, PostgreSQL, чаты и уведомления через RabbitMQ.',
+    stack: ['Django/DRF', 'PostgreSQL', 'RabbitMQ', 'Docker', 'Nginx'],
+    link: null,
+  },
+  {
+    title: 'Realtime-управление VR-кистью',
+    summary: 'Пайплайн реального времени: поток с датчиков → классификатор → команды для Unity.',
+    metric: '500 Гц · до 8 каналов',
+    brief: 'Realtime-пайплайн: датчики 500 Гц, до 8 каналов → классификатор → команды для Unity.',
+    stack: ['NumPy', 'SciPy', 'XGBoost', 'pylsl', 'Pydantic'],
+    link: null,
+  },
+];
+const education = [
+  { years: '2024–2026', text: 'СамГТУ, магистратура — интеллектуальные средства в системах безопасности' },
+  { years: '2023–2024', text: 'GeekBrains — ИТ-инженер' },
+  { years: '2020–2024', text: 'СамГТУ, бакалавриат — информационная безопасность' },
+];
+const contacts = [
+  { label: 'Telegram', href: 'https://t.me/L0GIN0UT', note: 't.me' },
+  { label: 'ivan.login.02@mail.ru', href: 'mailto:ivan.login.02@mail.ru', note: 'почта' },
+  { label: 'GitHub', href: 'https://github.com/L0GIN0UT', note: 'github.com' },
+];
+const stack = ['Python', 'FastAPI', 'Django/DRF', 'PostgreSQL', 'Redis', 'RabbitMQ', 'Celery', 'Docker', 'Nginx', 'ELK', 'GitHub Actions', 'React', 'TypeScript'];
+
+/* ---------- DOM build ---------- */
+const el = (tag, props = {}, kids = []) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'text') n.textContent = v; else if (k === 'class') n.className = v; else n.setAttribute(k, v);
+  }
+  for (const c of kids) n.append(c);
+  return n;
+};
+const pad2 = (i) => String(i + 1).padStart(2, '0');
+const ext = (href) => href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
+const list = document.getElementById('project-list');
+projects.forEach((p, i) => {
+  const h = el('h3', {}, [el('span', { class: 'num', 'aria-hidden': 'true', text: pad2(i) }), p.title]);
+  const col = el('div', { class: 'col', 'data-quiet': '' }, [
+    h,
+    el('p', { text: p.summary }),
+    el('p', { class: 'metric', text: p.metric }),
+    el('ul', { class: 'tags', 'aria-label': 'Стек проекта' }, p.stack.map((s) => el('li', { text: s }))),
+  ]);
+  if (p.link) col.append(el('a', { class: 'ext', href: p.link.href, ...ext(p.link.href), text: `${p.link.label} ↗` }));
+  list.append(el('article', { class: 'project', 'aria-label': `Проект ${i + 1} из ${projects.length}: ${p.title}` }, [col]));
+});
+const eduList = document.getElementById('edu-list');
+education.forEach((e) => eduList.append(el('li', {}, [el('span', { class: 'yrs', text: e.years }), e.text])));
+const contactList = document.getElementById('contact-list');
+contacts.forEach((c) => contactList.append(el('li', {}, [el('a', { href: c.href, ...ext(c.href) }, [el('span', { text: c.label }), el('span', { text: c.note })])])));
+
+document.getElementById('brief-stack').textContent = stack.join(' · ');
+const bc = document.getElementById('brief-contacts');
+contacts.forEach((c) => bc.append(el('li', {}, [el('a', { href: c.href, ...ext(c.href), text: c.label })])));
+const bp = document.getElementById('brief-projects');
+projects.forEach((p) => {
+  const li = el('li', {}, [el('b', { text: p.title }), ' — ', p.brief]);
+  if (p.link) li.append(' ', el('a', { href: p.link.href, ...ext(p.link.href), text: p.link.label }));
+  li.append(el('span', { class: 'st', text: p.stack.join(' · ') }));
+  bp.append(li);
+});
+const be = document.getElementById('brief-edu');
+education.forEach((e) => be.append(el('li', {}, [el('span', { text: e.years }), e.text])));
+
+/* ---------- brief dialog ---------- */
+const dlg = document.getElementById('brief');
+document.getElementById('open-brief').addEventListener('click', () => {
+  dlg.showModal();
+  document.documentElement.classList.add('locked');
+});
+document.getElementById('close-brief').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => document.documentElement.classList.remove('locked'));
+
+/* ---------- field ---------- */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const TIME_SCALE = reduced ? 0.05 : 1;
+const STEPS = coarse ? 9 : 14;
+const SIM_SCALE = coarse ? 0.6 : 0.75;
+const STIRS = 12;
+
+const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const SIM = `#version 300 es
+precision highp float;
+#define N ${STEPS}
+uniform vec2 uSimRes;
+uniform float uAspect, uT, uW4, uGlyphSize, uMaskMix, uGain;
+uniform vec4 uW, uVortex;
+uniform vec2 uSink;
+uniform sampler2D uNoise, uMaskA, uMaskB;
+uniform vec4 uStir[${STIRS}];
+uniform float uStirS[${STIRS}];
+out vec4 outColor;
+
+vec2 perp(vec2 v) { return vec2(-v.y, v.x); }
+vec2 nrm(vec2 v) { float l = length(v); return l > 1e-5 ? v / l : vec2(1.0, 0.0); }
+
+vec2 turb(vec2 q, float t) {
+  q += 0.12 * vec2(sin(q.y * 2.3 + t * 0.21), cos(q.x * 2.1 - t * 0.17));
+  vec2 g = vec2(0.0);
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    float an = fi * 2.39996 + 0.4;
+    vec2 k = vec2(cos(an), sin(an)) * (1.4 + fi * 1.05);
+    float ph = dot(k, q) + t * (0.22 + 0.06 * fi) + fi * 1.31;
+    g += cos(ph) * k / (1.0 + fi * 0.55);
+  }
+  return vec2(g.y, -g.x);
+}
+vec2 laminar(vec2 q, float t) {
+  return vec2(1.0, 0.3 * sin(q.x * 1.8 - t * 0.3 + 1.4 * sin(q.y * 2.6 + t * 0.08)));
+}
+vec2 lattice(vec2 q, float t) {
+  float s = 0.15;
+  vec2 a = q * 3.14159265 / s;
+  float c = sin(a.x + t * 0.12) * sin(a.y);
+  float k = smoothstep(-0.12, 0.12, c);
+  vec2 d = mix(vec2(0.0, 1.0), vec2(1.0, 0.0), k);
+  d.x *= sin(a.y * 0.5) >= 0.0 ? 1.0 : -1.0;
+  d.y *= sin(a.x * 0.5) >= 0.0 ? 1.0 : -1.0;
+  return d;
+}
+vec2 vortexF(vec2 q, float t) {
+  vec2 d = q - uVortex.xy;
+  float r = length(d) + 1e-4;
+  vec2 n = d / r;
+  float arm = sin(3.0 * atan(d.y, d.x) + r * uVortex.w - t * 0.6);
+  vec2 v = perp(n) * uVortex.z - n * (0.15 + 0.55 * arm);
+  float near = clamp(exp(-r * 1.3) * 1.7, 0.0, 1.0);
+  return mix(nrm(laminar(q, t)), nrm(v), near);
+}
+vec2 sinkF(vec2 q, float t) {
+  vec2 d = uSink - q;
+  float r = length(d) + 1e-4;
+  vec2 n = d / r;
+  return n + perp(n) * 0.7 * sin(r * 7.0 - t * 0.9);
+}
+float glyphAt(vec2 q) {
+  vec2 m = (q - uVortex.xy) / uGlyphSize + 0.5;
+  if (m.x < 0.0 || m.y < 0.0 || m.x > 1.0 || m.y > 1.0) return 0.0;
+  vec2 tc = vec2(m.x, 1.0 - m.y);
+  return mix(textureLod(uMaskB, tc, 0.0).r, textureLod(uMaskA, tc, 0.0).r, uMaskMix);
+}
+vec2 field(vec2 q, out float g, out float e) {
+  float t = uT;
+  vec2 v = vec2(0.0);
+  if (uW.x > 0.001) v += uW.x * nrm(turb(q, t));
+  if (uW.y > 0.001) v += uW.y * nrm(laminar(q, t));
+  if (uW.z > 0.001) v += uW.z * nrm(lattice(q, t));
+  g = 0.0;
+  if (uW.w > 0.001) {
+    v += uW.w * vortexF(q, t);
+    g = glyphAt(q) * uW.w;
+    v = mix(v, nrm(q - uVortex.xy) * 1.2, g * 0.9);
+  }
+  if (uW4 > 0.001) v += uW4 * nrm(sinkF(q, t));
+  v = nrm(v);
+  e = 0.0;
+  for (int i = 0; i < ${STIRS}; i++) {
+    float s = uStirS[i];
+    if (s < 0.003) continue;
+    vec2 d = q - uStir[i].xy;
+    float f = exp(-dot(d, d) * 50.0) * s;
+    vec2 vel = uStir[i].zw;
+    float sg = (vel.x * d.y - vel.y * d.x) >= 0.0 ? 1.0 : -1.0;
+    v += (vel * 1.6 + perp(d) * sg * 14.0) * f;
+    e += f;
+  }
+  return v;
+}
+vec2 toQ(vec2 p) { return (p / uSimRes - 0.5) * vec2(uAspect, 1.0); }
+
+void main() {
+  vec2 p0 = gl_FragCoord.xy;
+  vec2 q0 = toQ(p0);
+  float g0, e0;
+  field(q0, g0, e0);
+  float acc = textureLod(uNoise, p0 / 256.0, 0.0).r;
+  float ws = 1.0;
+  for (int side = 0; side < 2; side++) {
+    float dir = side == 0 ? 1.0 : -1.0;
+    vec2 p = p0;
+    for (int i = 0; i < N; i++) {
+      float gg, ee;
+      vec2 v = nrm(field(toQ(p), gg, ee));
+      p += dir * v * 1.25;
+      vec4 n = textureLod(uNoise, p / 256.0, 0.0);
+      float s = dir * (float(i) + 1.0);
+      float pulse = 0.5 + 0.5 * cos(6.2832 * n.g - uT * 4.0 - s * (6.2832 / float(2 * N)));
+      pulse = pulse * pulse * pulse;
+      float k = 1.0 - float(i) / float(N);
+      acc += n.r * (0.2 + 0.8 * pulse) * k;
+      ws += k;
+    }
+  }
+  float x = acc / ws;
+  float I = 1.0 - exp(-x * uGain);
+
+  float dens = 1.0;
+  if (uW.x > 0.001) {
+    float h = sin(q0.x * 1.3 + uT * 0.07) * sin(q0.y * 1.7 - uT * 0.05) + 0.45 * sin((q0.x + q0.y) * 2.3 + uT * 0.11);
+    dens = mix(1.0, 0.22 + 0.9 * smoothstep(-0.5, 0.6, h), uW.x);
+  }
+  float ec = clamp(e0, 0.0, 1.0);
+  I = clamp(I * dens * (1.0 + 0.7 * ec + 0.6 * g0), 0.0, 1.0);
+  float accent = clamp(ec * 1.1 + g0 * 0.95 + uW4 * exp(-length(q0 - uSink) * 5.0) * 0.7, 0.0, 1.0);
+  outColor = vec4(I, accent, g0, 1.0);
+}`;
+
+const DISPLAY = `#version 300 es
+precision highp float;
+uniform sampler2D uSim;
+uniform vec2 uRes;
+uniform float uT, uLum, uDpr;
+uniform vec4 uQuiet[4];
+out vec4 o;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+void main() {
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec4 s = texture(uSim, uv);
+  vec3 bg = vec3(0.022, 0.025, 0.032);
+  vec3 bone = vec3(0.86, 0.85, 0.81);
+  vec3 ember = vec3(1.0, 0.36, 0.13);
+  vec3 line = mix(bone * uLum, ember * 1.05, s.g);
+  float quiet = 1.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 r = uQuiet[i];
+    if (r.z <= r.x) continue;
+    vec2 c = 0.5 * (r.xy + r.zw);
+    vec2 h = 0.5 * (r.zw - r.xy);
+    vec2 d = max(abs(gl_FragCoord.xy - c) - h, 0.0);
+    float m = 1.0 - smoothstep(0.0, 110.0 * uDpr, length(d));
+    quiet = min(quiet, 1.0 - 0.8 * m);
+  }
+  vec3 col = bg + line * s.r * quiet;
+  float vig = 1.0 - 0.6 * pow(length((uv - 0.5) * vec2(1.0, 1.1)) * 1.25, 2.2);
+  col *= clamp(vig, 0.0, 1.0);
+  col += (hash(gl_FragCoord.xy + fract(uT) * 97.0) - 0.5) * 0.018;
+  o = vec4(col, 1.0);
+}`;
+
+const canvas = document.getElementById('field');
+const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+
+let W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+let simW = 2, simH = 2;
+let simProg, dispProg, simTex, simFbo, noiseTex, maskA, maskB, U = {}, D = {};
+const maskCanvas = document.createElement('canvas');
+maskCanvas.width = maskCanvas.height = 512;
+const mctx = maskCanvas.getContext('2d');
+
+function shader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+function program(fs, names) {
+  const p = gl.createProgram();
+  gl.attachShader(p, shader(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const loc = {};
+  for (const n of names) loc[n] = gl.getUniformLocation(p, n);
+  return [p, loc];
+}
+function texture(filter, wrap) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+  return t;
+}
+
+let glReady = false;
+if (gl) {
+  try {
+    [simProg, U] = program(SIM, ['uSimRes', 'uAspect', 'uT', 'uW4', 'uGlyphSize', 'uMaskMix', 'uGain', 'uW', 'uVortex', 'uSink', 'uNoise', 'uMaskA', 'uMaskB', 'uStir', 'uStirS']);
+    [dispProg, D] = program(DISPLAY, ['uSim', 'uRes', 'uT', 'uLum', 'uDpr', 'uQuiet']);
+    gl.bindVertexArray(gl.createVertexArray());
+
+    const noise = new Uint8Array(256 * 256 * 4);
+    for (let i = 0; i < 256 * 256; i++) {
+      noise[i * 4] = Math.random() < 0.045 ? 128 + Math.floor(Math.random() * 127) : 0;
+      noise[i * 4 + 1] = Math.floor(Math.random() * 256);
+      noise[i * 4 + 3] = 255;
+    }
+    noiseTex = texture(gl.LINEAR, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noise);
+
+    mctx.fillStyle = '#000';
+    mctx.fillRect(0, 0, 512, 512);
+    maskA = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+    maskB = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+
+    simTex = texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
+    simFbo = gl.createFramebuffer();
+    glReady = true;
+  } catch (err) {
+    console.error('Поле: WebGL не инициализирован', err);
+  }
+}
+if (!glReady) canvas.style.display = 'none';
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glReady = false; });
+
+function resize() {
+  W = innerWidth; H = innerHeight;
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!glReady) return;
+  canvas.width = Math.max(2, Math.round(W * dpr));
+  canvas.height = Math.max(2, Math.round(H * dpr));
+  simW = Math.max(2, Math.round(W * SIM_SCALE));
+  simH = Math.max(2, Math.round(H * SIM_SCALE));
+  gl.bindTexture(gl.TEXTURE_2D, simTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, simW, simH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, simFbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, simTex, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+let needResize = true;
+addEventListener('resize', () => { needResize = true; });
+
+/* ---------- state ---------- */
+const toQ = (cx, cy) => [(cx / W - 0.5) * (W / H), 0.5 - cy / H];
+const sections = ['s-hero', 's-about', 's-stack', 's-projects', 's-end'].map((id) => document.getElementById(id));
+const articles = [...document.querySelectorAll('.project')];
+const quietEls = [...document.querySelectorAll('[data-quiet]')];
+const contactBlock = document.getElementById('contact-list');
+
+const weights = [1, 0, 0, 0, 0];
+const vortex = { x: 0.4, y: 0, spin: 1, twist: 6 };
+const sink = { x: 0.3, y: 0 };
+const stirs = Array.from({ length: STIRS }, () => ({ x: 0, y: 0, vx: 0, vy: 0, s: 0 }));
+const stirBuf = new Float32Array(STIRS * 4);
+const stirS = new Float32Array(STIRS);
+const quietBuf = new Float32Array(16);
+let T = 0, clock = 0, focused = -1, maskMix = 1, lastStir = -1e9;
+
+function addStir(x, y, vx, vy) {
+  const len = Math.hypot(vx, vy);
+  if (len < 0.05) return;
+  const k = len > 3 ? 3 / len : 1;
+  let slot = stirs[0];
+  for (const s of stirs) if (s.s < slot.s) slot = s;
+  slot.x = x; slot.y = y; slot.vx = vx * k; slot.vy = vy * k;
+  slot.s = Math.min(len * 0.5, 1.2);
+}
+
+let last = null, pv = [0, 0];
+function feed(cx, cy) {
+  const now = performance.now();
+  const [x, y] = toQ(cx, cy);
+  if (last && now - last.t < 150) {
+    const dt = (now - last.t) / 1000;
+    if (dt > 0.004) {
+      pv = [pv[0] * 0.55 + ((x - last.x) / dt) * 0.45, pv[1] * 0.55 + ((y - last.y) / dt) * 0.45];
+      if (now - lastStir > 35) { addStir(x, y, pv[0], pv[1]); lastStir = now; }
+    }
+  } else {
+    pv = [0, 0];
+  }
+  last = { x, y, t: now };
+}
+addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') feed(e.clientX, e.clientY); }, { passive: true });
+addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) feed(t.clientX, t.clientY); }, { passive: true });
+addEventListener('touchstart', () => { last = null; }, { passive: true });
+
+function drawGlyph(i) {
+  mctx.fillStyle = '#000';
+  mctx.fillRect(0, 0, 512, 512);
+  mctx.fillStyle = '#fff';
+  mctx.font = '800 330px Geologica, system-ui, sans-serif';
+  mctx.textAlign = 'center';
+  mctx.textBaseline = 'middle';
+  mctx.fillText(pad2(i), 256, 270);
+}
+function setFocus(i) {
+  focused = i;
+  if (!glReady) return;
+  [maskA, maskB] = [maskB, maskA];
+  drawGlyph(i);
+  gl.bindTexture(gl.TEXTURE_2D, maskA);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+  maskMix = 0;
+}
+document.fonts.load('800 330px Geologica').then(() => {
+  if (focused < 0 || !glReady) return;
+  drawGlyph(focused);
+  gl.bindTexture(gl.TEXTURE_2D, maskA);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+}).catch((err) => console.warn('Поле: шрифт для номера не загрузился', err));
+
+const SPIN = [1, -1];
+const TWIST = [6, 10, 4, 8, 12];
+const YOFF = [0.02, -0.06, 0.07, -0.03, 0.05];
+
+function step(dtMs) {
+  const dt = dtMs / 1000;
+  clock += dtMs;
+  T += dt * TIME_SCALE;
+  const narrow = W / H < 0.85 || W < 760;
+  const ease = (rate) => 1 - Math.exp(-dt * rate);
+
+  // scroll -> field state weights
+  const mid = H / 2;
+  const target = sections.map((s) => {
+    const r = s.getBoundingClientRect();
+    const dist = mid < r.top ? r.top - mid : mid > r.bottom ? mid - r.bottom : 0;
+    return Math.max(0, 1 - dist / (H * 0.45));
+  });
+  const sum = target.reduce((a, b) => a + b, 0) || 1;
+  const kw = reduced ? 1 : ease(4.5);
+  for (let i = 0; i < 5; i++) weights[i] += (target[i] / sum - weights[i]) * kw;
+
+  // focused project
+  if (weights[3] > 0.05) {
+    let best = -1, bestD = Infinity;
+    articles.forEach((a, i) => {
+      const r = a.getBoundingClientRect();
+      const d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best >= 0 && best !== focused) setFocus(best);
+  }
+  maskMix = Math.min(1, maskMix + dt / 0.9);
+
+  const fi = Math.max(focused, 0);
+  const cu = narrow ? [0.5, 0.75] : [0.73, 0.5 + YOFF[fi % YOFF.length]];
+  const tx = (cu[0] - 0.5) * (W / H), ty = cu[1] - 0.5;
+  const kv = ease(3);
+  vortex.x += (tx - vortex.x) * kv;
+  vortex.y += (ty - vortex.y) * kv;
+  vortex.spin += (SPIN[fi % 2] - vortex.spin) * ease(2);
+  vortex.twist += (TWIST[fi % TWIST.length] - vortex.twist) * ease(2);
+
+  const cr = contactBlock.getBoundingClientRect();
+  const [sx, sy] = toQ(cr.left + cr.width * (narrow ? 0.5 : 0.85), cr.top + cr.height * 0.5);
+  sink.x += (sx - sink.x) * ease(4);
+  sink.y += (sy - sink.y) * ease(4);
+
+  // a single stroke on load hints that the field is alive
+  if (!reduced && clock > 500 && clock < 1900 && clock - lastStir > 40) {
+    const u = (clock - 500) / 1400;
+    const px = 0.12 + 0.76 * u, py = 0.62 - 0.18 * Math.sin(u * Math.PI);
+    const [x, y] = toQ(px * W, py * H);
+    const [x2, y2] = toQ((px + 0.01) * W, (0.62 - 0.18 * Math.sin((u + 0.01 / 0.76) * Math.PI)) * H);
+    const sp = 1.1 / Math.hypot(x2 - x, y2 - y);
+    addStir(x, y, (x2 - x) * sp, (y2 - y) * sp);
+    lastStir = clock;
+  }
+
+  const decay = Math.exp(-dt * 1.5), vdecay = Math.exp(-dt * 2);
+  for (const s of stirs) {
+    if (s.s <= 0) continue;
+    s.x += s.vx * dt * 0.25; s.y += s.vy * dt * 0.25;
+    s.vx *= vdecay; s.vy *= vdecay;
+    s.s *= decay;
+    if (s.s < 0.003) s.s = 0;
+  }
+}
+
+function collectQuiet() {
+  quietBuf.fill(0);
+  const vis = [];
+  for (const q of quietEls) {
+    const r = q.getBoundingClientRect();
+    const h = Math.min(r.bottom, H) - Math.max(r.top, 0);
+    const w = Math.min(r.right, W) - Math.max(r.left, 0);
+    if (h > 0 && w > 0) vis.push([h * w, r]);
+  }
+  vis.sort((a, b) => b[0] - a[0]);
+  vis.slice(0, 4).forEach(([, r], i) => {
+    const m = 16;
+    quietBuf[i * 4] = (r.left - m) * dpr;
+    quietBuf[i * 4 + 1] = (H - r.bottom - m) * dpr;
+    quietBuf[i * 4 + 2] = (r.right + m) * dpr;
+    quietBuf[i * 4 + 3] = (H - r.top + m) * dpr;
+  });
+}
+
+function render() {
+  if (!glReady) return;
+  if (needResize) { resize(); needResize = false; }
+  stirs.forEach((s, i) => {
+    stirBuf[i * 4] = s.x; stirBuf[i * 4 + 1] = s.y; stirBuf[i * 4 + 2] = s.vx; stirBuf[i * 4 + 3] = s.vy;
+    stirS[i] = s.s;
+  });
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, simFbo);
+  gl.viewport(0, 0, simW, simH);
+  gl.useProgram(simProg);
+  gl.uniform2f(U.uSimRes, simW, simH);
+  gl.uniform1f(U.uAspect, W / H);
+  gl.uniform1f(U.uT, T);
+  gl.uniform4f(U.uW, weights[0], weights[1], weights[2], weights[3]);
+  gl.uniform1f(U.uW4, weights[4]);
+  gl.uniform4f(U.uVortex, vortex.x, vortex.y, vortex.spin, vortex.twist);
+  gl.uniform1f(U.uGlyphSize, W / H < 0.85 || W < 760 ? 0.42 : 0.62);
+  gl.uniform1f(U.uMaskMix, maskMix);
+  gl.uniform1f(U.uGain, 26);
+  gl.uniform2f(U.uSink, sink.x, sink.y);
+  gl.uniform4fv(U.uStir, stirBuf);
+  gl.uniform1fv(U.uStirS, stirS);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.uniform1i(U.uNoise, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskA); gl.uniform1i(U.uMaskA, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, maskB); gl.uniform1i(U.uMaskB, 2);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  collectQuiet();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(dispProg);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simTex); gl.uniform1i(D.uSim, 0);
+  gl.uniform2f(D.uRes, canvas.width, canvas.height);
+  gl.uniform1f(D.uT, T);
+  gl.uniform1f(D.uLum, 0.5 + 0.28 * weights[0]);
+  gl.uniform1f(D.uDpr, dpr);
+  gl.uniform4fv(D.uQuiet, quietBuf);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ---------- loop ---------- */
+let raf = 0, lastNow = 0;
+function frame(now) {
+  raf = 0;
+  const dt = lastNow ? Math.min(now - lastNow, 50) : 16.7;
+  lastNow = now;
+  step(dt);
+  render();
+  schedule();
+}
+function schedule() { if (!raf && !document.hidden && glReady) raf = requestAnimationFrame(frame); }
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else { lastNow = 0; schedule(); }
+});
+window.__advance = (n = 1) => {
+  for (let i = 0; i < n; i++) step(16.7);
+  render();
+};
+step(16.7);
+render();
+schedule();
+</script>
+</body>
+</html>

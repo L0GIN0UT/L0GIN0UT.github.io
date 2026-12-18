@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Иван Логин — Python backend-разработчик</title>
+<meta name="description" content="Иван Логин (L0GIN0UT) — Python backend-разработчик: FastAPI, Django, PostgreSQL, RabbitMQ. Пишет и фронт на React и TypeScript. Самара.">
+<meta name="theme-color" content="#070708">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070708;
+  --ink:#e6e3dc;
+  --mute:#8d8b86;
+  --line:rgba(230,227,220,.10);
+  --accent:#ff5a1f;
+  --panel:rgba(8,8,9,.86);
+  --display:"Unbounded",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* stage */
+.stage-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(55% 65% at 68% 52%,#16161a 0%,#0c0c0e 45%,var(--bg) 75%)}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#scene.is-drag{cursor:grabbing}
+#scene:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* static poster: shown until WebGL is up, and permanently without WebGL */
+.poster{position:fixed;z-index:1;pointer-events:none;right:16vw;top:55%;width:min(20vw,220px);aspect-ratio:1/1;transform:translateY(-50%);
+  background:linear-gradient(105deg,#18181b 0%,#0b0b0c 38%,#111113 62%,#1c1b1d 100%);
+  box-shadow:inset 1px 0 0 rgba(255,190,140,.25),inset -1px 0 0 rgba(220,230,240,.12),0 40px 80px rgba(0,0,0,.6);
+  display:grid;place-items:start center;transition:opacity .8s}
+.poster span{font:500 clamp(14px,1.8vw,24px)/1 var(--display);letter-spacing:.08em;color:var(--mute);transform:translateY(-220%)}
+.webgl-on .poster{opacity:0}
+.no-webgl #scene{display:none}
+@media (max-width:899px){.poster{right:50%;top:28%;transform:translate(50%,-50%);width:120px}}
+
+/* variant switch: compare A / B without reload (also ?v=a|b and keys A/B) */
+.variant{position:fixed;z-index:6;top:14px;left:50%;transform:translateX(-50%);display:flex;border:1px solid var(--line);background:var(--panel)}
+.variant button{all:unset;cursor:pointer;font:400 12px/1 var(--mono);color:var(--mute);padding:9px 12px;transition:color .2s,background .2s}
+.variant button+button{border-left:1px solid var(--line)}
+.variant button:hover{color:var(--ink)}
+.variant button[aria-pressed="true"]{color:var(--ink);background:rgba(255,90,31,.12);box-shadow:inset 0 -2px 0 var(--accent)}
+.variant button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.no-webgl .variant{display:none}
+@media (max-width:899px){.variant{top:48px}.variant button{padding:8px 10px;font-size:11px}}
+
+/* menu */
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px clamp(16px,4vw,48px);pointer-events:none}
+.bar>*{pointer-events:auto}
+.mark{font:500 15px/1 var(--mono);text-decoration:none;letter-spacing:.04em;padding:6px 0}
+.mark b{font-weight:500;color:var(--accent)}
+.bar nav{display:flex;gap:clamp(12px,2.4vw,28px);flex-wrap:wrap;justify-content:flex-end}
+.bar nav a{font:400 13px/1 var(--mono);text-decoration:none;color:var(--mute);padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.bar nav a:hover,.bar nav a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* content */
+main{position:relative;z-index:2;pointer-events:none}
+.sec{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px clamp(16px,4vw,56px) 56px}
+.panel,.hero-copy,.hint{pointer-events:auto}
+.panel{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);padding:clamp(20px,2.4vw,32px)}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.1}
+h1{font-size:clamp(2.4rem,5.6vw,5rem);font-weight:600;letter-spacing:-.025em}
+h2{font-size:clamp(1.35rem,2.2vw,1.9rem);margin-bottom:18px}
+h3{font-size:clamp(1.25rem,2vw,1.7rem);margin-bottom:14px}
+p{margin:0 0 14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.sec--hero{align-items:flex-end;padding-bottom:clamp(40px,9vh,110px)}
+.hero-copy{max-width:600px}
+.role{font:500 clamp(1rem,1.4vw,1.15rem)/1.5 var(--body);margin:22px 0 12px}
+.about{color:#bdb9b1;max-width:520px}
+.links{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.links a{font:500 14px/1 var(--mono);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--line);transition:border-color .2s}
+.links a:hover{border-bottom-color:var(--accent)}
+.hint{position:absolute;right:clamp(16px,4vw,48px);bottom:28px;margin:0;font:400 12px/1.6 var(--mono);color:var(--mute);text-align:right;max-width:260px}
+
+.layers{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.layers li{border-bottom:1px solid var(--line)}
+.layer{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr;gap:2px 12px;width:100%;padding:12px 0;cursor:default}
+.layer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layer .n{font:400 12px/1.7 var(--mono);color:var(--mute);grid-row:span 2}
+.layer b{font:500 15px/1.4 var(--body);transition:color .2s}
+.layer span:last-child{font-size:14px;color:#aaa69e;line-height:1.5}
+.layer:hover b,.layer:focus-visible b,.layer.on b{color:var(--accent)}
+.note{color:#bdb9b1;font-size:15px}
+.model{font:400 12px/1.6 var(--mono);color:var(--mute);margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+
+.lead{font:500 17px/1.5 var(--body)}
+.desc{color:#bdb9b1;font-size:15px}
+.result{font:400 13px/1.6 var(--mono);color:var(--ink);padding-left:14px;border-left:2px solid var(--accent)}
+.tags{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font:400 12px/1.6 var(--mono);color:var(--mute)}
+.pfoot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px}
+.count{font:400 12px/1 var(--mono);color:var(--mute)}
+.pfoot a{font:500 13px/1 var(--mono);text-decoration:none;border-bottom:1px solid var(--accent);padding:4px 0}
+
+.stack{margin:0 0 26px;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:15px}
+.stack dt{font:400 12px/1.9 var(--mono);color:var(--mute)}
+.stack dd{margin:0}
+.edu{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.edu li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.edu time{font:400 12px/1.9 var(--mono);color:var(--mute)}
+.edu small{display:block;color:#aaa69e;font-size:13px}
+
+.contact-list{list-style:none;padding:0;margin:0 0 24px}
+.contact-list li{border-bottom:1px solid var(--line)}
+.contact-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none;font:500 clamp(14px,1.6vw,17px)/1.3 var(--display);overflow-wrap:anywhere}
+.contact-list a span{font:400 12px/1.8 var(--mono);color:var(--mute);flex:none}
+.contact-list a:hover{color:var(--accent)}
+.logout{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logout button{font:500 15px/1 var(--mono);color:var(--ink);background:#0e0e10;border:1px solid #2c2b2e;padding:14px 18px;cursor:pointer;transition:border-color .2s,color .2s}
+.logout button:hover{border-color:var(--accent);color:var(--accent)}
+.logout button:disabled{opacity:.5;cursor:progress}
+.logout p{margin:0;font:400 12px/1.6 var(--mono);color:var(--mute)}
+
+@media (max-width:899px){
+  .stage-bg{background:radial-gradient(80% 45% at 50% 28%,#16161a 0%,#0c0c0e 50%,var(--bg) 80%)}
+  .sec{align-items:flex-end;padding:72px 12px 14px}
+  .panel{width:100%}
+  .sec--hero{padding-bottom:20px}
+  .hero-copy{background:var(--panel);border:1px solid var(--line);padding:20px}
+  .role{margin-top:14px}
+  .hint{position:static;text-align:left;margin-top:14px;max-width:none}
+  .sec--hero{flex-direction:column;justify-content:flex-end;align-items:stretch}
+  .bar{padding:12px 14px;background:linear-gradient(var(--bg),rgba(7,7,8,0))}
+  .bar nav{gap:12px}
+  .bar nav a{font-size:12px}
+  .edu li{grid-template-columns:80px 1fr}
+}
+@media (max-width:420px){.mark{display:none}.bar{justify-content:flex-end}}
+.no-webgl .hint{display:none}
+</style>
+</head>
+<body>
+<div class="stage-bg" aria-hidden="true"></div>
+<div class="poster" aria-hidden="true"><span>L0GIN0UT</span></div>
+<canvas id="scene" tabindex="0" aria-label="3D-модель: куб из модулей и надпись L0GIN0UT. Перетаскивайте или используйте стрелки, чтобы вращать."></canvas>
+<div class="variant" role="group" aria-label="Вариант стартового объекта">
+  <button type="button" data-v="a" aria-pressed="true">A · надпись над кубом</button>
+  <button type="button" data-v="b" aria-pressed="false">B · надпись из модулей</button>
+</div>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="L0GIN0UT — в начало">L<b>0</b>GIN<b>0</b>UT</a>
+  <nav aria-label="Разделы">
+    <a href="#build" data-nav="build">Подход</a>
+    <a href="#projects" data-nav="projects">Проекты</a>
+    <a href="#stack" data-nav="stack">Стек</a>
+    <a href="#contact" data-nav="contact">Контакты</a>
+  </nav>
+</header>
+
+<main>
+  <section id="top" class="sec sec--hero" data-nav-key="top" aria-labelledby="h-name">
+    <div class="hero-copy">
+      <h1 id="h-name">Иван Логин</h1>
+      <p class="role">Python backend-разработчик (FastAPI, Django). Пишу и фронт — React, TypeScript. Самара.</p>
+      <p class="about">Собираю сервисы целиком: от схемы базы и очередей до деплоя за nginx. По образованию — специалист по информационной безопасности, поэтому защиту закладываю в архитектуру, а не прикручиваю после релиза.</p>
+      <ul class="links">
+        <li><a href="https://t.me/L0GIN0UT" rel="noopener" target="_blank">Telegram</a></li>
+        <li><a href="mailto:ivan.login.02@mail.ru">Почта</a></li>
+        <li><a href="https://github.com/L0GIN0UT" rel="noopener" target="_blank">GitHub</a></li>
+      </ul>
+    </div>
+    <p class="hint">Потяните куб — он вращается.<br>Прокрутка разбирает его на части.</p>
+  </section>
+
+  <section id="build" class="sec" data-nav-key="build" aria-labelledby="h-build">
+    <div class="panel">
+      <h2 id="h-build">Как я собираю сервис</h2>
+      <ol class="layers">
+        <li><button type="button" class="layer" data-layer="0"><span class="n">01</span><b>Данные</b><span>Схема PostgreSQL с запасом на рост, Redis там, где нужна скорость.</span></button></li>
+        <li><button type="button" class="layer" data-layer="1"><span class="n">02</span><b>API</b><span>FastAPI и Django/DRF, REST-контракты, авторизация JWT и OTP.</span></button></li>
+        <li><button type="button" class="layer" data-layer="2"><span class="n">03</span><b>Очереди</b><span>RabbitMQ и Celery: уведомления, чаты, фоновые задачи.</span></button></li>
+        <li><button type="button" class="layer" data-layer="3"><span class="n">04</span><b>Деплой</b><span>Docker Compose, nginx, VPS, GitHub Actions, логи в ELK.</span></button></li>
+      </ol>
+      <p class="note">Безопасность — не отдельный слой: она проходит через все четыре.</p>
+      <p class="model">Модель: четыре слоя снизу вверх. Наведите на слой — он поднимется.</p>
+    </div>
+  </section>
+
+  <div id="projects" data-nav-key="projects">
+    <h2 class="vh">Проекты</h2>
+  </div>
+
+  <section id="stack" class="sec" data-nav-key="stack" aria-labelledby="h-stack">
+    <div class="panel">
+      <h2 id="h-stack">Стек</h2>
+      <dl class="stack">
+        <dt>бэкенд</dt><dd>Python, FastAPI, Django/DRF</dd>
+        <dt>данные</dt><dd>PostgreSQL, Redis</dd>
+        <dt>очереди</dt><dd>RabbitMQ, Celery</dd>
+        <dt>инфра</dt><dd>Docker, Nginx, ELK, GitHub Actions</dd>
+        <dt>фронт</dt><dd>React, TypeScript</dd>
+      </dl>
+      <h2>Образование</h2>
+      <ol class="edu">
+        <li><time>2024–2026</time><span>СамГТУ, магистратура<small>Интеллектуальные средства в системах безопасности</small></span></li>
+        <li><time>2023–2024</time><span>GeekBrains<small>ИТ-инженер</small></span></li>
+        <li><time>2020–2024</time><span>СамГТУ, бакалавриат<small>Информационная безопасность</small></span></li>
+      </ol>
+      <p class="model">Модель: стойка — то, на чём всё это работает.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="sec" data-nav-key="contact" aria-labelledby="h-contact">
+    <div class="panel">
+      <h2 id="h-contact">Связаться</h2>
+      <ul class="contact-list">
+        <li><a href="https://t.me/L0GIN0UT" rel="noopener" target="_blank">t.me/L0GIN0UT<span>Telegram</span></a></li>
+        <li><a href="mailto:ivan.login.02@mail.ru">ivan.login.02@mail.ru<span>почта</span></a></li>
+        <li><a href="https://github.com/L0GIN0UT" rel="noopener" target="_blank">github.com/L0GIN0UT<span>код</span></a></li>
+      </ul>
+      <div class="logout">
+        <button type="button" id="logout">logout()</button>
+        <p id="logout-status" aria-live="polite">Разобрать куб и собрать заново.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* Projects are data: add an object here and the page, the 3D state and the orbit update themselves. */
+window.PROJECTS = [
+  {
+    id: 'bci', title: 'BCI Samara', shape: 'gateway',
+    lead: 'Сайт международной конференции — с нуля до прода за 2–3 недели.',
+    desc: 'FastAPI-шлюз перед Django/DRF, авторизация JWT и OTP, фронт на React. Уведомления идут через очереди RabbitMQ. Развёрнуто на VPS: nginx и Docker Compose.',
+    result: 'После релиза — без инцидентов.',
+    stack: ['FastAPI', 'Django/DRF', 'React', 'RabbitMQ', 'Docker Compose', 'Nginx'],
+    url: 'https://bcisamara.org', urlLabel: 'bcisamara.org',
+    model: 'Модель: кольцо-шлюз — единая точка входа перед сервисами.'
+  },
+  {
+    id: 'ids', title: 'Промышленная IDS', shape: 'field',
+    lead: 'Обнаружение вторжений в трафике Modbus TCP.',
+    desc: 'Конвейер: захват → разбор протокола → поиск аномалий → выдача результатов через API.',
+    result: 'Precision и Recall = 1 на сценариях ARP-спуфинга; ML-контур — 0,72.',
+    stack: ['FastAPI', 'Django', 'PostgreSQL', 'ELK', 'RabbitMQ', 'Celery'],
+    model: 'Модель: поле — трафик, всплеск — найденная аномалия.'
+  },
+  {
+    id: 'apk', title: 'Аппаратно-программный комплекс', shape: 'modules',
+    lead: 'Ведущий разработчик в команде из пяти человек.',
+    desc: 'Спроектировал архитектуру модульной системы, вёл спринты, распределял зоны ответственности и писал серверную часть.',
+    result: 'Пять модулей, одно ядро, одна архитектура.',
+    stack: ['FastAPI', 'Django', 'PostgreSQL', 'Celery', 'RabbitMQ', 'Redis', 'ELK'],
+    model: 'Модель: пять модулей вокруг общего ядра.'
+  },
+  {
+    id: 'fantazer', title: 'Фантазёр', shape: 'ziggurat',
+    lead: 'Серверное ядро геймификации мероприятий.',
+    desc: 'Ролевая модель, REST-контракты, схема PostgreSQL с запасом на рост, чаты и уведомления через RabbitMQ.',
+    result: 'Бэкенд, рассчитанный на рост числа участников.',
+    stack: ['Django/DRF', 'PostgreSQL', 'RabbitMQ', 'Docker', 'Nginx'],
+    model: 'Модель: ступени — роли и уровни участников.'
+  },
+  {
+    id: 'vr', title: 'Realtime-управление VR-кистью', shape: 'channels',
+    lead: 'Пайплайн реального времени: от датчиков до команд в Unity.',
+    desc: 'Поток с датчиков 500 Гц, до 8 каналов → классификатор → команды для Unity-приложения.',
+    result: '500 Гц × 8 каналов на входе, команды на выходе.',
+    stack: ['NumPy', 'SciPy', 'XGBoost', 'pylsl', 'Pydantic'],
+    model: 'Модель: восемь каналов сигнала уходят в классификатор.'
+  }
+];
+(function renderProjects(){
+  var host = document.getElementById('projects');
+  var total = window.PROJECTS.length;
+  var pad = function(n){ return String(n).padStart(2, '0'); };
+  window.PROJECTS.forEach(function(p, i){
+    var sec = document.createElement('section');
+    sec.className = 'sec sec--project';
+    sec.id = 'project-' + p.id;
+    sec.setAttribute('aria-labelledby', 'h-' + p.id);
+    sec.dataset.navKey = 'projects';
+    var art = document.createElement('article');
+    art.className = 'panel';
+    var h = document.createElement('h3'); h.id = 'h-' + p.id; h.textContent = p.title;
+    var lead = document.createElement('p'); lead.className = 'lead'; lead.textContent = p.lead;
+    var desc = document.createElement('p'); desc.className = 'desc'; desc.textContent = p.desc;
+    var res = document.createElement('p'); res.className = 'result'; res.textContent = p.result;
+    var tags = document.createElement('ul'); tags.className = 'tags'; tags.setAttribute('aria-label', 'Стек');
+    p.stack.forEach(function(s){ var li = document.createElement('li'); li.textContent = s; tags.appendChild(li); });
+    var model = document.createElement('p'); model.className = 'model'; model.textContent = p.model;
+    var foot = document.createElement('div'); foot.className = 'pfoot';
+    var c = document.createElement('span'); c.className = 'count'; c.textContent = pad(i + 1) + ' / ' + pad(total);
+    foot.appendChild(c);
+    if (p.url) {
+      var a = document.createElement('a'); a.href = p.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = (p.urlLabel || p.url) + ' ↗'; foot.appendChild(a);
+    }
+    [h, lead, desc, res, tags, model, foot].forEach(function(el){ art.appendChild(el); });
+    sec.appendChild(art);
+    host.appendChild(sec);
+  });
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+
+const root = document.documentElement;
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = mqReduce.matches;
+mqReduce.addEventListener('change', (e) => { RM = e.matches; });
+
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { return false; }
+}
+
+if (!webglAvailable()) {
+  root.classList.add('no-webgl');
+} else {
+  try { init(); } catch (err) { console.error(err); root.classList.add('no-webgl'); }
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function init() {
+  const PROJECTS = window.PROJECTS || [];
+  const CN = 10;                         // cube edge, in modules
+  const N = CN * CN * CN;                // 1000 modules, shared by every shape
+  const BOX = 0.92;
+  const CUBE_S = 1.06;                   // modules almost touch: the cube reads as one solid block
+  const CUBE_Y = -2.2;                   // cube sits low, the word floats above it
+  const HERO_ROT = [0.36, -0.72];        // three-quarter view, slightly from above
+  const TEXT_YAW = -0.16;                // the word turns a little to echo the cube's front face
+  const ACCENT = new THREE.Color('#ff5a1f');
+
+  const rnd = mulberry32(1337);
+  const srnd = mulberry32(42);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutBack = (t) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+
+  const QI = [0, 0, 0, 1];
+  const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+  const qEuler = (x, y, z, order = 'XYZ') => { _e.set(x, y, z, order); _q.setFromEuler(_e); return [_q.x, _q.y, _q.z, _q.w]; };
+
+  /* ---------- shape generators: each returns items {p,q,s,g,t,ap,tag} ---------- */
+  function fillBox(m, cx, cy, cz, o = {}) {
+    const out = [], side = Math.max(1, Math.ceil(Math.cbrt(m))), h = (side - 1) / 2, sp = o.sp || 1, s = o.s || 1;
+    for (let y = 0; y < side && out.length < m; y++)
+      for (let z = 0; z < side && out.length < m; z++)
+        for (let x = 0; x < side && out.length < m; x++)
+          out.push({ p: [cx + (x - h) * sp, cy + (y - h) * sp, cz + (z - h) * sp], s: [s, s, s], g: o.g || 0 });
+    return out;
+  }
+
+  const SHAPES = {
+    gateway: { rot: [0.14, -0.6], make(n) {
+      const T = 8, S = Math.max(6, Math.round(n / T)), R = 9, r = 1.7, out = [];
+      const tang = (2 * Math.PI * R / S) * 0.78, around = (2 * Math.PI * r / T) * 0.82;
+      for (let s = 0; s < S; s++) {
+        const u = (s / S) * Math.PI * 2;
+        for (let t = 0; t < T; t++) {
+          const v = (t / T) * Math.PI * 2, rho = R + r * Math.cos(v);
+          out.push({ p: [rho * Math.cos(u), rho * Math.sin(u), r * Math.sin(v)], q: qEuler(0, -v, u, 'ZYX'),
+            s: [0.62, tang, around], g: t === T / 2 ? 0.5 : 0 });
+        }
+      }
+      return out;
+    } },
+    field: { rot: [0.62, 0.55], make(n) {
+      const g = Math.max(2, Math.floor(Math.sqrt(n))), sp = 0.84, out = [];
+      for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) {
+        const x = (i - (g - 1) / 2) * sp, z = (j - (g - 1) / 2) * sp;
+        const base = 0.35 + 0.5 * (Math.sin(x * 0.7 + 1) * Math.cos(z * 0.55) + 1) * 0.5 + rnd() * 0.3;
+        const bump = 7 * Math.exp(-((x - 2.6) ** 2 + (z + 1.6) ** 2) / 2.4);
+        const h = base + bump;
+        out.push({ p: [x, h / 2 - 3, z], s: [0.7, h, 0.7], g: bump > 0.8 ? Math.min(0.9, bump / 6) : 0 });
+      }
+      return out;
+    } },
+    modules: { rot: [0.55, 0.3], make(n) {
+      const out = [], hubN = Math.round(n * 0.18), each = Math.round(n * 0.15), linkN = Math.max(0, n - hubN - each * 5);
+      const side = Math.ceil(Math.cbrt(each)), hubSide = Math.ceil(Math.cbrt(hubN)), R = side * 1.1 + hubSide * 0.9 + 2.5;
+      out.push(...fillBox(hubN, 0, 0, 0));
+      const perLink = Math.floor(linkN / 5);
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 - Math.PI / 2, cx = Math.cos(a) * R, cz = Math.sin(a) * R;
+        out.push(...fillBox(each, cx, 0, cz));
+        const r0 = hubSide / 2 + 0.6, r1 = R - side / 2 - 0.6;
+        for (let j = 0; j < perLink; j++) {
+          const f = (j + 0.5) / perLink, rr = r0 + (r1 - r0) * f;
+          out.push({ p: [Math.cos(a) * rr, (j % 2 ? 0.35 : -0.35), Math.sin(a) * rr], q: qEuler(0, -a, 0), s: [0.42, 0.22, 0.22], g: 0.45 });
+        }
+      }
+      return out;
+    } },
+    ziggurat: { rot: [0.5, 0.785], make(n) {
+      const out = []; let m = 1, sum = 1;
+      while (sum + (m + 2) ** 2 <= n * 0.8) { m += 2; sum += m * m; }
+      const levels = (m + 1) / 2;
+      for (let L = 0; L < levels; L++) {
+        const s = m - 2 * L, y = L - levels / 2;
+        for (let x = 0; x < s; x++) for (let z = 0; z < s; z++)
+          out.push({ p: [x - (s - 1) / 2, y, z - (s - 1) / 2], g: s === 1 ? 0.9 : 0 });
+      }
+      const rem = n - out.length, rad = m / 2 + 3;
+      for (let k = 0; k < rem; k++) {
+        const f = k / Math.max(1, rem), a = k * 0.42;
+        out.push({ p: [Math.cos(a) * rad, -levels / 2 + f * levels * 1.4, Math.sin(a) * rad], q: qEuler(0, -a, 0),
+          s: [0.34, 0.34, 0.34], g: k % 11 === 0 ? 0.6 : 0 });
+      }
+      return out;
+    } },
+    channels: { rot: [0.45, -0.55], make(n) {
+      const out = [], CH = 8, S = Math.max(1, Math.floor((n - 27) / CH)), sp = 0.34, L = S * sp, x0 = -L / 2 - 2;
+      for (let c = 0; c < CH; c++) for (let k = 0; k < S; k++) {
+        const h = 0.25 + 2.8 * Math.abs(Math.sin(k * 0.23 + c * 1.7) * Math.sin(k * 0.05 + c * 0.6)) + rnd() * 0.25;
+        out.push({ p: [x0 + k * sp, 0, (c - 3.5) * 1.3], s: [0.24, h, 0.9], t: 2, ap: [2.4, x0, L] });
+      }
+      out.push(...fillBox(27, L / 2 + 0.5, 0, 0, { g: 0.35 }));
+      return out;
+    } },
+    sphere: { rot: [0.2, 0.3], make(n) {
+      const out = [], R = Math.max(3, Math.sqrt(n) * 0.42), up = new THREE.Vector3(0, 0, 1);
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+        _v.set(Math.cos(a) * r, y, Math.sin(a) * r);
+        _q.setFromUnitVectors(up, _v);
+        out.push({ p: [_v.x * R, _v.y * R, _v.z * R], q: [_q.x, _q.y, _q.z, _q.w], s: [0.8, 0.8, 0.5 + rnd() * 0.9] });
+      }
+      return out;
+    } },
+  };
+  const SHAPE_KEYS = Object.keys(SHAPES);
+  const shapeOf = (p, i) => SHAPES[p.shape] || SHAPES[SHAPE_KEYS[i % SHAPE_KEYS.length]];
+
+  function normalize(items, R) {
+    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (const it of items) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], it.p[a]); mx[a] = Math.max(mx[a], it.p[a]); }
+    const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+    let r = 0.001;
+    for (const it of items) r = Math.max(r, Math.hypot(it.p[0] - c[0], it.p[1] - c[1], it.p[2] - c[2]));
+    const k = R / r;
+    for (const it of items) {
+      it.p = [(it.p[0] - c[0]) * k, (it.p[1] - c[1]) * k, (it.p[2] - c[2]) * k];
+      it.s = (it.s || [1, 1, 1]).map((v) => v * k);
+      if (it.ap) it.ap = [it.ap[0] * k, (it.ap[1] - c[0]) * k, it.ap[2] * k];
+    }
+    return items;
+  }
+
+  function buildState(items, sats, rot, sort = true) {
+    const st = { P: new Float32Array(N * 3), Q: new Float32Array(N * 4), S: new Float32Array(N * 3), G: new Float32Array(N),
+      T: new Uint8Array(N), AP: new Float32Array(N * 3), tag: new Int8Array(N).fill(-1), rot };
+    let main = sort ? items.map((it) => [it.p[1] + srnd() * 1.4, it]).sort((a, b) => a[0] - b[0]).map((e) => e[1]) : items;
+    const room = N - sats.length;
+    main = main.slice(0, room);
+    while (main.length < room) main.push({ p: [0, 0, 0], s: [0.001, 0.001, 0.001] });
+    main.concat(sats).forEach((it, i) => {
+      st.P.set(it.p, i * 3); st.Q.set(it.q || QI, i * 4); st.S.set(it.s || [1, 1, 1], i * 3);
+      st.G[i] = it.g || 0; st.T[i] = it.t || 0;
+      if (it.ap) st.AP.set(it.ap, i * 3);
+      if (it.tag != null) st.tag[i] = it.tag;
+    });
+    return st;
+  }
+
+  /* cube: ordered bottom-up so every morph pours from the base */
+  const HALF = (CN - 1) / 2;
+  const cubeItems = [];
+  for (let y = 0; y < CN; y++) for (let z = 0; z < CN; z++) for (let x = 0; x < CN; x++)
+    cubeItems.push({ p: [x - HALF, CUBE_Y + y - HALF, z - HALF], s: [CUBE_S, CUBE_S, CUBE_S] });
+  const CUBE_TOP = CUBE_Y + HALF + (BOX * CUBE_S) / 2;   // local y of the top face
+
+  /* the word sits in "camera space" above the cube; both variants share this anchor */
+  const heroQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(HERO_ROT[0], HERO_ROT[1], 0, 'XYZ'));
+  const heroQInv = heroQ.clone().invert();
+  const textQWorld = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, TEXT_YAW, 0));
+  const TEXT_WORLD = new THREE.Vector3(0, CUBE_TOP, 0).applyQuaternion(heroQ).add(new THREE.Vector3(0, 5.4, 0));
+  const TEXT_LOCAL = TEXT_WORLD.clone().applyQuaternion(heroQInv);
+  const UP_LOCAL = new THREE.Vector3(0, 1, 0).applyQuaternion(heroQInv);
+
+  /* variant B: 5×7 bitmap font; the zero carries a slash so it never reads as O */
+  const GLYPHS = {
+    L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+    0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+    G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'],
+    I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+    U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  };
+  const WORD = 'L0GIN0UT', PITCH = 0.4, VOX = 0.36, COLS = WORD.length * 6 - 1;
+  const pixels = [];
+  [...WORD].forEach((ch, ci) => GLYPHS[ch].forEach((row, r) => [...row].forEach((px, c) => {
+    if (px !== '#') return;
+    const col = ci * 6 + c;
+    const w = new THREE.Vector3((col - (COLS - 1) / 2) * PITCH, (3 - r) * PITCH, 0).applyQuaternion(textQWorld).add(TEXT_WORLD);
+    pixels.push({ col, row: r, wx: w.x, local: w.applyQuaternion(heroQInv) });
+  })));
+
+  /* the modules that leave carve a stepped pit into the top: depth + ring distance from the centre */
+  const worldX = (i) => _v.fromArray(cubeItems[i].p).applyQuaternion(heroQ).x;
+  const pit = cubeItems.map((it, i) => {
+    const x = i % CN, z = Math.floor(i / CN) % CN, y = Math.floor(i / (CN * CN));
+    return [(CN - 1 - y) + Math.max(Math.abs(x - HALF), Math.abs(z - HALF)) + i * 1e-7, i];
+  }).sort((a, b) => a[0] - b[0]).slice(0, pixels.length).map((e) => e[1]);
+  pit.sort((a, b) => worldX(a) - worldX(b));
+  pixels.sort((a, b) => a.wx - b.wx);
+
+  function layersItems() {
+    const q = Math.floor(N / 4), out = [];
+    for (let y = 0; y < 3; y++) for (let z = 0; z < 9; z++) for (let x = 0; x < 9; x++)
+      out.push({ p: [x - 4, -10 + y, z - 4], tag: 0 });
+    const api = [];
+    for (let x = 0; x < 17; x++) for (let z = 0; z < 17; z++) {
+      if (x % 4 === 2 && z % 4 === 2) continue;
+      api.push({ p: [(x - 8) * 0.95, -3.4, (z - 8) * 0.95], s: [0.82, 0.5, 0.82], tag: 1 });
+    }
+    api.sort((a, b) => Math.hypot(a.p[0], a.p[2]) - Math.hypot(b.p[0], b.p[2]));
+    out.push(...api.slice(0, q));
+    const lanes = 9, per = Math.ceil(q / lanes); let cnt = 0;
+    for (let l = 0; l < lanes; l++) for (let k = 0; k < per && cnt < q; k++, cnt++)
+      out.push({ p: [-10.5 + k * (21 / per), 2.6, (l - 4) * 1.3], s: [0.5, 0.42, 0.85], t: 2,
+        ap: [1.4 + (l % 3) * 0.6, -10.5, 21], g: (k + l * 3) % 9 === 0 ? 0.65 : 0, tag: 2 });
+    const dep = [];
+    for (let h = 0; h < 2; h++) for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++)
+      if (x === 0 || z === 0 || x === 15 || z === 15) dep.push({ p: [x - 7.5, 8.6 + h, z - 7.5], tag: 3 });
+    const inner = [];
+    for (let x = 0; x < 11; x++) for (let z = 0; z < 11; z++)
+      if (x % 4 !== 3 && z % 4 !== 3) inner.push([x - 5, z - 5]);
+    for (let k = 0; dep.length < q; k++) {
+      const c = inner[k % inner.length];
+      dep.push({ p: [c[0], 8.6 + Math.floor(k / inner.length), c[1]], s: [0.9, 0.9, 0.9], tag: 3 });
+    }
+    out.push(...dep.slice(0, q));
+    return out;
+  }
+
+  function rackItems() {
+    const out = [], racks = 4, w = 5, rows = Math.floor(N / (racks * w));
+    for (let r = 0; r < racks; r++) for (let row = 0; row < rows; row++) for (let x = 0; x < w; x++)
+      out.push({ p: [(r - 1.5) * 6.4 + (x - 2) * 1.0, row * 0.5 - rows * 0.25, 0], s: [0.94, 0.38, 3.2],
+        g: rnd() < 0.035 ? 0.75 : 0 });
+    return out;
+  }
+
+  function satellitesFor(focus) {
+    const P = PROJECTS.length, per = P > 12 ? 16 : 36, out = [];
+    PROJECTS.forEach((p, j) => {
+      if (j === focus) return;
+      const mini = normalize(shapeOf(p, j).make(per), 1.9);
+      const a = ((j - focus) / P) * Math.PI * 2, R = 18;
+      const cx = Math.sin(a) * R, cz = Math.cos(a) * R * 0.7 - 3, cy = 5.5 + Math.cos(a * 2) * 1.5;
+      for (const it of mini) out.push({ p: [it.p[0] + cx, it.p[1] + cy, it.p[2] + cz], q: it.q, s: it.s, g: it.g, t: 1, ap: [0.07, 0, 0] });
+    });
+    return out;
+  }
+
+  /* states in scroll order: hero, layers, projects…, rack, contact */
+  /* hero/contact state: the full cube, plus an alternative pose (P2/Q2/S2) for the modules
+     that form the voxel word in variant B; `asm` blends between the two at runtime */
+  const heroState = buildState(cubeItems, [], HERO_ROT, false);
+  heroState.alt = new Uint8Array(N);
+  heroState.P2 = new Float32Array(N * 3); heroState.Q2 = new Float32Array(N * 4); heroState.S2 = new Float32Array(N * 3);
+  heroState.D2 = new Float32Array(N); heroState.C2 = new Float32Array(N);
+  const textQLocal = heroQInv.clone().multiply(textQWorld);
+  const altIdx = Int32Array.from(pit);
+  pit.forEach((i, k) => {
+    const px = pixels[k];
+    heroState.alt[i] = 1;
+    heroState.P2.set([px.local.x, px.local.y, px.local.z], i * 3);
+    heroState.Q2.set([textQLocal.x, textQLocal.y, textQLocal.z, textQLocal.w], i * 4);
+    heroState.S2.set([VOX, VOX, 0.7], i * 3);
+    heroState.D2[i] = (px.col / (COLS - 1)) * 0.75 + ((px.row * 3) % 7) * 0.035;
+    heroState.C2[i] = px.col;
+  });
+
+  const STATES = [];
+  STATES.push(heroState);
+  STATES.push(buildState(layersItems(), [], [0.5, 0.62]));
+  PROJECTS.forEach((p, i) => {
+    const sh = shapeOf(p, i), sats = satellitesFor(i);
+    STATES.push(buildState(normalize(sh.make(N - sats.length), 13.5), sats, sh.rot));
+  });
+  STATES.push(buildState(normalize(rackItems(), 15), [], [0.1, -0.5]));
+  STATES.push(heroState);
+  const CONTACT = STATES.length - 1;
+
+  const PILE = { P: new Float32Array(N * 3), Q: new Float32Array(N * 4) };
+  for (let i = 0; i < N; i++) {
+    const rad = Math.sqrt(rnd()) * 15, a = rnd() * Math.PI * 2;
+    PILE.P.set([Math.cos(a) * rad, -13.4 + rnd() * 0.5, Math.sin(a) * rad * 0.6], i * 3);
+    PILE.Q.set(qEuler((rnd() - 0.5) * 0.3, rnd() * Math.PI, (rnd() - 0.5) * 0.3), i * 4);
+  }
+
+  /* per-module flight personality */
+  const delay = new Float32Array(N), arc = new Float32Array(N * 3), axis = [], hover = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    delay[i] = rnd() * 0.45;
+    _v.set(rnd() - 0.5, rnd() * 0.6 - 0.1, rnd() - 0.5).normalize().multiplyScalar(2 + rnd() * 5);
+    arc.set([_v.x, _v.y, _v.z], i * 3);
+    axis.push(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize());
+  }
+
+  /* ---------- renderer, studio, material ---------- */
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x020203);
+  const strip = (w, h, hex, k, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); envScene.add(m);
+  };
+  strip(12, 1.0, 0xffffff, 5, [0, 9, 1]);
+  strip(1.0, 9, 0xffa56a, 9, [-8, 1, -5]);
+  strip(0.8, 9, 0xdde6ee, 6, [8, 2, -4]);
+  strip(7, 2.5, 0xffffff, 0.5, [0, 0, 9]);
+  strip(16, 0.25, 0xffffff, 3, [0, -6, -8]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+  pmrem.dispose();
+
+  const rimWarm = new THREE.DirectionalLight(0xffb27a, 3.2); rimWarm.position.set(-14, 10, -16); scene.add(rimWarm);
+  const rimCool = new THREE.DirectionalLight(0xe4ecf4, 2.0); rimCool.position.set(16, 5, -12); scene.add(rimCool);
+  const key = new THREE.DirectionalLight(0xffffff, 0.45); key.position.set(6, 14, 12); scene.add(key);
+
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0x111214, metalness: 0.88, roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.2, envMapIntensity: 1.0,
+  });
+  material.onBeforeCompile = (sh) => {
+    sh.uniforms.uAccent = { value: ACCENT };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute float aGlow; varying float vGlow;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vGlow = aGlow;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uAccent; varying float vGlow;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += uAccent * vGlow * 1.4;`);
+  };
+
+  const geo = new RoundedBoxGeometry(BOX, BOX, BOX, 2, 0.07);
+  const glowAttr = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
+  glowAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aGlow', glowAttr);
+  const mesh = new THREE.InstancedMesh(geo, material, N);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  const group = new THREE.Group();
+  group.add(mesh);
+  scene.add(group);
+
+  /* ---------- variant A: extruded word above the cube ---------- */
+  const textU = { uUnder: { value: 0.6 } };
+  const textMat = new THREE.MeshPhysicalMaterial({
+    color: 0x0d0e10, metalness: 0.92, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.12, envMapIntensity: 1.25,
+    transparent: true,
+  });
+  textMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uAccent = { value: ACCENT };
+    sh.uniforms.uUnder = textU.uUnder;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vWN;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vWN = normalize(mat3(modelMatrix) * objectNormal);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uAccent; uniform float uUnder; varying vec3 vWN;`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += uAccent * (1.0 - smoothstep(-0.85, -0.2, vWN.y)) * uUnder;`);
+  };
+  const textRig = new THREE.Group();
+  textRig.visible = false;
+  scene.add(textRig);
+  let textReady = false;
+
+  function buildWord(font) {
+    const opt = { font, size: 2.7, depth: 0.7, curveSegments: 10, bevelEnabled: true,
+      bevelThickness: 0.1, bevelSize: 0.045, bevelSegments: 4 };
+    const g = new TextGeometry(WORD, opt);
+    g.computeBoundingBox();
+    const c = g.boundingBox.getCenter(new THREE.Vector3());
+    g.translate(-c.x, -c.y, -c.z);
+    const word = new THREE.Mesh(g, textMat);
+    textRig.add(word);
+
+    /* helvetiker's 0 is only a narrower O: add a slash through each zero */
+    const z0 = new TextGeometry('0', opt);
+    z0.computeBoundingBox();
+    const zb = z0.boundingBox, zh = zb.max.y - zb.min.y;
+    z0.dispose();
+    const glyphs = font.data.glyphs, scale = opt.size / font.data.resolution;
+    const slashGeo = new THREE.BoxGeometry(opt.size * 0.085, zh * 0.78, opt.depth * 0.9);
+    let x = 0;
+    for (const ch of WORD) {
+      const gl = glyphs[ch];
+      if (ch === '0') {
+        const s = new THREE.Mesh(slashGeo, textMat);
+        s.position.set(x + ((+gl.x_min + +gl.x_max) / 2) * scale - c.x, (zb.min.y + zb.max.y) / 2 - c.y, opt.depth / 2 - c.z);
+        s.rotation.z = -0.5;
+        word.add(s);
+      }
+      x += +gl.ha * scale;
+    }
+    textReady = true;
+  }
+  import('three/examples/fonts/helvetiker_bold.typeface.json')
+    .then((m) => buildWord(new FontLoader().parse(m.default)))
+    .catch((err) => console.error('font load failed', err));
+
+  /* the word's light caught on the cube's top face: a soft additive streak plus a warm point light */
+  const glowCanvas = document.createElement('canvas');
+  glowCanvas.width = 256; glowCanvas.height = 256;
+  {
+    const c = glowCanvas.getContext('2d');
+    c.translate(128, 128); c.scale(1, 0.42);
+    const gr = c.createRadialGradient(0, 0, 0, 0, 0, 124);
+    gr.addColorStop(0, 'rgba(255,150,95,0.85)');
+    gr.addColorStop(0.35, 'rgba(255,90,31,0.32)');
+    gr.addColorStop(1, 'rgba(255,90,31,0)');
+    c.fillStyle = gr; c.fillRect(-128, -310, 256, 620);
+  }
+  const glowTex = new THREE.CanvasTexture(glowCanvas);
+  glowTex.colorSpace = THREE.SRGBColorSpace;
+  const topGlowMat = new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const topGlow = new THREE.Mesh(new THREE.PlaneGeometry(CN * 0.96, CN * 0.96).rotateX(-Math.PI / 2), topGlowMat);
+  topGlow.position.set(0, CUBE_TOP + 0.03, 0);
+  topGlow.rotation.y = -HERO_ROT[1] + TEXT_YAW;
+  topGlow.visible = false;
+  group.add(topGlow);
+  const wordLight = new THREE.PointLight(0xff6a2a, 0, 14, 2);
+  scene.add(wordLight);
+
+  /* ---------- layout ---------- */
+  let vw = 1, vh = 1, camDist = 70;
+  function resize() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(vw, vh, false);
+    const aspect = vw / vh;
+    camera.aspect = aspect;
+    const visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(15));
+    camDist = aspect < 1 ? Math.max(70, 31 / (visibleH * aspect)) : 70;
+    if (vw >= 900) camera.setViewOffset(vw, vh, -vw * 0.2, 0, vw, vh);
+    else camera.setViewOffset(vw, vh, 0, vh * 0.2, vw, vh);
+    camera.updateProjectionMatrix();
+    measure();
+  }
+
+  const sections = [document.getElementById('top'), document.getElementById('build'),
+    ...document.querySelectorAll('.sec--project'), document.getElementById('stack'), document.getElementById('contact')];
+  let anchors = [];
+  function measure() {
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    anchors = sections.map((s) => {
+      const r = s.getBoundingClientRect();
+      return Math.min(max, Math.max(0, r.top + window.scrollY + r.height / 2 - window.innerHeight / 2));
+    });
+  }
+  function scrollState() {
+    const y = window.scrollY;
+    if (y <= anchors[0]) return 0;
+    for (let k = 0; k < anchors.length - 1; k++) {
+      if (y < anchors[k + 1]) return k + smooth(0.18, 0.82, (y - anchors[k]) / Math.max(1, anchors[k + 1] - anchors[k]));
+    }
+    return anchors.length - 1;
+  }
+
+  const navLinks = [...document.querySelectorAll('.bar nav a')];
+  let navKey = '';
+  function updateNav(s) {
+    const k = sections[Math.round(s)].dataset.navKey;
+    if (k === navKey) return;
+    navKey = k;
+    navLinks.forEach((a) => a.setAttribute('aria-current', a.dataset.nav === k ? 'true' : 'false'));
+  }
+
+  /* ---------- input ---------- */
+  const ndc = new THREE.Vector2(9, 9);
+  let pointerIn = false, dragging = false, lastX = 0, lastY = 0;
+  let yaw = 0, pitch = 0, yawVel = 0, pitchVel = 0;
+  const parallax = new THREE.Vector2();
+  window.addEventListener('pointermove', (e) => {
+    ndc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
+    if (e.pointerType === 'mouse') pointerIn = true;
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    yaw += dx * 0.006; pitch = THREE.MathUtils.clamp(pitch + dy * 0.004, -0.6, 0.6);
+    yawVel = dx * 0.006; pitchVel = dy * 0.004;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { pointerIn = false; });
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY; yawVel = pitchVel = 0;
+    if (e.pointerType !== 'mouse') pointerIn = true;
+    canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-drag');
+  });
+  const endDrag = (e) => {
+    dragging = false; canvas.classList.remove('is-drag');
+    if (e.pointerType !== 'mouse') pointerIn = false;
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('keydown', (e) => {
+    const map = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.03], ArrowDown: [0, 0.03] };
+    if (!map[e.key]) return;
+    e.preventDefault(); yawVel += map[e.key][0]; pitchVel += map[e.key][1];
+  });
+
+  /* ---------- variant A / B: ?v=a|b, the switch on top, keys A/B; switching never reloads ---------- */
+  const vButtons = [...document.querySelectorAll('.variant button')];
+  let variant = new URLSearchParams(location.search).get('v') === 'b' ? 'b' : 'a';
+  let triggered = false;            // variant B flies the word out on first interaction or after 1.2 s
+  function setVariant(v) {
+    variant = v;
+    vButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'));
+    const url = new URL(location.href);
+    url.searchParams.set('v', v);
+    history.replaceState(null, '', url);
+  }
+  setVariant(variant);
+  vButtons.forEach((b) => b.addEventListener('click', () => { triggered = true; setVariant(b.dataset.v); }));
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'a' || k === 'ф') { triggered = true; setVariant('a'); }
+    else if (k === 'b' || k === 'и') { triggered = true; setVariant('b'); }
+  });
+  const trigger = () => { triggered = true; };
+  ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach((t) =>
+    window.addEventListener(t, trigger, { passive: true, once: true }));
+
+  let litLayer = -1;
+  const layerLight = new Float32Array(4);
+  document.querySelectorAll('.layer').forEach((b) => {
+    const on = () => { litLayer = +b.dataset.layer; document.querySelectorAll('.layer').forEach((x) => x.classList.toggle('on', x === b)); };
+    const off = () => { litLayer = -1; b.classList.remove('on'); };
+    b.addEventListener('pointerenter', on); b.addEventListener('focus', on);
+    b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+    b.addEventListener('click', on);
+  });
+
+  /* logout(): A collapses the cube onto the floor and rebuilds it bottom-up while the word lifts off
+     and drops back; B pulls the word's modules back into the cube, then flies them out again */
+  const btn = document.getElementById('logout'), status = document.getElementById('logout-status');
+  let logoutT = -1, logoutMode = 'a', pulse = 0;
+  const LOGOUT_DUR = 3.0;
+  btn.addEventListener('click', () => {
+    if (logoutT >= 0) return;
+    btn.disabled = true; status.textContent = 'logout(): сессия закрыта…';
+    if (RM) { pulse = 1; finishLogout(); return; }
+    logoutMode = variant;
+    logoutT = 0;
+  });
+  function finishLogout() {
+    logoutT = -1; btn.disabled = false;
+    status.textContent = `login(): ok — ${N} модулей на месте.`;
+  }
+
+  /* ---------- frame ---------- */
+  let sDisp = 0, time = 0, animTime = 0, asm = 0, vA = variant === 'a' ? 1 : 0, textIn = 0;
+  const va = new THREE.Vector3(), vb = new THREE.Vector3(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  const sa = new THREE.Vector3(), sb = new THREE.Vector3(), tv = new THREE.Vector3(), anchor = new THREE.Vector3();
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), q = new THREE.Quaternion(), qt = new THREE.Quaternion();
+  const qs = new THREE.Quaternion();
+  const mat = new THREE.Matrix4(), inv = new THREE.Matrix4();
+  const raycaster = new THREE.Raycaster(), ro = new THREE.Vector3(), rd = new THREE.Vector3();
+  const glow = glowAttr.array;
+  const asmE = new Float32Array(N);
+
+  function statePos(st, i, out) {
+    let x = st.P[i * 3], y = st.P[i * 3 + 1], z = st.P[i * 3 + 2], k = 1;
+    const type = st.T[i];
+    if (type === 1) {
+      const a = animTime * st.AP[i * 3], c = Math.cos(a), s = Math.sin(a);
+      const nx = x * c + z * s; z = -x * s + z * c; x = nx;
+    } else if (type === 2) {
+      const sp = st.AP[i * 3], mn = st.AP[i * 3 + 1], L = st.AP[i * 3 + 2];
+      const u = (((x - mn + animTime * sp) % L) + L) % L;
+      x = mn + u; const f = u / L; k = Math.min(1, f * 10, (1 - f) * 10);
+    }
+    out.set(x, y, z);
+    return k;
+  }
+
+  /* full pose of module i in state st; the word modules of variant B blend towards their letter pixel */
+  function sampleState(st, i, p, qo, so) {
+    const k = statePos(st, i, p);
+    qo.fromArray(st.Q, i * 4); so.fromArray(st.S, i * 3);
+    if (st.alt && st.alt[i]) {
+      const e = asmE[i];
+      if (e > 0) {
+        tv.fromArray(st.P2, i * 3); p.lerp(tv, e);
+        qs.fromArray(st.Q2, i * 4); qo.slerp(qs, e);
+        tv.fromArray(st.S2, i * 3); so.lerp(tv, e);
+        if (!RM) {
+          const w = Math.sin(Math.PI * e);
+          p.addScaledVector(UP_LOCAL, w * 2.4 + e * Math.sin(animTime * 1.6 + st.C2[i] * 0.38) * 0.07);
+          if (w > 0.001) { qt.setFromAxisAngle(axis[i], w * 2.2); qo.premultiply(qt); }
+        }
+      }
+    }
+    return k;
+  }
+
+  function frame(dt) {
+    time += dt;
+    if (!RM) animTime += dt;
+    if (time > 1.2) triggered = true;
+
+    const target = scrollState();
+    sDisp += (target - sDisp) * (1 - Math.exp(-dt * (RM ? 30 : 3.4)));
+    if (Math.abs(target - sDisp) < 1e-4) sDisp = target;
+    updateNav(sDisp);
+
+    const a = Math.min(STATES.length - 1, Math.floor(sDisp)), b = Math.min(STATES.length - 1, a + 1), t = sDisp - a;
+    const A = STATES[a], B = STATES[b], te = easeIO(t);
+    const lt = logoutT >= 0 ? logoutT / LOGOUT_DUR : -1;
+    const wContact = Math.max(0, 1 - Math.abs(sDisp - CONTACT));
+    const wHero = Math.max(0, 1 - sDisp);
+    const wEnds = Math.max(wContact, wHero);
+
+    /* variant B assembly: 0 = full cube, 1 = word above a stepped pit */
+    let asmTarget = variant === 'b' && triggered ? 1 : 0;
+    if (lt >= 0 && logoutMode === 'b' && logoutT < 1.3) asmTarget = 0;
+    if (RM) asm = asmTarget;
+    else asm += THREE.MathUtils.clamp(asmTarget - asm, -dt / 0.9, dt / 1.4);
+    for (let k = 0; k < altIdx.length; k++) {
+      const i = altIdx[k];
+      asmE[i] = easeIO(clamp01((asm * 1.5 - heroState.D2[i]) / 0.5));
+    }
+
+    if (!dragging) {
+      const damp = Math.pow(0.93, dt * 60);
+      yaw += yawVel * dt * 60; pitch = THREE.MathUtils.clamp(pitch + pitchVel * dt * 60, -0.6, 0.6);
+      yawVel *= damp; pitchVel *= damp;
+      pitch *= Math.pow(0.985, dt * 60);
+    }
+    const idle = RM ? 0 : Math.sin(time * 0.18) * 0.1;
+    group.rotation.set(A.rot[0] + (B.rot[0] - A.rot[0]) * te + pitch, A.rot[1] + (B.rot[1] - A.rot[1]) * te + yaw + idle, 0);
+
+    const pk = 1 - Math.exp(-dt * 3);
+    parallax.x += ((pointerIn && !dragging ? ndc.x : 0) - parallax.x) * pk;
+    parallax.y += ((pointerIn && !dragging ? ndc.y : 0) - parallax.y) * pk;
+    camera.position.set(parallax.x * 2.2, 2 + parallax.y * 1.6, camDist);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    group.updateMatrixWorld();
+
+    const hoverOn = pointerIn && logoutT < 0;
+    if (hoverOn) {
+      raycaster.setFromCamera(ndc, camera);
+      inv.copy(group.matrixWorld).invert();
+      ro.copy(raycaster.ray.origin).applyMatrix4(inv);
+      rd.copy(raycaster.ray.direction).transformDirection(inv);
+    }
+    const hk = 1 - Math.exp(-dt * 9);
+    const wLayers = Math.max(0, 1 - Math.abs(sDisp - 1));
+    for (let l = 0; l < 4; l++) layerLight[l] += ((litLayer === l ? 1 : 0) - layerLight[l]) * (1 - Math.exp(-dt * 6));
+
+    const moving = a !== b && t > 0;
+    const pileOn = lt >= 0 && logoutMode === 'a';
+
+    for (let i = 0; i < N; i++) {
+      let ti = moving ? clamp01((t - delay[i]) / 0.55) : 0;
+      ti = easeIO(ti);
+      const kA = sampleState(A, i, va, qa, sa), kB = sampleState(B, i, vb, qb, sb);
+      pos.lerpVectors(va, vb, ti);
+      q.slerpQuaternions(qa, qb, ti);
+      if (moving && !RM) {
+        const w = Math.sin(Math.PI * ti);
+        pos.x += arc[i * 3] * w; pos.y += arc[i * 3 + 1] * w; pos.z += arc[i * 3 + 2] * w;
+        if (w > 0.001) { qt.setFromAxisAngle(axis[i], w * 1.6); q.premultiply(qt); }
+      }
+      const k = kA + (kB - kA) * ti;
+      scl.lerpVectors(sa, sb, ti).multiplyScalar(k);
+      let g = A.G[i] + (B.G[i] - A.G[i]) * ti;
+      if (heroState.alt[i]) g += asmE[i] * (0.05 + pulse * 0.9) * wEnds;
+
+      if (wLayers > 0) {
+        const tag = (a === 1 ? A : B).tag[i];
+        if (tag >= 0 && layerLight[tag] > 0.001) {
+          const w = layerLight[tag] * wLayers;
+          pos.y += w * 1.2; g += w * 0.12;
+        }
+      }
+
+      if (pileOn) {
+        if (lt < 0.36) {
+          const f = clamp01((lt / 0.36 - delay[i]) / 0.55), e = f * f;
+          _v.fromArray(PILE.P, i * 3); pos.lerp(_v, e);
+          qb.fromArray(PILE.Q, i * 4); q.slerp(qb, e);
+        } else {
+          const f = clamp01(((lt - 0.36) / 0.64 - (i / N) * 0.6) / 0.4), e = easeOutBack(f);
+          _v.fromArray(PILE.P, i * 3); pos.lerpVectors(_v, pos, e);
+          qa.copy(q); qb.fromArray(PILE.Q, i * 4); q.slerpQuaternions(qb, qa, clamp01(e));
+        }
+      }
+
+      let hTarget = 0;
+      if (hoverOn) {
+        const dx = pos.x - ro.x, dy = pos.y - ro.y, dz = pos.z - ro.z;
+        const along = dx * rd.x + dy * rd.y + dz * rd.z;
+        const perp = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along));
+        hTarget = 1 - smooth(0, 3.4, perp);
+      }
+      hover[i] += (hTarget - hover[i]) * hk;
+      if (hover[i] > 0.001) pos.addScaledVector(rd, -hover[i] * 1.3);
+
+      mat.compose(pos, q, scl);
+      mesh.setMatrixAt(i, mat);
+      glow[i] = g;
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    glowAttr.needsUpdate = true;
+
+    if (logoutT >= 0) {
+      logoutT += dt;
+      if (logoutT / LOGOUT_DUR > 0.9 && pulse < 0.5) pulse = 1;
+      if (logoutT >= LOGOUT_DUR) finishLogout();
+    }
+    pulse *= Math.exp(-dt * 1.4);
+
+    /* variant A word: bobs, leans toward the cursor, lifts and fades off-hero, drops back after logout */
+    vA += ((variant === 'a' ? 1 : 0) - vA) * (RM ? 1 : 1 - Math.exp(-dt * 4));
+    const pres = smooth(0.35, 1, wEnds);
+    let lf = 1, drop = 0, plate = smooth(0.75, 1, wEnds);
+    if (pileOn) {
+      if (lt < 0.3) { const f = lt / 0.3; lf = 1 - f; drop = f * f * 5; }
+      else if (lt < 0.7) { lf = 0; drop = 5; }
+      else { const f = (lt - 0.7) / 0.3; lf = clamp01(f * 2.5); drop = (1 - easeOutBack(f)) * 8; }
+      plate *= lt < 0.2 ? 1 - lt / 0.2 : smooth(0.9, 1, lt);
+    }
+    if (textReady) textIn = RM ? 1 : Math.min(1, textIn + dt * 1.2);
+    drop += (1 - easeIO(textIn)) * 3;
+    const vis = vA * pres * lf * textIn;
+    textRig.visible = vis > 0.005;
+    const bob = RM ? 0 : Math.sin(time * 1.1) * 0.22;
+    if (textRig.visible) {
+      anchor.copy(TEXT_LOCAL).applyMatrix4(group.matrixWorld);
+      textRig.position.set(anchor.x, anchor.y + bob + drop + (1 - pres) * 5, anchor.z);
+      textRig.rotation.set(-parallax.y * 0.14, TEXT_YAW + (yaw + idle) * 0.5 + parallax.x * 0.25,
+        RM ? 0 : Math.sin(time * 0.9) * 0.015);
+      textRig.scale.setScalar(0.88 + 0.12 * pres);
+      textMat.opacity = Math.min(1, vis * 1.15);
+      textU.uUnder.value = 0.6 + pulse * 2.2;
+    }
+    const plateVis = vA * plate * lf * textIn;
+    topGlow.visible = plateVis > 0.005;
+    topGlowMat.opacity = plateVis * (0.5 - bob * 0.4 + pulse * 0.6);
+    wordLight.intensity = vis * (26 + pulse * 60);
+    wordLight.position.copy(textRig.position).y -= 1.8;
+  }
+
+  function render() { renderer.render(scene, camera); }
+
+  let raf = 0, last = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60);
+    last = now;
+    frame(dt); render();
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+  window.__advance = (n = 1) => { for (let k = 0; k < n; k++) frame(1 / 60); render(); };
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  resize();
+  sDisp = scrollState();
+  frame(1 / 60); render();
+  root.classList.add('webgl-on');
+  if (!document.hidden) start();
+}
+</script>
+</body>
+</html>

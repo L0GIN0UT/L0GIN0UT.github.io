@@ -1,0 +1,1934 @@
+<!doctype html>
+<html lang="ru" data-scroll="top">
+<head>
+<meta charset="utf-8">
+<script src="boot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L0GIN</title>
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=Martian+Mono:wght@400;500&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090B;--ink:#E6E3DC;--soft:#C4C1BA;--mute:#8A8C91;--dim:#4A4C52;--line:#1E2024;--edge:#2B2D32;--acc:#F2A93B;--pad:clamp(18px,5vw,80px)}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);scrollbar-color:var(--edge) var(--bg);scrollbar-width:thin}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--edge)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+body{margin:0;font:400 17px/1.6 'Golos Text',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+canvas#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.mono,.brief-btn,.enter,kbd,.meta,.stk,.pn,.logout,.lang button{font-family:'Martian Mono',ui-monospace,monospace}
+
+html{scroll-padding-top:96px;scroll-padding-bottom:72px}
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:88px;padding:16px var(--pad);pointer-events:none;background:linear-gradient(var(--bg) 60%,rgba(8,9,11,0))}
+body::after{content:'';position:fixed;inset:auto 0 0;height:64px;z-index:19;pointer-events:none;background:linear-gradient(rgba(8,9,11,0),var(--bg) 40%)}
+.top>*{pointer-events:auto}
+.top-r{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{font:500 12px/1 'Martian Mono',monospace;letter-spacing:.06em;text-decoration:none;padding:8px 0;flex:none}
+.mark .m-out{color:var(--dim);transition:color .6s}
+.mark .m-in{transition:color .6s}
+body.bye .mark .m-in{color:var(--dim)}
+body.bye .mark .m-out{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--edge);background:var(--bg);flex:none}
+.lang button{font-size:11px;letter-spacing:.04em;padding:9px 9px;border:0;background:none;color:var(--mute);cursor:pointer;transition:color .2s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{color:var(--acc)}
+.lang button+button{border-left:1px solid var(--edge)}
+.brief-btn{font-size:11.5px;letter-spacing:.02em;padding:10px 14px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .2s;text-align:left}
+.brief-btn:hover{border-color:var(--ink)}
+/* the brief button holds its label in both languages, one over the other, so it keeps one width across a switch */
+.brief-btn{display:inline-grid}
+.brief-btn .bl{grid-area:1/1}
+.brief-btn .ghost{visibility:hidden}
+/* on a language switch the brief label turns to dust letter by letter and the new one gathers from it */
+.brief-btn .bl{white-space:nowrap}
+.brief-btn .ch{display:inline-block;white-space:pre}
+body.lx-out .brief-btn .bl:not(.ghost) .ch{animation:chOut .26s var(--dl) linear forwards}
+body.lx-swap .brief-btn .bl:not(.ghost){opacity:0}
+body.lx-in .brief-btn .bl:not(.ghost) .ch{animation:chIn .5s var(--dl) linear backwards}
+@keyframes chOut{to{opacity:0;transform:translate(var(--dx),var(--dy));filter:blur(2px)}}
+@keyframes chIn{from{opacity:0;transform:translate(var(--dx),var(--dy));filter:blur(2px)}}
+::selection{background:rgba(242,169,59,.3);color:inherit}
+
+/* section rail: one particle per section on a dotted spine at the right edge; the hot particle glides to the section
+   on show. The projects are a cluster that unfolds into one small particle each. Names unfold on pointing or focus. */
+.rail{display:none;position:fixed;right:14px;top:max(76px,calc(50% - 126px));font:400 12.5px/1.2 'Martian Mono',monospace}
+body.logged .rail{display:block;animation:railIn .6s .5s both}
+@keyframes railIn{from{opacity:0}}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail .rail-list{position:relative;padding-right:40px}
+.rail-list::before{content:'';position:absolute;right:44px;top:18px;bottom:18px;width:2px;background:repeating-linear-gradient(var(--edge) 0 2px,transparent 2px 6px)}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:14px;min-height:40px;padding-left:10px;text-decoration:none;color:var(--mute);transition:color .2s}
+.rail a:hover,.rail a:focus-visible,.rail a[aria-current="true"],.rail a.in{color:var(--ink)}
+.rail a:focus-visible{outline-offset:2px}
+.rail .lbl{max-width:0;opacity:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0;transition:max-width .25s,opacity .2s}
+.rail:hover .lbl,.rail:has(:focus-visible) .lbl{max-width:260px;opacity:1;background:rgba(8,9,11,.92);box-shadow:-10px 0 0 rgba(8,9,11,.92)}
+.tick{flex:none;width:10px;height:10px;display:grid;place-items:center;color:var(--mute);transition:color .2s}
+.tick::before{content:'';width:6px;height:6px;background:currentColor}
+.rail a:hover .tick{color:var(--ink)}
+.rail-head .tick::before{width:3px;height:3px;transform:translate(-2.5px,-2.5px);box-shadow:5px 0 currentColor,0 5px currentColor,5px 5px currentColor}
+.rail-head{position:relative}
+.rail-tog{position:absolute;right:-38px;top:50%;margin-top:-16px;width:32px;height:32px;display:grid;place-items:center;padding:0;background:var(--bg);border:1px solid var(--edge);cursor:pointer;color:var(--soft);transition:color .2s,border-color .2s}
+.rail-tog::before{content:'';width:2.5px;height:2.5px;background:currentColor;box-shadow:-3px -3px currentColor,3px -3px currentColor,-6px -6px currentColor,6px -6px currentColor;transform:translateY(3px);transition:transform .22s}
+.rail-tog[aria-expanded="true"]::before{transform:rotate(180deg) translateY(3px)}
+.rail-tog:hover,.rail-tog:focus-visible{color:var(--acc);border-color:var(--acc)}
+.rail-tog:focus-visible{outline-offset:2px}
+.rail-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.3,0,.2,1)}
+.rail-drop.open{grid-template-rows:1fr}
+.rail-sub{overflow:hidden;min-height:0}
+.rail-sub a{min-height:30px;font-size:11.5px}
+.rail-sub .tick{color:#7A7C82}
+.rail-sub .tick::before{width:4px;height:4px}
+.rail-now{display:none}
+.rail-marker{position:absolute;right:0;top:0;width:8px;height:8px;pointer-events:none;background:var(--acc)}
+
+@property --dot{syntax:'<length>';inherits:false;initial-value:3px}
+body.lx-out main{-webkit-mask:radial-gradient(circle,#000 0 var(--dot),transparent calc(var(--dot) + .5px)) 0 0/4px 4px;mask:radial-gradient(circle,#000 0 var(--dot),transparent calc(var(--dot) + .5px)) 0 0/4px 4px;animation:lxOut .34s ease-in forwards}
+body.lx-in main{-webkit-mask:radial-gradient(circle,#000 0 var(--dot),transparent calc(var(--dot) + .5px)) 0 0/4px 4px;mask:radial-gradient(circle,#000 0 var(--dot),transparent calc(var(--dot) + .5px)) 0 0/4px 4px;animation:lxIn .64s ease-out both}
+@keyframes lxOut{to{--dot:0px;opacity:0}}
+@keyframes lxIn{from{--dot:0px;opacity:0}}
+
+main{position:relative;z-index:1;transition:opacity .8s}
+.sec{min-height:100vh;min-height:100svh;padding:120px var(--pad) 110px;display:flex;flex-direction:column;justify-content:center}
+.col{max-width:min(500px,40vw)}
+h2{font:500 clamp(26px,2.8vw,40px)/1.1 'Unbounded',sans-serif;letter-spacing:-.02em;margin:0 0 24px}
+h3{font:500 clamp(20px,1.9vw,28px)/1.18 'Unbounded',sans-serif;letter-spacing:-.015em;margin:0 0 16px;overflow-wrap:break-word}
+p{margin:0 0 14px}
+.lead{color:var(--soft);max-width:46ch}
+.meta{font-size:12px;line-height:1.7;color:var(--mute)}
+.gate p,.sec p,.sec h2,.sec h3,.sec li,.sec dt,.sec dd{text-shadow:0 0 14px var(--bg),0 0 4px var(--bg)}
+
+#hero{justify-content:flex-end;padding-bottom:13vh}
+#gate{touch-action:none}
+/* the gate's own layer stays on the screen: it fades out in place on entering and back in on logging out */
+.gate{position:fixed;z-index:1;left:50%;bottom:13vh;transform:translateX(-50%);width:min(560px,calc(100vw - 36px));text-align:center;transition:opacity .5s,visibility .5s}
+body.logged .gate{opacity:0;visibility:hidden}
+.gate-who{font:500 13px/1.5 'Martian Mono',monospace;color:var(--ink);margin-bottom:10px}
+.gate-cue{font:400 11px/1 'Martian Mono',monospace;color:var(--mute);margin:22px 0 0;animation:cue 2.6s ease-in-out infinite}
+@keyframes cue{50%{opacity:.35}}
+.gate-cue .tc{display:none}
+@media (hover:none),(pointer:coarse){.gate-cue .hv,kbd{display:none}.gate-cue .tc{display:inline}}
+.touch .gate-cue .hv,.touch kbd{display:none}
+.touch .gate-cue .tc{display:inline}
+.enter{font-size:13px;padding:14px 22px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.enter:hover{background:var(--ink);color:var(--bg)}
+kbd{font-size:10px;border:1px solid currentColor;padding:2px 6px;margin-left:12px;opacity:.6}
+/* the contact links on the gate, both on entry and after logging out */
+.gate-links{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:center;align-items:center;margin-bottom:26px}
+.gate-links a{font:400 13px/1 'Martian Mono',monospace;color:var(--soft);text-decoration:none;border-bottom:1px solid var(--dim);padding-bottom:4px}
+.gate-links a:hover{color:var(--acc);border-color:var(--acc)}
+main.leaving{opacity:0;transition-duration:.45s}
+.role{font-size:clamp(19px,1.7vw,24px);line-height:1.4;max-width:30ch;margin-bottom:16px}
+
+.groups{margin:0;padding:18px 0 0;border-top:1px solid var(--line)}
+.g-h{font:400 12px/1.7 'Martian Mono',monospace;color:var(--mute);margin:0 0 8px}
+.tiles{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.tile{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px 10px;border:1px solid var(--line);background:rgba(8,9,11,.6);color:var(--soft);cursor:pointer;transition:color .2s,border-color .2s}
+.tile svg{width:28px;height:28px;fill:currentColor;display:block}
+.tile .tx{font-style:normal;height:28px;display:flex;align-items:center;font:500 15px/1 'Unbounded',sans-serif;letter-spacing:-.02em}
+.tile span{font:400 10.5px/1.3 'Martian Mono',monospace;text-align:center;color:var(--mute);transition:color .2s}
+.tile:hover,.tile[aria-pressed="true"]{color:var(--acc);border-color:var(--edge)}
+.tile:hover span,.tile[aria-pressed="true"] span{color:var(--ink)}
+
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px;margin:28px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.hl dt{font:500 clamp(18px,1.6vw,22px)/1.2 'Unbounded',sans-serif;color:var(--acc);margin-bottom:6px}
+.hl dd{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+
+.sec-work{display:block;position:relative;padding-block:0}
+.sec-work>.col{position:absolute;top:0;padding-top:120px}
+.projects{list-style:none;margin:0;padding:0}
+.proj{min-height:100vh;min-height:100svh;padding-block:120px 110px;display:flex;align-items:center}
+.proj:first-child{padding-top:200px}
+.proj article{opacity:.4;transition:opacity .5s}
+.proj.is-active article{opacity:1}
+.pn{font-size:12px;color:var(--mute);margin-right:12px;vertical-align:.35em;transition:color .4s}
+.proj.is-active .pn{color:var(--acc)}
+.proj p{color:var(--soft)}
+.proj .ctx{color:var(--ink)}
+.did{list-style:none;margin:0 0 14px;padding:0}
+.did li{position:relative;padding-left:18px;color:var(--soft);font-size:15.5px;line-height:1.55}
+.did li+li{margin-top:6px}
+.did li::before{content:'';position:absolute;left:0;top:.78em;width:8px;height:1px;background:var(--mute)}
+.res b{font:500 11.5px/1 'Martian Mono',monospace;color:var(--acc);margin-right:8px}
+.proj .res{color:var(--ink)}
+.stk{font-size:12px;line-height:1.8;color:var(--mute)!important}
+.ext{font:500 14px/1 'Martian Mono',monospace;text-decoration:none;border-bottom:1px solid var(--dim);padding-bottom:4px;transition:border-color .2s}
+.ext:hover{border-color:var(--acc)}
+
+.sub{font:400 12px/1.7 'Martian Mono',monospace;color:var(--mute);margin:30px 0 10px;font-weight:400}
+.sub:first-of-type{margin-top:0}
+.edu{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.edu>li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.edu .yr{font:400 12px/1.9 'Martian Mono',monospace;color:var(--mute)}
+.edu b{font-weight:500;display:block}
+.edu span.w{color:var(--soft);display:block}
+.edu span.n{color:var(--mute);display:block;font-size:14.5px}
+.edu .did{margin:8px 0 0}
+
+.links{list-style:none;margin:6px 0 34px;padding:0}
+.links li{border-bottom:1px solid var(--line)}
+.links a{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:16px 0;text-decoration:none;font-size:clamp(18px,1.6vw,22px);transition:color .2s;overflow-wrap:anywhere}
+.links a span{font:400 12px/2 'Martian Mono',monospace;color:var(--mute)}
+.links a:hover{color:var(--acc)}
+.logout{font-size:13px;padding:14px 20px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);cursor:pointer;transition:background .2s,color .2s}
+.logout:hover{background:var(--acc);color:var(--bg)}
+.copy{margin:26px 0 0;font:400 11px/1.6 'Martian Mono',monospace;color:var(--mute)}
+
+
+dialog#brief{width:min(780px,calc(100vw - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--edge);background:#0C0D10;color:var(--ink);overflow:auto;scrollbar-color:var(--edge) #0C0D10;scrollbar-width:thin}
+dialog#brief::backdrop{background:rgba(3,4,5,.74)}
+.brief-in{padding:clamp(20px,4vw,40px)}
+.brief-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brief-head h2{margin:0 0 8px}
+.x{font:400 12px/1 'Martian Mono',monospace;background:none;border:1px solid var(--edge);color:var(--ink);padding:9px 12px;cursor:pointer;flex:none;transition:border-color .2s}
+.x:hover{border-color:var(--ink)}
+.brief-role{color:var(--soft);margin-bottom:8px}
+.brief-st{font:400 12.5px/1.7 'Martian Mono',monospace;color:var(--acc);margin-bottom:26px}
+.brief-grid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 24px;border-top:1px solid var(--line)}
+.brief-grid>h3{font:400 12px/1.7 'Martian Mono',monospace;color:var(--mute);margin:0;padding:16px 0;border-bottom:1px solid var(--line)}
+.brief-grid>div{padding:14px 0;border-bottom:1px solid var(--line);color:var(--soft);font-size:15.5px;line-height:1.55}
+.brief-grid ol,.brief-grid ul{margin:0;padding:0;list-style:none}
+.brief-grid li+li{margin-top:10px}
+.brief-grid li b{color:var(--ink);font-weight:500}
+.brief-grid .stk{display:block;font-size:11.5px}
+.brief-grid a{color:var(--ink);overflow-wrap:anywhere}
+.brief-grid .nw{display:inline-block}
+.brief-grid a:hover{color:var(--acc)}
+
+@media (max-width:899px){
+  .sec{padding:48svh 18px 96px;justify-content:flex-start}
+  .col{max-width:none;background:rgba(8,9,11,.9);margin:0 -18px;padding:18px}
+  #hero{padding-top:0;justify-content:flex-end;padding-bottom:84px}
+  .gate{bottom:84px}
+  #hero .col{background:none}
+  .sec-work{padding-block:48svh 96px}
+  .sec-work>.col{position:static;padding-top:18px}
+  .proj{min-height:0;padding-block:50svh calc(56px + env(safe-area-inset-bottom));align-items:flex-start}
+  .proj:first-child{padding-top:24px}
+  .top{padding:12px 12px 0;min-height:72px;flex-wrap:wrap;row-gap:4px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .brief-btn{font-size:10.5px;padding:9px 10px}
+  .lang button{padding:9px 7px;font-size:10.5px}
+  .brief-grid{grid-template-columns:minmax(0,1fr)}
+  .brief-grid>h3{border-bottom:0;padding-bottom:0}
+  .edu>li{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media (max-width:899px){
+  .mark{display:inline-flex;align-items:center;min-height:40px;padding:0}
+  .brief-btn,.lang button{font-size:12px;min-height:40px}
+  .x{min-height:40px}
+  .tile span,.res b,.brief-grid .stk{font-size:12px}
+  body.logged .rail{order:3;position:relative;right:auto;top:auto;transform:none;width:100%;display:flex;align-items:center;gap:8px}
+  .rail .rail-list{display:flex;align-items:center;flex:none;padding-right:0}
+  .rail-list::before{left:20px;right:20px;top:19px;bottom:auto;width:auto;height:2px;background:repeating-linear-gradient(90deg,var(--edge) 0 2px,transparent 2px 6px)}
+  .rail a{width:40px;height:40px;min-height:0;padding:0;justify-content:center}
+  .rail .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rail-head{display:flex;align-items:center}
+  .rail-tog{position:static;margin:0 0 0 2px;width:40px;height:40px}
+  .rail-drop{position:absolute;left:0;top:100%;z-index:1;width:min(320px,calc(100vw - 24px));background:#0C0D10;border:1px solid var(--edge);border-top:0}
+  .rail-drop:not(.open){visibility:hidden;border-color:transparent}
+  .rail-sub a{width:auto;height:40px;justify-content:flex-end;flex-direction:row-reverse;gap:12px;padding:0 14px;font-size:12px;color:var(--soft)}
+  .rail-sub .lbl,.rail:hover .rail-sub .lbl{position:static;width:auto;height:auto;clip-path:none;max-width:none;opacity:1;background:none;box-shadow:none;overflow:hidden;text-overflow:ellipsis}
+  .rail-sub a[aria-current="true"] .tick{color:var(--acc)}
+  .rail-sub a[aria-current="true"] .tick::before{width:4px;height:4px}
+  .rail-now{display:block;flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-size:11px}
+  .ext,.gate-links a{position:relative}
+  .ext::after,.gate-links a::after{content:'';position:absolute;inset:-12px -8px}
+}
+@media (max-width:480px){.brief-btn .tail{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="#hero" id="mark"><span class="m-in" id="markIn"></span><span class="m-out" id="markOut"></span></a>
+  <div class="top-r">
+    <div class="lang" role="group" id="langGroup">
+      <button type="button" data-lang="ru" lang="ru">RU</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+    <button class="brief-btn" id="briefOpen" type="button" aria-haspopup="dialog"></button>
+  </div>
+  <nav class="rail" id="rail"></nav>
+</header>
+
+<p class="sr-only" aria-live="polite" id="announce"></p>
+
+<main id="main">
+  <section id="gate" class="sec">
+    <h1 class="sr-only" id="heroName"></h1>
+  </section>
+
+  <section id="hero" class="sec">
+    <div class="col">
+      <p class="role" id="headline"></p>
+      <p class="lead" id="subhead"></p>
+      <p class="meta" id="heroExp"></p>
+      <p class="meta" id="heroStatus"></p>
+    </div>
+  </section>
+
+  <section id="about" class="sec" data-form="1">
+    <div class="col">
+      <h2 id="hAbout"></h2>
+      <p class="lead" id="aboutShort"></p>
+      <p class="lead" id="aboutLong"></p>
+      <p class="lead" id="aboutDeploy"></p>
+      <dl class="hl" id="highlights"></dl>
+    </div>
+  </section>
+
+  <section id="stack" class="sec" data-form="2">
+    <div class="col">
+      <h2 id="hStack"></h2>
+      <div class="groups" id="groups"></div>
+    </div>
+  </section>
+
+  <section id="work" class="sec sec-work" data-form="3">
+    <div class="col">
+      <h2 id="hProjects"></h2>
+    </div>
+    <ol class="projects" id="projects"></ol>
+  </section>
+
+  <section id="path" class="sec" data-form="4">
+    <div class="col">
+      <h2 id="hPath"></h2>
+      <h3 class="sub" id="hWork"></h3>
+      <ol class="edu" id="workList"></ol>
+      <h3 class="sub" id="hEdu"></h3>
+      <ol class="edu" id="eduList"></ol>
+    </div>
+  </section>
+
+  <section id="contact" class="sec" data-form="5">
+    <div class="col">
+      <h2 id="hContact"></h2>
+      <ul class="links" id="links"></ul>
+      <button class="logout" id="logout" type="button"></button>
+      <p class="copy" id="copy"></p>
+    </div>
+  </section>
+</main>
+
+<div class="gate">
+  <p class="gate-who" id="gateWho"></p>
+  <p class="gate-links" id="gateLinks"></p>
+  <button class="enter" id="enter" type="button"><span id="enterLabel"></span><kbd>Enter</kbd></button>
+  <p class="gate-cue" aria-hidden="true"><span class="hv" id="cueMouse"></span><span class="tc" id="cueTouch"></span></p>
+</div>
+
+<dialog id="brief" aria-labelledby="briefTitle">
+  <div class="brief-in">
+    <div class="brief-head">
+      <h2 id="briefTitle"></h2>
+      <button class="x" id="briefClose" type="button"></button>
+    </div>
+    <p class="brief-role" id="briefRole"></p>
+    <p class="brief-st" id="briefStatus"></p>
+    <div class="brief-grid">
+      <h3 id="bhSummary"></h3>
+      <div><p id="briefExp"></p><ul id="briefSummary"></ul></div>
+      <h3 id="bhWork"></h3>
+      <div><ol id="briefWork"></ol></div>
+      <h3 id="bhEdu"></h3>
+      <div><ol id="briefEdu"></ol></div>
+      <h3 id="bhContacts"></h3>
+      <div><ul id="briefContacts"></ul></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="shapes.js"></script>
+<script src="logo-marks.js"></script>
+<script>
+(() => {
+'use strict';
+
+const I18N = {
+  ru: {
+    toTop: 'в начало', langGroup: 'Язык', start: 'Начало', rail: 'Разделы', railToggle: 'Список проектов',
+    cueMouse: 'прокрутите ↓', cueTouch: 'свайп вверх ↑',
+    enter: 'Войти',
+    hAbout: 'О себе', hStack: 'Стек', hProjects: 'Проекты', hPath: 'Опыт и образование', hWork: 'Работа', hEdu: 'Образование', hContact: 'Контакты',
+    now: 'сейчас',
+    inMsg: 'Вход выполнен.', outMsg: 'Вы вышли.',
+    close: 'Закрыть', bSummary: 'Коротко', bWork: 'Работа', bEdu: 'Образование', bContacts: 'Контакты', email: 'почта',
+  },
+  en: {
+    toTop: 'back to top', langGroup: 'Language', start: 'Start', rail: 'Sections', railToggle: 'Project list',
+    cueMouse: 'scroll ↓', cueTouch: 'swipe up ↑',
+    enter: 'Log in',
+    hAbout: 'About', hStack: 'Stack', hProjects: 'Projects', hPath: 'Experience and education', hWork: 'Work', hEdu: 'Education', hContact: 'Contacts',
+    now: 'now',
+    inMsg: 'Logged in.', outMsg: 'Logged out.',
+    close: 'Close', bSummary: 'Summary', bWork: 'Work', bEdu: 'Education', bContacts: 'Contacts', email: 'email',
+  },
+};
+const MONTHS = [/^(янв|jan)/, /^(фев|feb)/, /^(мар|mar)/, /^(апр|apr)/, /^(ма[йя]|may)/, /^(июн|jun)/, /^(июл|jul)/, /^(авг|aug)/, /^(сен|sep)/, /^(окт|oct)/, /^(ноя|nov)/, /^(дек|dec)/];
+/* stack logos (Simple Icons, CC0) and their particle sampling: concepts/logo-marks.js */
+const iconFor = (name) => { const k = LOGO_MARKS.keyFor(name); return k ? LOGO_MARKS.PATHS[k] : null; };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pad = (n) => String(n).padStart(2, '0');
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const elTarget = (e) => (e.target instanceof Element ? e.target : null);
+
+/* ---------- language ---------- */
+function pickLang() {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q && I18N[q] && window.SITE[q]) return q;
+  let s = null;
+  try { s = localStorage.getItem('site-lang'); } catch (err) { s = null; }
+  return s && I18N[s] && window.SITE[s] ? s : 'ru';
+}
+let lang = pickLang(), D = window.SITE[lang], T = I18N[lang];
+
+function link(href, text) {
+  const a = el('a', null, text); a.href = href;
+  if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; }
+  return a;
+}
+function contactItems() {
+  const c = D.contacts, out = [];
+  if (c.telegram) out.push({ href: c.telegram, label: 'Telegram', sub: '@' + c.telegram.replace(/\/$/, '').split('/').pop() });
+  if (c.email) out.push({ href: 'mailto:' + c.email, label: c.email, sub: T.email });
+  if (c.github) out.push({ href: c.github, label: 'GitHub', sub: c.github.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') });
+  if (c.linkedin) out.push({ href: c.linkedin, label: 'LinkedIn', sub: c.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') });
+  return out;
+}
+const fill = (sel, nodes) => { const box = $(sel); box.replaceChildren(...nodes); return box; };
+const did = (items) => { const ul = el('ul', 'did'); (items || []).forEach((t) => ul.append(el('li', null, t))); return ul; };
+
+let projEls = [], stackItems = [], stackSel = 0;
+function markStack() { document.querySelectorAll('#groups .tile').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === stackSel))); }
+function renderText() {
+  document.documentElement.lang = lang;
+  document.title = `${D.name} — ${D.eyebrow}`;
+  document.querySelector('meta[name="description"]').content = `${D.name}: ${D.eyebrow}. ${D.subhead}`;
+  const nickIn = D.nick.replace(/0UT$/i, '');
+  $('#markIn').textContent = nickIn; $('#markOut').textContent = D.nick.slice(nickIn.length);
+  $('#mark').setAttribute('aria-label', `${D.nick} — ${T.toTop}`);
+  $('#langGroup').setAttribute('aria-label', T.langGroup);
+  document.querySelectorAll('#langGroup button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  const briefBtn = $('#briefOpen');
+  briefBtn.setAttribute('aria-label', D.ui.brief);
+  briefBtn.replaceChildren(...Object.keys(I18N).map((l) => {
+    const t = window.SITE[l].ui.brief, cut = t.indexOf(':'), b = el('span', l === lang ? 'bl' : 'bl ghost');
+    const letters = (str) => [...str].map((c) => {
+      const ch = el('span', 'ch', c);
+      ch.style.cssText = `--dx:${rand(-7, 7).toFixed(1)}px;--dy:${rand(-6, 6).toFixed(1)}px;--dl:${(Math.random() * 0.1).toFixed(3)}s`;
+      return ch;
+    });
+    if (cut < 0) b.append(...letters(t));
+    else { const tail = el('span', 'tail'); tail.append(...letters(t.slice(cut))); b.append(...letters(t.slice(0, cut)), tail); }
+    if (l !== lang) b.setAttribute('aria-hidden', 'true');
+    return b;
+  }));
+
+  $('#heroName').textContent = D.name;
+  $('#gateWho').textContent = D.eyebrow;
+  $('#cueMouse').textContent = T.cueMouse; $('#cueTouch').textContent = T.cueTouch;
+  $('#enterLabel').textContent = T.enter;
+  $('#headline').textContent = D.headline;
+  $('#subhead').textContent = D.subhead;
+  $('#heroExp').textContent = D.experience;
+  $('#heroStatus').textContent = D.status;
+
+  $('#hAbout').textContent = T.hAbout;
+  $('#aboutShort').textContent = D.about.short;
+  $('#aboutLong').textContent = D.about.long;
+  $('#aboutDeploy').textContent = D.about.deploy;
+  fill('#highlights', D.highlights.map((h) => { const d = el('div'); d.append(el('dt', null, h.value), el('dd', null, h.label)); return d; }));
+
+  $('#hStack').textContent = T.hStack;
+  stackItems = D.stack.flatMap((g) => g.items);
+  stackSel = Math.min(stackSel, Math.max(0, stackItems.length - 1));
+  let ti = 0;
+  fill('#groups', D.stack.flatMap((g) => {
+    const ul = el('ul', 'tiles');
+    g.items.forEach((name) => {
+      const li = el('li'), b = el('button', 'tile'), d = iconFor(name);
+      b.type = 'button'; b.dataset.i = String(ti++);
+      if (d) {
+        const svg = document.createElementNS(SVG_NS, 'svg'), path = document.createElementNS(SVG_NS, 'path');
+        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+        path.setAttribute('d', d); svg.append(path); b.append(svg);
+      } else { const w = name.split(/[\s/-]+/).filter(Boolean), tx = el('i', 'tx', w.length > 1 ? w.map((x) => x[0]).join('').slice(0, 3) : name.slice(0, 2)); tx.setAttribute('aria-hidden', 'true'); b.append(tx); }
+      b.append(el('span', null, name));
+      li.append(b); ul.append(li);
+    });
+    return [el('p', 'g-h', g.group), ul];
+  }));
+  markStack();
+
+  $('#hProjects').textContent = T.hProjects;
+  projEls = D.projects.map((p, j) => {
+    const li = el('li', 'proj'), art = el('article', 'col'), h = el('h3');
+    li.classList.toggle('is-active', j === projActive);
+    h.append(el('span', 'pn', pad(j + 1)), document.createTextNode(p.title));
+    art.append(h, el('p', 'ctx', p.context), el('p', 'meta', p.role), did(p.did));
+    if (p.result) { const r = el('p', 'res'); r.append(el('b', null, D.ui.result), document.createTextNode(p.result)); art.append(r); }
+    if (p.stack && p.stack.length) art.append(el('p', 'stk', p.stack.join(' · ')));
+    if (p.link) { const a = link(p.link.href, p.link.label + ' ↗'); a.className = 'ext'; art.append(a); }
+    li.append(art);
+    return li;
+  });
+  fill('#projects', projEls);
+
+  $('#hPath').textContent = T.hPath; $('#hWork').textContent = T.hWork; $('#hEdu').textContent = T.hEdu;
+  fill('#workList', D.work.map((w) => {
+    const li = el('li'), info = el('div');
+    info.append(el('b', null, w.role), el('span', 'w', w.place), did(w.did));
+    li.append(el('span', 'yr', w.period), info);
+    return li;
+  }));
+  fill('#eduList', D.education.map((e) => {
+    const li = el('li'), info = el('div');
+    info.append(el('b', null, e.place), el('span', 'w', e.degree));
+    if (e.note) info.append(el('span', 'n', e.note));
+    li.append(el('span', 'yr', e.period), info);
+    return li;
+  }));
+
+  $('#hContact').textContent = T.hContact;
+  fill('#links', contactItems().map((c) => { const li = el('li'), a = link(c.href, c.label); a.append(el('span', null, c.sub)); li.append(a); return li; }));
+  fill('#gateLinks', contactItems().map((c) => link(c.href, c.label === D.contacts.email ? T.email : c.label)));
+  $('#logout').textContent = D.ui.logout + '()';
+  $('#copy').textContent = `© ${new Date().getFullYear()} ${D.name}`;
+
+  $('#rail').setAttribute('aria-label', T.rail);
+  $('#railTog').setAttribute('aria-label', T.railToggle);
+  $('#rail').querySelectorAll('a').forEach((a) => { a.querySelector('.lbl').textContent = a.parentElement.classList.contains('rail-head') ? T.hProjects : railLabel(+a.dataset.k); });
+  $('#railNow').textContent = railLabel(station);
+
+  $('#briefTitle').textContent = D.fullName;
+  $('#briefClose').textContent = T.close;
+  $('#briefRole').textContent = D.eyebrow;
+  $('#briefStatus').textContent = D.status;
+  $('#bhSummary').textContent = T.bSummary; $('#bhWork').textContent = T.bWork; $('#bhEdu').textContent = T.bEdu; $('#bhContacts').textContent = T.bContacts;
+  $('#briefExp').textContent = D.experience;
+  fill('#briefSummary', D.summary.map((s) => el('li', null, s)));
+  fill('#briefWork', D.work.map((w) => { const li = el('li'); li.append(el('b', null, `${w.role} · ${w.place}`), el('span', 'stk', w.period)); return li; }));
+  fill('#briefEdu', D.education.map((e) => { const li = el('li'); li.append(el('b', null, `${e.place} · ${e.degree}`), el('span', 'stk', e.period)); return li; }));
+  fill('#briefContacts', contactItems().map((c) => { const li = el('li'); const a = link(c.href, c.label); if (!c.href.startsWith('mailto:')) a.append(' · ', el('span', 'nw', c.sub)); li.append(a); return li; }));
+}
+
+/* ---------- particle field ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const lowEnd = (navigator.hardwareConcurrency || 8) <= 4;
+const cv = $('#field'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'), octx = off.getContext('2d', { willReadFrequently: true });
+
+let W = 0, H = 0, DPR = 1, N = 0, N0 = 0, mobile = false, ready = false, degrade = 0;
+let X, Y, VX, VY, HEAT, REV, SEED, WRAP;
+let WORD, panel, wordBox, nameBox, TL = [];
+const forms = [], labels = [[], [], [], [], [], [], []];
+let projForms = [], stackForms = [];
+let simT = 0, animT = 0, lock = 0;
+let calmUntil = 0;
+/* the gate is section 0 and its field form GATE: the hidden login word that shows under the cursor */
+const GATE = 6;
+let projActive = 0, projPrev, projCur, projMix = false, figRects = [];
+const mouse = { x: -1e4, y: -1e4, px: 0, py: 0, vx: 0, vy: 0, bx: 0, by: 0, active: false, down: false, last: -1e9 };
+/* one hint sweep across the gate word after HINT_IDLE ms without input; never repeats */
+const HINT_IDLE = 4000, HINT_DUR = 2.6;
+const hint = { since: performance.now(), t0: -1, done: false };
+/* particles dropped by a lower particle budget fade out instead of disappearing */
+let fade = null;
+/* language switch: short-lived sparks shed by the text and gathered by the new text */
+const SP = 700, SX = new Float32Array(SP), SY = new Float32Array(SP), SVX = new Float32Array(SP), SVY = new Float32Array(SP), SL = new Float32Array(SP), STX = new Float32Array(SP), STY = new Float32Array(SP);
+const SM = new Uint8Array(SP);
+let state = { a: 0, b: 0, f: 0 };
+
+function targetCount() {
+  let n = mobile ? (W <= 768 ? 1400 : 1900) : 3200;
+  if (lowEnd) n *= 0.65;
+  n *= Math.pow(0.72, degrade);
+  return Math.max(700, Math.round(n));
+}
+
+function alloc(n) {
+  const old = X ? { X, Y, VX, VY, HEAT, REV, SEED } : null, oN = N;
+  if (old && n < oN) {
+    const k = oN - n;
+    fade = { n: k, t0: simT, X: old.X.slice(n), Y: old.Y.slice(n), VX: old.VX.slice(n), VY: old.VY.slice(n) };
+  }
+  N = n;
+  X = new Float32Array(n); Y = new Float32Array(n); VX = new Float32Array(n); VY = new Float32Array(n);
+  HEAT = new Float32Array(n); REV = new Float32Array(n); SEED = new Float32Array(n);
+  WRAP = new Uint8Array(n);
+  const keep = old ? Math.min(n, oN) : 0;
+  if (keep) for (const key of Object.keys(old)) ({ X, Y, VX, VY, HEAT, REV, SEED })[key].set(old[key].subarray(0, keep));
+  for (let i = keep; i < n; i++) {
+    X[i] = rand(0, W); Y[i] = rand(0, H);
+    SEED[i] = Math.random();
+  }
+}
+
+function layout() {
+  mobile = W < 900;
+  if (mobile) {
+    panel = { x: 18, y: 74, w: W - 36, h: Math.min(H * 0.36, 380) };
+    wordBox = { x: 20, y: H * 0.2, w: W - 40, h: H * 0.26 };
+    nameBox = { x: 18, y: H * 0.13, w: W - 36, h: H * 0.3 };
+  } else {
+    panel = { x: W * 0.47, y: H * 0.15, w: Math.min(W * 0.47, W * 0.53 - 120), h: H * 0.68 };
+    wordBox = { x: W * 0.12, y: H * 0.2, w: W * 0.76, h: H * 0.36 };
+    nameBox = { x: Math.max(18, Math.min(80, W * 0.05)), y: H * 0.17, w: W * 0.9, h: H * 0.3 };
+  }
+}
+
+function tokens(t) { return t.match(/[^\s-]+-?|-/g) || [t]; }
+function wrap(o, toks, w) {
+  const lines = []; let cur = '';
+  for (const tk of toks) {
+    const t = cur + (cur && !cur.endsWith('-') ? ' ' : '') + tk;
+    if (!cur || o.measureText(t).width <= w) cur = t; else { lines.push(cur); cur = tk; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function drawText(o, text, fam, wt, box, max, align) {
+  const toks = tokens(text);
+  let size = 8, lines = [text];
+  for (let s = Math.floor(max); s >= 8; s -= Math.max(1, Math.round(s * 0.04))) {
+    o.font = `${wt} ${s}px "${fam}"`;
+    const l = wrap(o, toks, box.w);
+    if (l.length * s <= box.h && l.every((x) => o.measureText(x).width <= box.w)) { size = s; lines = l; break; }
+  }
+  o.font = `${wt} ${size}px "${fam}"`;
+  o.textAlign = align; o.textBaseline = 'alphabetic';
+  const y0 = box.y + (box.h - lines.length * size) / 2 + size * 0.8;
+  const x = align === 'center' ? box.x + box.w / 2 : box.x;
+  lines.forEach((l, i) => o.fillText(l, x, y0 + i * size));
+  const wide = Math.max(...lines.map((l) => o.measureText(l).width));
+  const x0 = align === 'center' ? x - wide / 2 : x;
+  return { x0, x1: x0 + wide, base: y0 + (lines.length - 1) * size, size };
+}
+
+/* the painted cells of a drawing on a grid fine enough for about `count` points */
+function rasterPts(draw, count) {
+  const ow = off.width, oh = off.height;
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.clearRect(0, 0, ow, oh);
+  octx.fillStyle = '#fff'; octx.strokeStyle = '#fff';
+  draw(octx);
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  const d = octx.getImageData(0, 0, ow, oh).data;
+  let area = 0;
+  for (let i = 3; i < d.length; i += 16) if (d[i] > 127) area++;
+  area *= 4;
+  if (!area) return null;
+  const step = Math.max(1.1, Math.sqrt(area / count)), pts = [];
+  for (let y = step / 2; y < oh; y += step) for (let x = step / 2; x < ow; x += step) if (d[((y | 0) * ow + (x | 0)) * 4 + 3] > 127) pts.push(x, y);
+  return pts.length ? { pts, m: pts.length / 2, step } : null;
+}
+function shuffled(m) {
+  const idx = new Uint32Array(m);
+  for (let i = 0; i < m; i++) idx[i] = i;
+  for (let i = m - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0, t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  return idx;
+}
+/* density < 1 leaves (1 - density) of the particles to `extra(k, count)`, which places them deliberately */
+function sample(draw, density = 1, extra = null) {
+  const r = rasterPts(draw, N0 * density), out = new Float32Array(N * 2);
+  if (!r) { for (let i = 0; i < N; i++) { out[i * 2] = rand(0, W); out[i * 2 + 1] = rand(0, H); } return out; }
+  const { pts, m, step } = r, idx = shuffled(m);
+  for (let i = 0; i < N0; i++) {
+    if (i >= m && extra) { const p = extra(i - m, N0 - m); out[i * 2] = p[0]; out[i * 2 + 1] = p[1]; continue; }
+    const j = idx[i % m], jit = i >= m ? step * 0.8 : 0;
+    out[i * 2] = pts[j * 2] + (Math.random() - 0.5) * jit;
+    out[i * 2 + 1] = pts[j * 2 + 1] + (Math.random() - 0.5) * jit;
+  }
+  twinTargets(out, N0);
+  return out;
+}
+
+/* Particle budget: N0 drives every form; a figure with flat.boost > 1 gets up to N = N0 × boost particles. The extra
+   particles ("twins") copy the targets of i % n and, outside the project section, ride exactly on their twin. */
+function twinTargets(out, n) {
+  for (let i = n; i < N; i++) { const j = i % n; out[i * 2] = out[j * 2]; out[i * 2 + 1] = out[j * 2 + 1]; }
+}
+const projBoost = () => Math.max(1, ...D.projects.map((p) => boostOf(p.id)));
+function followTwins() {
+  if (weightOf(3) > 0 || weightOf(1) > 0) return;
+  for (let i = N0; i < N; i++) { const j = i % N0; X[i] = X[j]; Y[i] = Y[j]; VX[i] = VX[j]; VY[i] = VY[j]; HEAT[i] = HEAT[j]; }
+}
+
+
+/* stack: the selected technology's logo, or its name when there is no logo; Docker is sampled as a point mark
+   (logo-marks.js) so the whale and its containers stay apart at particle scale */
+function stackBox() {
+  const side = Math.min(panel.w, panel.h * 0.78) * (mobile ? 0.8 : 0.74);
+  return { x: panel.x + (panel.w - side) / 2, y: panel.y + (panel.h * 0.86 - side) / 2, side };
+}
+function drawStackItem(o, j) {
+  const name = stackItems[j], d = iconFor(name), b = stackBox();
+  if (!d) { drawText(o, name, 'Unbounded', 700, { x: panel.x, y: b.y, w: panel.w, h: b.side }, mobile ? 80 : 150, 'center'); return; }
+  o.save();
+  o.translate(b.x, b.y); o.scale(b.side / 24, b.side / 24);
+  o.fill(new Path2D(d));
+  o.restore();
+}
+function markForm(key) {
+  const b = stackBox(), { p } = LOGO_MARKS.sample(key, N0, Math.random), out = new Float32Array(N * 2);
+  for (let i = 0; i < N0; i++) { out[i * 2] = b.x + p[i * 2] * b.side; out[i * 2 + 1] = b.y + p[i * 2 + 1] * b.side; }
+  twinTargets(out, N0);
+  return out;
+}
+function stackForm(j) {
+  if (!stackForms[j]) stackForms[j] = LOGO_MARKS.keyFor(stackItems[j]) === 'docker' ? markForm('docker') : sample((o) => drawStackItem(o, j));
+  return stackForms[j];
+}
+function setStackForm() {
+  if (!stackItems.length) { forms[2] = new Float32Array(N * 2); labels[2] = []; return; }
+  forms[2] = stackForm(stackSel);
+  const b = stackBox();
+  labels[2] = [{ x: panel.x + panel.w / 2, y: b.y + b.side + 34, t: stackItems[stackSel], align: 'center' }];
+}
+function selectStack(j) {
+  if (!(j >= 0 && j < stackItems.length) || j === stackSel) return;
+  stackSel = j; markStack();
+  if (!ready) return;
+  setStackForm();
+  if (weightOf(2) > 0.3) for (let i = 0; i < N; i++) HEAT[i] = Math.max(HEAT[i], 0.5 + SEED[i] * 0.3);
+}
+
+/* project forms: drawn in a unit frame, x ∈ [-0.7, 0.7], y ∈ [-0.5, 0.5] */
+function ln(o, pts) { o.beginPath(); o.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k < pts.length; k++) o.lineTo(pts[k][0], pts[k][1]); o.stroke(); }
+function ci(o, x, y, r, solid) { o.beginPath(); o.arc(x, y, r, 0, Math.PI * 2); if (solid) o.fill(); else o.stroke(); }
+function rr(o, x, y, w, h, r, solid) { o.beginPath(); o.roundRect(x, y, w, h, r); if (solid) o.fill(); else o.stroke(); }
+function arrow(o, x1, y, x2) { ln(o, [[x1, y], [x2, y]]); ln(o, [[x2 - 0.03, y - 0.03], [x2, y], [x2 - 0.03, y + 0.03]]); }
+function thin(o, f, fn) { const w = o.lineWidth; o.lineWidth = w * f; fn(); o.lineWidth = w; }
+
+function genericShape(o) {
+  o.strokeRect(-0.66, -0.12, 0.3, 0.24); arrow(o, -0.32, 0, -0.2);
+  o.strokeRect(-0.16, -0.12, 0.3, 0.24); arrow(o, 0.18, 0, 0.3);
+  o.beginPath(); o.ellipse(0.48, -0.14, 0.15, 0.05, 0, 0, Math.PI * 2); o.stroke();
+  ln(o, [[0.33, -0.14], [0.33, 0.14]]); ln(o, [[0.63, -0.14], [0.63, 0.14]]);
+  o.beginPath(); o.ellipse(0.48, 0.14, 0.15, 0.05, 0, 0, Math.PI); o.stroke();
+}
+
+function drawProject(o, j) {
+  const box = { x: panel.x, y: panel.y, w: panel.w, h: panel.h * 0.8 };
+  const s = Math.min(box.w / 1.4, box.h);
+  o.save();
+  o.translate(box.x + box.w / 2, box.y + box.h / 2); o.scale(s, s);
+  o.lineWidth = (mobile ? 2.4 : 3) / s; o.lineCap = 'round'; o.lineJoin = 'round';
+  genericShape(o);
+  o.restore();
+}
+
+/* Project figures: the picked shapes.js variants (the same ones «Глубина» shows), turned by their view and flattened
+   into the panel as particle targets; the active project runs its own motion. Accent points (a ≥ 0.5, orange in
+   «Глубина») glow in session's hot yellow. Points that motion hides (and groups the variant marks flat.hide) are parked
+   on the nearest always-visible, nearly still point of the figure, so they thicken the body instead of floating as
+   clutter; a particle whose target jumps (wrap, hide, reappear) is moved there directly (WRAP) instead of flying across. */
+const ZERO_PTR = { x: 0, y: 0 };
+let projAnim = [];
+const pickedShape = (key) => { const list = (window.SHAPES || {})[key]; return list ? list.find((v) => v.picked) || list[0] : null; };
+/* Room for a figure: on wide screens the free column right of the text, from under the header to above the bottom
+   fade (a little more for `big`); on narrow screens the panel, which figureSlot() then moves into the gap. */
+function figBox(big) {
+  if (mobile) return { x: panel.x, y: panel.y, w: panel.w, h: panel.h };
+  const t = Math.max(big ? 92 : 100, H * (big ? 0.09 : 0.12)), b = H - Math.max(big ? 56 : 76, H * (big ? 0.06 : 0.1));
+  return { x: panel.x, y: t, w: panel.w, h: b - t };
+}
+/* the figure's on-screen extent over its whole motion (hidden points left out) sets its scale: it fills the box */
+function fitShape(v, s, cur, vis, n, box, fill) {
+  const cyw = Math.cos(v.view.yaw), syw = Math.sin(v.view.yaw), cp = Math.cos(v.view.pitch), sp = Math.sin(v.view.pitch);
+  const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity], hide = v.flat.hide;
+  const grow = (p, vv) => {
+    for (let i = 0; i < n; i++) {
+      if ((vv && vv[i] < 0.5) || hide.includes(s.g[i])) continue;
+      const x0 = p[i * 3], y0 = p[i * 3 + 1], z0 = p[i * 3 + 2], z = -x0 * syw + z0 * cyw, x = x0 * cyw + z0 * syw, y = -(y0 * cp - z * sp);
+      if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x; if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y;
+    }
+  };
+  grow(s.p, null);
+  if (v.motion) for (let t = 0; t <= 10; t += 0.5) { v.motion(t, s.p, cur, s.g, ZERO_PTR, vis); grow(cur, vis); }
+  const k = Math.min(box.w / Math.max(1e-3, hi[0] - lo[0]), box.h / Math.max(1e-3, hi[1] - lo[1])) * fill;
+  return { k, ox: (lo[0] + hi[0]) / 2, oy: (lo[1] + hi[1]) / 2, cx: box.x + box.w / 2, cy: box.y + box.h / 2, cyw, syw, cp, sp };
+}
+function flattenShape(A, p, out) {
+  const f = A.fit;
+  for (let i = 0; i < A.n; i++) {
+    const x0 = p[i * 3], y0 = p[i * 3 + 1], z0 = p[i * 3 + 2], z = -x0 * f.syw + z0 * f.cyw;
+    out[i * 2] = f.cx + (x0 * f.cyw + z0 * f.syw - f.ox) * f.k;
+    out[i * 2 + 1] = f.cy + (-(y0 * f.cp - z * f.sp) - f.oy) * f.k;
+  }
+  return out;
+}
+// Park hidden points on their home point; when live, mark WRAP for jumped targets and heat the accent points; fill the twins.
+// Accent heat follows the project form's weight w: full while the figure is held, none below half weight, where the
+// accent points cool fast (≈ 150 ms to below yellow, ≈ 300 ms to plain) so the next section starts without leftovers.
+function parkHidden(A, F, live, w = 1) {
+  const acc = A.s.a, hv = 0.9 * clamp01((w - 0.5) / 0.3), cool = hv > 0 ? 1 : 0.8;
+  for (let i = 0; i < A.n; i++) {
+    const hidden = A.hide[i] || A.vis[i] < 0.5 ? 1 : 0, k = i * 2;
+    if (hidden) { F[k] = F[A.home[i] * 2]; F[k + 1] = F[A.home[i] * 2 + 1]; }
+    if (live) {
+      WRAP[i] = hidden !== A.was[i] || Math.abs(F[k] - A.prev[k]) + Math.abs(F[k + 1] - A.prev[k + 1]) > 30 ? 1 : 0;
+      if (acc[i] >= 0.5) HEAT[i] = hidden || !hv ? HEAT[i] * cool : Math.max(HEAT[i], hv);
+    }
+    A.was[i] = hidden; A.prev[k] = F[k]; A.prev[k + 1] = F[k + 1];
+  }
+  twinTargets(F, A.n);
+  if (live) for (let i = A.n; i < N; i++) { const j = i % A.n; WRAP[i] = WRAP[j]; if (acc[j] >= 0.5) HEAT[i] = A.was[j] || !hv ? HEAT[i] * cool : Math.max(HEAT[i], hv); }
+}
+/* figures that read thin at the base budget get more particles (twins ride on them elsewhere) */
+const DENSE = { 'industrial-ids': 2.1, pillpal: 2.1, fantazer: 2.1 };
+const boostOf = (id) => { const v = pickedShape(id); return v ? Math.max(v.flat.boost, DENSE[id] || 1) : 1; };
+/* a shapes.js variant as particle targets: A carries its sample, motion state and fit; A.F are the live targets */
+function shapeAnim(v, boost, box, fill) {
+  const n = Math.min(N, Math.round(N0 * boost));
+  const s = v.sample(n, 7), A = { v, s, n, cur: s.p.slice(), vis: new Float32Array(n).fill(1), home: new Int32Array(n), hide: new Uint8Array(n), was: new Uint8Array(n), prev: new Float32Array(n * 2) };
+  for (let i = 0; i < n; i++) { A.hide[i] = v.flat.hide.includes(s.g[i]) ? 1 : 0; A.home[i] = i; }
+  A.fit = fitShape(v, s, A.cur, A.vis, n, box, fill);
+  A.vis.fill(1);
+  if (v.motion) {
+    const still = new Uint8Array(n).fill(1);
+    for (let t = 0; t <= 10; t += 0.5) {
+      v.motion(t, s.p, A.cur, s.g, ZERO_PTR, A.vis);
+      for (let i = 0; i < n; i++) if (A.vis[i] < 0.5 || Math.abs(A.cur[i * 3] - s.p[i * 3]) + Math.abs(A.cur[i * 3 + 1] - s.p[i * 3 + 1]) + Math.abs(A.cur[i * 3 + 2] - s.p[i * 3 + 2]) > 0.03) still[i] = 0;
+    }
+    for (let i = 0; i < n; i++) if (A.hide[i]) still[i] = 0;
+    const anchors = [];
+    for (let i = 0; i < n; i++) if (still[i]) anchors.push(i);
+    const stepA = Math.max(1, Math.floor(anchors.length / 700));
+    for (let i = 0; i < n; i++) {
+      if (still[i] || !anchors.length) continue;
+      let best = anchors[0], bd = Infinity;
+      for (let m = 0; m < anchors.length; m += stepA) {
+        const a = anchors[m], d = Math.abs(s.p[a * 3] - s.p[i * 3]) + Math.abs(s.p[a * 3 + 1] - s.p[i * 3 + 1]) + Math.abs(s.p[a * 3 + 2] - s.p[i * 3 + 2]);
+        if (d < bd) { bd = d; best = a; }
+      }
+      A.home[i] = best;
+    }
+    v.motion(reduce.matches ? v.still : animT, s.p, A.cur, s.g, ZERO_PTR, A.vis);
+  }
+  A.F = flattenShape(A, A.cur, new Float32Array(N * 2));
+  parkHidden(A, A.F, false);
+  return A;
+}
+/* motion (unless reduced) and accent heat while the figure is on show; true when its targets moved */
+function animateShape(A, w) {
+  const moving = !!A.v.motion && !reduce.matches;
+  if (moving) { A.v.motion(animT, A.s.p, A.cur, A.s.g, ZERO_PTR, A.vis); flattenShape(A, A.cur, A.F); }
+  parkHidden(A, A.F, true, w);
+  return moving;
+}
+function projectForm(j) {
+  const id = D.projects[j].id, v = pickedShape(id);
+  projAnim[j] = v ? shapeAnim(v, boostOf(id), figBox(id === 'vr-hand'), id === 'vr-hand' ? 1 : 0.94) : null;
+  return projAnim[j] ? projAnim[j].F : sample((o) => drawProject(o, j));
+}
+function animateProject(w) { return projAnim[projActive] ? animateShape(projAnim[projActive], w) : false; }
+
+
+
+/* «О себе»: a hooded hacker behind his laptop, a wall screen of code behind him. Volume comes from density only: the
+   hood and shoulders are sparse, the face is in shadow but for the laptop's light from below, the code is dense. While on
+   show he types (his arms shift, new lines appear and the listing scrolls up), breathes and now and then tilts his head. */
+let about = null;
+
+/* n points from a drawing whose alpha is the density: a point lands on a pixel with probability ∝ its alpha
+   (stratified, so even areas come out even rather than clumped) */
+function densePts(draw, n, box) {
+  const ow = off.width;
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.clearRect(0, 0, ow, off.height);
+  octx.fillStyle = '#fff'; octx.strokeStyle = '#fff';
+  draw(octx);
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalAlpha = 1;
+  const x0 = Math.max(0, Math.floor(box.x)), y0 = Math.max(0, Math.floor(box.y));
+  const bw = Math.min(ow, Math.ceil(box.x + box.w)) - x0, bh = Math.min(off.height, Math.ceil(box.y + box.h)) - y0;
+  const out = new Float32Array(n * 2);
+  if (bw <= 0 || bh <= 0 || !n) return out;
+  const d = octx.getImageData(x0, y0, bw, bh).data, cum = new Float64Array(bw * bh);
+  let tot = 0;
+  for (let i = 0; i < cum.length; i++) { const a = d[i * 4 + 3]; tot += a > 6 ? a : 0; cum[i] = tot; }
+  if (!tot) return out;
+  const idx = shuffled(n);
+  for (let k = 0; k < n; k++) {
+    const r = ((k + Math.random()) / n) * tot;
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; }
+    out[idx[k] * 2] = x0 + (lo % bw) + Math.random();
+    out[idx[k] * 2 + 1] = y0 + ((lo / bw) | 0) + Math.random();
+  }
+  return out;
+}
+
+/* the scene is traced from «Anonymous hacker behind pc» by jgm104, Openclipart, public domain (CC0):
+   https://openclipart.org/detail/288357/anonymous-hacker-behind-pc — its hood, face opening, shoulders, arms and laptop
+   paths are used as they are (viewBox units, 432 × 504), except the laptop (crisp rectangles) and the arms: the reference splays them, so they are redrawn
+   as a seated typist's (upper arm down along the body, elbow bent near 100°, forearm in towards the keyboard behind the
+   lid). The mask is left out, so the face stays in the hood's shadow.
+   The wall screen behind him and the code on it are this theme's own. */
+const REF = {
+  drapeR: 'm 274.9,240.9 c -5,-1 -13.7,-1.9 -19.4,-2 l -10.2,-0.1 7.4,-4.3 c 22.9,-13.5 38,-45.5 42.3,-89.6 0.4,-4.6 1.2,-8.3 1.6,-8.3 1.4,0 15.2,13.2 24.4,23.3 l 8.7,9.6 -22.1,36.5 c -12.2,20.1 -22.4,36.6 -22.9,36.7 -0.4,0.1 -4.9,-0.7 -9.9,-1.7 z',
+  torso: 'm 156.4,341.4 c -4.9,-0.2 -10.4,-0.6 -12.2,-0.9 -1.8,-0.3 -20.5,-2.6 -41.6,-5.1 -21,-2.5 -38.4,-4.6 -38.6,-4.7 -0.5,-0.2 5,-38.7 6.3,-43.8 5,-19.7 13.3,-29.3 32.7,-37.9 16.7,-7.4 32.8,-10.7 60.6,-12.5 12.1,-0.8 86.7,-1.1 104.7,-0.5 28.6,1 46.8,2.8 64,6.3 8.7,1.8 12.1,2.8 20.1,6.1 20.7,8.5 30.3,20.4 34.9,43.2 2.6,12.7 5.5,38.8 4.4,39.3 -2,0.8 -39,5.1 -51.4,6 -44.9,3.1 -154.5,5.9 -183.9,4.6 z',
+  drapeL: 'm 156.3,203.5 c -12.9,-20.4 -23.5,-37.6 -23.5,-38.1 0,-3.2 35.5,-33 37.1,-31.2 0.4,0.5 1.3,6.6 1.9,13.5 3.8,41.1 21.9,76 45.7,88.2 l 5.6,2.9 -15.3,0 c -8.4,0 -18.1,0.4 -21.6,0.9 l -6.4,0.9 -23.5,-37.1 z',
+  face: 'M 215.8,29 A 63.2,109.2 0 0 1 291.8,93 63.2,109.2 0 0 1 263,230.3 63.2,109.2 0 0 1 180.9,195.3 63.2,109.2 0 0 1 192.5,50.5',
+  armR: 'M 364.3 258 C 386.3 266 400.3 290 402.3 322 C 404.3 352 400.3 384 390.3 404 C 382.3 420 364.3 430 344.3 430 L 296.3 430 L 296.3 396 L 338.3 394 C 350.3 393 356.3 386 356.3 374 C 356.3 350 352.3 318 344.3 296 C 350.3 278 356.3 266 364.3 258 Z',
+  armL: 'M 92 258 C 70 266 56 290 54 322 C 52 352 56 384 66 404 C 74 420 92 430 112 430 L 160 430 L 160 396 L 118 394 C 106 393 100 386 100 374 C 100 350 104 318 112 296 C 106 278 100 266 92 258 Z',
+  hood: 'm 315.3,161.4 c -18.2,-19.9 -34.1,-30.3 -56.9,-37 -14.3,-4.2 -42.3,-4.6 -57.4,-0.7 -22.8,5.8 -42.8,17.7 -60.7,36.2 -9.8,10.1 -10.2,9.5 -7,-10.3 4.3,-26.4 15.9,-60 26.1,-76.1 8.1,-12.8 33.4,-36.8 47.1,-44.7 5.7,-3.3 9,-4.1 18.2,-4.6 41.7,-2.2 76.7,32.2 94.6,92.9 7.2,24.5 12.7,58.1 9.5,58.1 -0.5,0 -6.6,-6.2 -13.5,-13.7 z',
+};
+const REF_P = {};
+const refPath = (k) => REF_P[k] || (REF_P[k] = new Path2D(REF[k]));
+/* the laptop as crisp rectangles (the reference rounds its corners): the lid's back and the base under it */
+const LID = new Path2D(), BASE = new Path2D();
+LID.rect(106, 290, 247, 150); BASE.rect(112, 440, 235, 11);
+function laptopPaths(o, fn) { fn(LID); fn(BASE); }
+const HEAD = ['hood', 'drapeR', 'drapeL', 'face'];
+/* the scene's extent in REF units, the wall screen and its rows */
+const SCENE = { x0: -100, x1: 420, y0: -12, y1: 462 };
+const MON = { x: -96, y: -8, w: 330, h: 214 }, ROWS = 8, PITCH = 22, ROW0 = MON.y + 30, TX0 = MON.x + 18, TW = MON.w - 36;
+const LINE_S = 1.5, TYPE_S = 1.05, SCROLL_S = 0.3;
+
+const cut = (o, fn) => { o.save(); o.globalCompositeOperation = 'destination-out'; o.fillStyle = '#fff'; fn(); o.restore(); };
+const fillRef = (o, keys, a) => { o.fillStyle = `rgba(255,255,255,${a})`; for (const k of keys) o.fill(refPath(k)); };
+const strokeRef = (o, keys) => { for (const k of keys) o.stroke(refPath(k)); };
+/* the arm above / below the elbow line: only the forearm follows the typing, bending at the elbow */
+const ELBOW_Y = 384, ELBOW_X = 74;
+const upperArm = (o, fn) => { o.save(); o.beginPath(); o.rect(-200, -200, 900, ELBOW_Y + 200); o.clip(); fn(); o.restore(); };
+const foreArm = (o, fn) => { o.save(); o.beginPath(); o.rect(-200, ELBOW_Y, 900, 300); o.clip(); fn(); o.restore(); };
+const cutLaptop = (o) => cut(o, () => laptopPaths(o, (p) => o.fill(p)));
+function headFill(o) {
+  fillRef(o, ['face'], 0.035);
+  const g = o.createRadialGradient(216, 262, 4, 216, 262, 95); g.addColorStop(0, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  o.save(); o.clip(refPath('face')); o.fillStyle = g; o.fillRect(140, 120, 160, 140); o.restore();
+  cut(o, () => { o.fill(refPath('hood')); o.fill(refPath('drapeR')); o.fill(refPath('drapeL')); });
+  const h = o.createLinearGradient(0, 30, 0, 175); h.addColorStop(0, 'rgba(255,255,255,0.34)'); h.addColorStop(1, 'rgba(255,255,255,0.2)');
+  o.fillStyle = h; o.fill(refPath('hood'));
+  fillRef(o, ['drapeR', 'drapeL'], 0.1);
+}
+/* the layers: [count share, kind, draw in REF units] — kinds: 0 shoulders (breathe), 7 head (breathe, tilts now and
+   then), 5/6 left/right forearm (breathe, nudged by each key tap), 1 still, 2 amber «</>» on the lid */
+const ABOUT_LAYERS = [
+  [0.06, 7, (o) => { o.lineWidth = 2.4; strokeRef(o, HEAD); }],
+  [0.1, 7, headFill],
+  [0.04, 0, (o) => { o.lineWidth = 2.4; strokeRef(o, ['torso']); cut(o, () => { o.fill(refPath('armL')); o.fill(refPath('armR')); o.fill(refPath('drapeR')); o.fill(refPath('drapeL')); }); cutLaptop(o); }],
+  [0.08, 0, (o) => {
+    const g = o.createLinearGradient(0, 230, 0, 340); g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(1, 'rgba(255,255,255,0.12)');
+    o.fillStyle = g; o.fill(refPath('torso'));
+    cut(o, () => { o.fill(refPath('armL')); o.fill(refPath('armR')); o.fill(refPath('face')); o.fill(refPath('drapeR')); o.fill(refPath('drapeL')); }); cutLaptop(o);
+  }],
+  ...['armL', 'armR'].flatMap((key, j) => [
+    [0.022, 0, (o) => { upperArm(o, () => { o.lineWidth = 2.4; strokeRef(o, [key]); }); }],
+    [0.03, 0, (o) => { upperArm(o, () => fillRef(o, [key], 0.26)); }],
+    [0.012, 5 + j, (o) => { foreArm(o, () => { o.lineWidth = 2.4; strokeRef(o, [key]); }); cutLaptop(o); }],
+    [0.016, 5 + j, (o) => { foreArm(o, () => fillRef(o, [key], 0.3)); cutLaptop(o); }],
+  ]),
+  [0.06, 1, (o) => { o.lineJoin = 'miter'; o.lineWidth = 2.6; laptopPaths(o, (p) => o.stroke(p)); }],
+  [0.05, 1, (o) => { o.globalAlpha = 0.13; laptopPaths(o, (p) => o.fill(p)); o.globalAlpha = 1; }],
+  [0.04, 2, (o) => { o.lineWidth = 5; o.lineCap = 'round'; o.lineJoin = 'round'; ln(o, [[212, 352], [196, 366], [212, 380]]); ln(o, [[236, 348], [224, 384]]); ln(o, [[248, 352], [264, 366], [248, 380]]); }],
+  [0.06, 1, (o) => {
+    o.lineWidth = 2; o.strokeRect(MON.x, MON.y, MON.w, MON.h); o.lineWidth = 1.2; o.strokeRect(MON.x + 7, MON.y + 7, MON.w - 14, MON.h - 14);
+    o.lineWidth = 1.4; ln(o, [[SCENE.x0, 458], [SCENE.x1, 458]]);
+    cut(o, () => { for (const k of [...HEAD, 'torso', 'armL', 'armR']) o.fill(refPath(k)); laptopPaths(o, (p) => o.fill(p)); });
+  }],
+];
+const CODE_SHARE = 0.27, CURSOR_SHARE = 0.01, OCC_PAD = 10;
+/* the screen's inner area: code and cursor never leave it */
+const SCR_IN = { x0: MON.x + 9, x1: MON.x + MON.w - 9, y0: MON.y + 9, y1: MON.y + MON.h - 9 };
+const inScreen = (x, y) => Math.min(SCR_IN.x1, Math.max(SCR_IN.x0, x)) === x && Math.min(SCR_IN.y1, Math.max(SCR_IN.y0, y)) === y;
+
+/* line i of the endless listing: indent and tokens (REF px), every fourth-ish line in amber */
+function codeLine(i) {
+  let h = (i * 2654435761) >>> 0;
+  const rnd = () => { h = (h ^ (h >>> 15)) * 2246822519 >>> 0; h = (h ^ (h >>> 13)) * 3266489917 >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const ind = Math.floor(rnd() * 4) * 16, toks = [];
+  let x = ind;
+  for (let k = 1 + Math.floor(rnd() * 3.4); k > 0 && x < TW - 30; k--) { const w = Math.min(TW - x, 16 + rnd() * 62); toks.push([x, x + w]); x += w + 8; }
+  return { ind, toks, end: toks.length ? toks[toks.length - 1][1] : ind, acc: rnd() < 0.24 };
+}
+/* Typing: an endless, irregular run of key taps (80–200 ms apart, with a pause to think now and then), each by the
+   left or the right hand; taps type the characters, and each one nudges its hand by a pixel or two, the forearm
+   bending after it from the elbow. */
+const TAP_LOOP = 40, TAPS = (() => {
+  let h = 977, t = 0;
+  const rnd = () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296), at = [], hand = [];
+  while (t < TAP_LOOP) { if (rnd() < 0.07) t += 0.6 + rnd() * 0.7; t += 0.08 + rnd() * 0.12; at.push(t); hand.push(rnd() < 0.5 ? 0 : 1); }
+  return { at: Float64Array.from(at), hand: Uint8Array.from(hand) };
+})();
+/* how many taps happened up to time t */
+function tapsTo(t) {
+  const loops = Math.floor(t / TAP_LOOP), r = t - loops * TAP_LOOP, a = TAPS.at;
+  let lo = 0, hi = a.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= r) lo = m + 1; else hi = m; }
+  return loops * a.length + lo;
+}
+/* seconds since hand j last tapped (large when it has not for a while) */
+function sinceTap(t, j) {
+  const n = TAPS.at.length;
+  for (let c = tapsTo(t) - 1, k = 0; c >= 0 && k < 12; c--, k++) {
+    const m = c % n;
+    if (TAPS.hand[m] === j) return t - (Math.floor(c / n) * TAP_LOOP + TAPS.at[m]);
+  }
+  return 9;
+}
+/* the listing at time t (the screen starts full): the line being typed (cur), how much of it is typed, and the scroll offset */
+function listing(t) {
+  t += ROWS * LINE_S;
+  const cur = Math.floor(t / LINE_S), lt = t - cur * LINE_S, t0 = cur * LINE_S, n0 = tapsTo(t0), n1 = tapsTo(t0 + TYPE_S);
+  const typed = n1 > n0 ? (tapsTo(Math.min(t, t0 + TYPE_S)) - n0) / (n1 - n0) : clamp01(lt / TYPE_S);
+  return { cur, typed, shift: 1 - ease(clamp01(lt / SCROLL_S)), t };
+}
+
+function buildAbout() {
+  const box = figBox(false);
+  figRects[1] = { t: box.y, b: box.y + box.h };
+  labels[1] = [];
+  const sw = SCENE.x1 - SCENE.x0, sh = SCENE.y1 - SCENE.y0, s = Math.min(box.w / sw, box.h / sh) * 0.97;
+  const ox = box.x + box.w / 2 - (SCENE.x0 + sw / 2) * s, oy = box.y + box.h / 2 - (SCENE.y0 + sh / 2) * s;
+  const map = (x, y) => [ox + x * s, oy + y * s];
+  const n = Math.min(N, Math.round(N0 * 2.2)), F = new Float32Array(N * 2), base = new Float32Array(n * 2), kind = new Uint8Array(n);
+  const total = ABOUT_LAYERS.reduce((a, l) => a + l[0], 0) + CODE_SHARE + CURSOR_SHARE;
+  let i = 0, frame = null;
+  ABOUT_LAYERS.forEach(([share, k, draw], li) => {
+    const m = Math.round((n * share) / total);
+    const pts = densePts((o) => { o.setTransform(s, 0, 0, s, ox, oy); o.lineJoin = 'round'; draw(o); }, m, box);
+    base.set(pts, i * 2); kind.fill(k, i, i + m);
+    if (li === ABOUT_LAYERS.length - 1) frame = pts;
+    i += m;
+  });
+  const nCur = Math.max(6, Math.round((n * CURSOR_SHARE) / total)), c0 = i, slots = ROWS + 1;
+  const per = Math.floor((n - i - nCur) / slots), code = { i0: i, per, u: new Float32Array(per * slots), dv: new Float32Array(per * slots), hide: new Float32Array(per * slots * 2) };
+  for (let k = 0; k < per * slots; k++) {
+    code.u[k] = Math.random(); code.dv[k] = (Math.random() - 0.5) * 4.4;
+    const j = (Math.random() * frame.length / 2) | 0; code.hide[k * 2] = frame[j * 2]; code.hide[k * 2 + 1] = frame[j * 2 + 1];
+    kind[i + k] = 4; base[(i + k) * 2] = code.hide[k * 2]; base[(i + k) * 2 + 1] = code.hide[k * 2 + 1];
+  }
+  i += per * slots;
+  const cur = new Float32Array((n - i) * 2);
+  for (let k = 0; k < n - i; k++) { cur[k * 2] = Math.random() * 7; cur[k * 2 + 1] = (Math.random() - 0.5) * 14; kind[i + k] = 3; }
+  /* the silhouette in front of the wall screen hides the code and the cursor behind it; the mask is widened by OCC_PAD
+     so his breathing and head tilt never bring him over a visible line */
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, off.width, off.height);
+  octx.setTransform(s, 0, 0, s, ox, oy); octx.fillStyle = '#fff'; octx.strokeStyle = '#fff'; octx.lineWidth = OCC_PAD * 2; octx.lineJoin = 'round';
+  for (const k of [...HEAD, 'torso', 'armL', 'armR']) { octx.fill(refPath(k)); octx.stroke(refPath(k)); }
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  const mx = Math.max(0, Math.floor(box.x)), my = Math.max(0, Math.floor(box.y)), mw = Math.max(1, Math.min(off.width - mx, Math.ceil(box.w))), mh = Math.max(1, Math.min(off.height - my, Math.ceil(box.h)));
+  const md = octx.getImageData(mx, my, mw, mh).data, occ = new Uint8Array(mw * mh);
+  for (let k = 0; k < occ.length; k++) occ[k] = md[k * 4 + 3] > 40 ? 1 : 0;
+  /* a forearm bends at the elbow: a tap moves its points in proportion to their distance from the elbow (the hand,
+     behind the lid, moves most; what shows beside the lid only follows by a fraction of a pixel) */
+  const bend = new Float32Array(n);
+  for (let k = 0; k < n; k++) if (kind[k] === 5 || kind[k] === 6) { const xr = (base[k * 2] - ox) / s, d = kind[k] === 5 ? xr - ELBOW_X : 456.3 - xr - ELBOW_X; bend[k] = clamp01(d / 90); }
+  F.set(base); twinTargets(F, n);
+  about = { n, base, kind, F, s, map, bend, code, cur, c0, cEnd: i, occ: { x: mx, y: my, w: mw, h: mh, m: occ }, pivot: map(216, 250), vis: new Uint8Array(per * slots), cvis: new Uint8Array(n - i), curX: 0, lines: new Array(slots).fill(null), lineId: new Int32Array(slots).fill(-1) };
+  forms[1] = F;
+  updateAbout(0);
+}
+const occluded = (o, x, y) => { const px = (x - o.x) | 0, py = (y - o.y) | 0; return px >= 0 && py >= 0 && px < o.w && py < o.h && o.m[py * o.w + px] === 1; };
+
+/* breathing, typing (each tap nudges its forearm and types a character), a slow occasional head tilt, the listing scrolling on the
+   wall screen and the cursor; the amber «</>» and code hold their heat while the page is on show */
+function updateAbout(w) {
+  const A = about, F = A.F, rm = reduce.matches, t = rm ? 10.6 * LINE_S : animT, hv = 0.9 * clamp01((w - 0.5) / 0.3), s = A.s;
+  const L = listing(t), typing = !rm && Math.min(sinceTap(L.t, 0), sinceTap(L.t, 1)) < 0.3;
+  const breath = rm ? 0 : -Math.sin((t * Math.PI * 2) / 4.8) * s * 1.3;
+  const tilt = rm ? 0 : 0.035 * Math.sin(t * 0.37) * Math.pow(Math.abs(Math.sin(t * 0.13)), 3), ct = Math.cos(tilt), st = Math.sin(tilt);
+  const tap = (j) => { const d = rm ? 9 : sinceTap(L.t, j); return d < 0.07 ? Math.sin((Math.PI * d) / 0.07) * s * 1.4 : 0; };
+  const arm = [[tap(0) * 0.3, tap(0)], [-tap(1) * 0.3, tap(1)]];
+  WRAP.fill(0);
+  for (let i = 0; i < A.c0; i++) {
+    const k = i * 2, kd = A.kind[i], bx = A.base[k], by = A.base[k + 1];
+    if (kd === 1) continue;
+    if (kd === 2) { HEAT[i] = Math.max(HEAT[i], hv); continue; }
+    if (kd === 7) { const dx = bx - A.pivot[0], dy = by - A.pivot[1]; F[k] = A.pivot[0] + dx * ct - dy * st; F[k + 1] = A.pivot[1] + dx * st + dy * ct + breath; continue; }
+    if (kd === 5 || kd === 6) { const a = arm[kd - 5], f = A.bend[i]; F[k] = bx + a[0] * f; F[k + 1] = by + breath * 0.9 + a[1] * f; continue; }
+    F[k] = bx; F[k + 1] = by + breath * 0.9;
+  }
+  const C = A.code, slots = ROWS + 1;
+  for (let j = 0; j < slots; j++) {
+    const id = L.cur - ((L.cur - j) % slots + slots) % slots;
+    if (A.lineId[j] !== id) { A.lineId[j] = id; A.lines[j] = id >= 0 ? codeLine(id) : null; }
+  }
+  for (let q = 0; q < C.per * slots; q++) {
+    const j = (q / C.per) | 0, id = A.lineId[j], line = A.lines[j], i = A.c0 + q, k = i * 2;
+    const p = ROWS - 1 - (L.cur - id) + L.shift, x = C.u[q] * TW, lim = id === L.cur ? line && line.ind + (line.end - line.ind) * L.typed : Infinity;
+    let show = !!line && p > -0.45 && p < ROWS - 0.55 && x <= lim && line.toks.some((tk) => x >= tk[0] && x <= tk[1]);
+    let sx = 0, sy = 0;
+    if (show) { const rx = TX0 + x, ry = ROW0 + p * PITCH + C.dv[q]; [sx, sy] = A.map(rx, ry); show = inScreen(rx, ry) && !occluded(A.occ, sx, sy); }
+    if (show) { F[k] = sx; F[k + 1] = sy; if (line.acc) HEAT[i] = Math.max(HEAT[i], hv); } else { F[k] = C.hide[q * 2]; F[k + 1] = C.hide[q * 2 + 1]; }
+    if ((show ? 1 : 0) !== A.vis[q]) { A.vis[q] = show ? 1 : 0; WRAP[i] = 1; }
+  }
+  const line = A.lines[((L.cur % slots) + slots) % slots], on = rm || typing || t % 1.0 < 0.55;
+  /* the cursor is one block riding on the line being typed (it scrolls in with it): shown whole or not at all, and
+     moved there directly when it jumps to the next line, so its particles never stream across */
+  const cx = TX0 + (line ? line.ind + (line.end - line.ind) * L.typed : 0) + 3, cy = ROW0 + (ROWS - 1 + L.shift) * PITCH;
+  const corner = (dx, dy) => { const [x, y] = A.map(cx + dx, cy + dy); return inScreen(cx + dx, cy + dy) && !occluded(A.occ, x, y); };
+  const block = corner(0, -7) && corner(7, -7) && corner(0, 7) && corner(7, 7), jump = Math.abs(cx - A.curX) > 12;
+  A.curX = cx;
+  for (let i = A.cEnd; i < A.n; i++) {
+    const k = i * 2, c = (i - A.cEnd) * 2, [x, y] = A.map(cx + (on ? A.cur[c] : 0), cy + A.cur[c + 1]), q = c % (C.per * slots * 2);
+    F[k] = block ? x : C.hide[q]; F[k + 1] = block ? y : C.hide[q + 1];
+    if (jump || block !== !!A.cvis[i - A.cEnd]) { A.cvis[i - A.cEnd] = block ? 1 : 0; WRAP[i] = 1; }
+    HEAT[i] = block && on ? Math.max(HEAT[i], hv) : 0;
+  }
+  for (let i = A.n; i < N; i++) { WRAP[i] = WRAP[i % A.n]; HEAT[i] = HEAT[i % A.n]; }
+  twinTargets(F, A.n);
+}
+
+/* timeline: years derived from the periods in data; «now» is a dashed line through the lanes, named in the year row */
+function parsePeriod(s) {
+  const ys = (String(s).match(/\d{4}/g) || []).map(Number);
+  if (!ys.length) return null;
+  const now = new Date(), nowY = now.getFullYear() + (now.getMonth() + 1) / 12;
+  const words = String(s).toLowerCase().split(/\d{4}/)[0].match(/\p{L}+/gu) || [];
+  let m = 0;
+  for (const w of words) { const k = MONTHS.findIndex((r) => r.test(w)); if (k >= 0) { m = k; break; } }
+  const from = ys[0] + m / 12;
+  return { from, to: ys.length > 1 ? Math.max(ys[1], from + 0.25) : Math.max(nowY, from + 0.5) };
+}
+function timeline() {
+  const rows = [
+    ...D.work.map((w) => ({ p: parsePeriod(w.period), label: w.role, work: true })),
+    ...D.education.map((e) => ({ p: parsePeriod(e.period), label: e.degree.split(':')[0], work: false })),
+  ].filter((r) => r.p);
+  return rows.map((r) => ({ from: r.p.from, to: r.p.to, label: r.label, work: r.work })).sort((a, b) => a.from - b.from || a.to - b.to);
+}
+function tlGeom() {
+  const x0 = panel.x + 8, x1 = panel.x + panel.w - 8, ax = panel.y + panel.h * 0.8, thisYear = new Date().getFullYear();
+  const y0 = TL.length ? Math.floor(Math.min(...TL.map((e) => e.from))) : thisYear - 1;
+  const now = new Date(), nowY = thisYear + (now.getMonth() + (now.getDate() - 1) / 31) / 12;
+  const y1 = Math.max(y0 + 1, Math.ceil(nowY), TL.length ? Math.ceil(Math.max(...TL.map((e) => e.to)) - 0.01) : thisYear);
+  const lh = Math.min(panel.h * 0.19, (ax - panel.y - 34) / (TL.length + 1));
+  return { x0, x1, ax, y0, y1, thisYear, nowY, top: ax - (TL.length + 0.4) * lh, xo: (yr) => x0 + (yr - y0) / (y1 - y0) * (x1 - x0), lane: (l) => ax - (l + 0.8) * lh, bh: mobile ? 7 : 10 };
+}
+function drawTimeline(o) {
+  const g = tlGeom();
+  o.fillRect(g.x0, g.ax, g.x1 - g.x0, 2);
+  for (let yr = g.y0; yr <= g.y1; yr++) { const x = g.xo(yr); o.fillRect(x - 1, g.ax - 5, 2, 12); }
+  TL.forEach((e, i) => {
+    const a = g.xo(e.from), b = g.xo(Math.min(e.to, g.y1)), y = g.lane(i);
+    if (e.work) for (let x = a; x < b; x += 16) o.fillRect(x, y - g.bh / 2, Math.min(10, b - x), g.bh);
+    else o.fillRect(a, y - g.bh / 2, b - a, g.bh);
+    o.fillRect(a, y - 12, 2, 24); o.fillRect(b - 2, y - 12, 2, 24);
+  });
+  const nx = g.xo(g.nowY);
+  for (let y = g.ax + 10; y > g.top; y -= 9) o.fillRect(nx - 1.25, y - 5, 2.5, 5);
+}
+function timelineLabels() {
+  const g = tlGeom(), out = [];
+  const nx = g.xo(g.nowY), half = 4 + 3.5 * T.now.length, nowX = Math.min(nx, panel.x + panel.w - half);
+  for (let yr = g.y0; yr <= Math.min(g.y1, g.thisYear); yr++) {
+    const x = g.xo(yr);
+    if (Math.abs(x - nowX) > half + 22) out.push({ x, y: g.ax + 26, t: String(yr), align: 'center' });
+  }
+  TL.forEach((e, i) => {
+    const right = g.xo(e.from) > panel.x + panel.w * 0.55;
+    out.push({ x: right ? g.xo(Math.min(e.to, g.y1)) : g.xo(e.from), y: g.lane(i) - g.bh / 2 - 12, t: e.label, align: right ? 'right' : 'left' });
+  });
+  out.push({ x: nowX, y: g.ax + 26, t: T.now, align: 'center', acc: true });
+  return out;
+}
+
+function build() {
+  W = innerWidth; H = innerHeight;
+  DPR = Math.min(lowEnd || W <= 768 ? 1.5 : 2, devicePixelRatio || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  off.width = W; off.height = H;
+  layout();
+  N0 = targetCount();
+  const n = Math.round(N0 * projBoost());
+  if (n !== N) alloc(n);
+
+  WORD = forms[GATE] = sample((o) => drawText(o, D.nick.replace(/0UT$/i, ''), 'Unbounded', 700, wordBox, mobile ? 130 : 280, 'center'));
+  buildAbout();
+  projForms = D.projects.map((_, j) => projectForm(j));
+  projActive = Math.min(projActive, Math.max(0, D.projects.length - 1));
+  forms[3] = new Float32Array(N * 2);
+  projCur = projForms[projActive] || forms[3]; projPrev = projCur; forms[3].set(projCur); projMix = false;
+  buildWords();
+  relayout();
+  perfN = 0; perfT = 0;
+  ready = true;
+}
+/* the figures that carry the page's language (the name, the stack, the timeline, the contact nick): a language switch
+   rebuilds only these, so it runs without a long frame */
+function buildWords() {
+  let nb = null;
+  forms[0] = sample((o) => { nb = drawText(o, D.name, 'Unbounded', 700, nameBox, mobile ? 110 : 230, 'left'); }, 0.86, (k, count) => {
+    const rows = 3, per = Math.ceil(count / rows), u = (k % per + 0.5) / per;
+    return [nb.x0 + u * (nb.x1 - nb.x0), nb.base + nb.size * 0.2 + 6 + ((k / per) | 0) * 2.4];
+  });
+
+  stackForms = [];
+  setStackForm();
+  TL = timeline();
+  forms[4] = sample(drawTimeline);
+  labels[4] = timelineLabels();
+
+  const nickBox = mobile ? { x: panel.x + panel.w * 0.06, y: panel.y, w: panel.w * 0.88, h: panel.h * 0.42 } : { x: panel.x, y: panel.y + panel.h * 0.1, w: panel.w, h: panel.h * 0.6 };
+  forms[5] = sample((o) => drawText(o, '@' + D.nick, 'Unbounded', 700, nickBox, mobile ? 48 : 120, 'center'));
+  figRects[0] = { t: nameBox.y, b: nameBox.y + nameBox.h + 16 };
+  figRects[5] = { t: nickBox.y, b: nickBox.y + nickBox.h };
+}
+
+const weightOf = (k) => (state.a === state.b ? (state.a === k ? 1 : 0) : (state.a === k ? 1 - state.f : 0) + (state.b === k ? state.f : 0));
+const dominant = () => (state.f < 0.5 ? state.a : state.b);
+
+/* The project figure changes when its page is chosen, so the sweep runs inside the page glide; arriving from another
+   section, the new figure is simply the one the particles morph into. */
+function setProject(j) {
+  if (j === projActive) return;
+  projActive = j;
+  projEls.forEach((e, k) => e.classList.toggle('is-active', k === j));
+  if (!ready) return;
+  projCur = projForms[j];
+  if (reduce.matches || weightOf(3) === 0) { projPrev = projCur; forms[3].set(projCur); projMix = false; return; }
+  projPrev = forms[3].slice();
+  projMix = true;
+}
+
+/* one project to the next runs on the same timeline as any section change (glideQ, blendOf); then the figure's own motion */
+function updateProjForm(w) {
+  const F = forms[3], live = w > 0 && animateProject(w);
+  if (!projMix) { if (live) F.set(projCur); return; }
+  if (w > 0) WRAP.fill(0);
+  const q = glideQ(performance.now());
+  for (let i = 0; i < N; i++) {
+    const k = i * 2, f = blendOf(q, SEED[i]);
+    F[k] = projPrev[k] + (projCur[k] - projPrev[k]) * f; F[k + 1] = projPrev[k + 1] + (projCur[k + 1] - projPrev[k + 1]) * f;
+  }
+  if (q >= 1) projMix = false;
+}
+
+function dust(i, r, tx, ty) {
+  const ang = Math.sin(X[i] * 0.0032 + animT * 0.16) * 2.2 + Math.cos(Y[i] * 0.0041 - animT * 0.12) * 2.2 + SEED[i] * 0.8;
+  const free = 1 - r;
+  VX[i] += Math.cos(ang) * 0.022 * free; VY[i] += Math.sin(ang) * 0.022 * free;
+  if (r > 0) { VX[i] += (tx - X[i]) * 0.06 * r; VY[i] += (ty - Y[i]) * 0.06 * r; }
+  const damp = 0.968 - 0.2 * r;
+  VX[i] *= damp; VY[i] *= damp;
+}
+function integrate(i, wrapEdges) {
+  X[i] += VX[i]; Y[i] += VY[i];
+  if (wrapEdges) {
+    if (X[i] < -10) X[i] += W + 20; else if (X[i] > W + 10) X[i] -= W + 20;
+    if (Y[i] < -10) Y[i] += H + 20; else if (Y[i] > H + 10) Y[i] -= H + 20;
+  }
+}
+
+function mouseForce(i, R, spd, scale) {
+  const dx = X[i] - mouse.x, dy = Y[i] - mouse.y, d2 = dx * dx + dy * dy;
+  if (d2 > R * R) return;
+  const d = Math.sqrt(d2) || 1, nx = dx / d, ny = dy / d, fall = (1 - d / R) * (1 - d / R) * scale;
+  if (mouse.down) {
+    VX[i] += (-nx * 2.2 - ny * 1.4) * fall; VY[i] += (-ny * 2.2 + nx * 1.4) * fall;
+  } else {
+    const p = fall * (1.4 + spd * 0.1);
+    VX[i] += nx * p + mouse.vx * fall * 0.3; VY[i] += ny * p + mouse.vy * fall * 0.3;
+  }
+  HEAT[i] = Math.min(1, HEAT[i] + fall * (0.05 + spd * 0.015));
+}
+
+/* the gate field: dust that drifts, and the login word showing where the cursor (or the idle hint sweep) shines */
+function gateLight() {
+  const R = Math.max(50, Math.min(W, H) * 0.09);
+  const now = performance.now();
+  if (!hint.done && hint.t0 < 0 && now - Math.max(hint.since, mouse.last) > HINT_IDLE) hint.t0 = simT;
+  let sweep = null;
+  if (hint.t0 >= 0) {
+    const p = (simT - hint.t0) / HINT_DUR;
+    if (p >= 1) { hint.done = true; hint.t0 = -1; } else sweep = wordBox.x - R + (wordBox.w + 2 * R) * ease(p);
+  }
+  const ax = mouse.bx, ay = mouse.by, sx = mouse.x - ax, sy = mouse.y - ay;
+  mouse.bx = mouse.x; mouse.by = mouse.y;
+  return { R, R2: R * R, sweep, lit: mouse.active, ax, ay, sx, sy, sl: sx * sx + sy * sy || 1 };
+}
+function gateParticle(i, c) {
+  const { R, R2, sweep, ax, ay, sx, sy, sl } = c, MR = 140;
+  {
+    const tx = WORD[i * 2], ty = WORD[i * 2 + 1];
+    if (c.lit) {
+      const t = clamp01(((tx - ax) * sx + (ty - ay) * sy) / sl);
+      const qx = ax + sx * t - tx, qy = ay + sy * t - ty, d2 = qx * qx + qy * qy;
+      if (d2 < R2) { const fall = 1 - Math.sqrt(d2) / R; REV[i] = Math.min(1, REV[i] + fall * 0.35); HEAT[i] = Math.max(HEAT[i], fall * 0.9); }
+    }
+    if (sweep !== null) {
+      const dx = Math.abs(tx - sweep);
+      if (dx < R) { const fall = 1 - dx / R; REV[i] = Math.min(0.7, REV[i] + fall * 0.09); HEAT[i] = Math.max(HEAT[i], fall * 0.45); }
+    }
+    REV[i] = Math.max(0, REV[i] - 0.0045);
+    const r = REV[i] * REV[i] * (3 - 2 * REV[i]);
+    dust(i, r, tx, ty);
+    if (mouse.active && r < 0.5) {
+      const dx = mouse.x - X[i], dy = mouse.y - Y[i], d2m = dx * dx + dy * dy;
+      if (d2m < MR * MR && d2m > 1) { const d = Math.sqrt(d2m), f = (1 - d / MR) * 0.12; VX[i] += (dx / d - dy / d * 0.8) * f; VY[i] += (dy / d + dx / d * 0.8) * f; }
+    }
+    integrate(i, r < 0.5);
+  }
+}
+
+/* One field step for every section, the gate included. Between the gate and a figure each particle's share of the
+   gate (g, on the shared morph timeline) is how free it still is: it drifts as gate dust by g and is pulled onto the
+   figure by 1 - g, so leaving the gate gathers the figure and returning releases it into dust. */
+function stepField() {
+  const rm = reduce.matches, A = forms[state.a], B = forms[state.b], q = state.a !== state.b ? state.q : undefined;
+  const ga = state.a === GATE, gb = state.b === GATE, c = ga || gb ? gateLight() : null;
+  if (ga && gb && rm) { for (let i = 0; i < N; i++) { X[i] = WORD[i * 2]; Y[i] = WORD[i * 2 + 1]; } return; }
+  const wAbout = weightOf(1), wProj = weightOf(3), R = mobile ? 90 : 125, spd = Math.min(40, Math.hypot(mouse.vx, mouse.vy));
+  for (let i = 0; i < N; i++) {
+    const k = i * 2, f = q === undefined ? state.f : blendOf(q, SEED[i]), g = ga ? 1 - f : gb ? f : 0;
+    if (g >= 1) { gateParticle(i, c); continue; }
+    const F = ga ? B : gb ? A : null;
+    const tx = F ? F[k] : A[k] + (B[k] - A[k]) * f, ty = F ? F[k + 1] : A[k + 1] + (B[k + 1] - A[k + 1]) * f;
+    if (rm) { X[i] = tx; Y[i] = ty; VX[i] = VY[i] = 0; continue; }
+    if (WRAP[i] && q === undefined && (wAbout > 0.6 || wProj > 0.6)) { X[i] = tx; Y[i] = ty; VX[i] = VY[i] = 0; }
+    if (g > 0) { REV[i] = Math.max(0, REV[i] - 0.0045); dust(i, 0, 0, 0); }
+    const pull = 1 - g, kk = 0.065 * pull, dm = 1 - 0.2 * pull;
+    VX[i] = (VX[i] + (tx - X[i]) * kk) * dm;
+    VY[i] = (VY[i] + (ty - Y[i]) * kk) * dm;
+    if (mouse.active) mouseForce(i, R, spd, 1);
+    integrate(i, false);
+    const lk = lock * pull;
+    if (lk) { X[i] += (tx - X[i]) * lk; Y[i] += (ty - Y[i]) * lk; VX[i] *= 1 - lk; VY[i] *= 1 - lk; }
+  }
+}
+
+function stepFade() {
+  if (!fade) return;
+  if (simT - fade.t0 > 1.2) { fade = null; return; }
+  for (let i = 0; i < fade.n; i++) {
+    fade.VX[i] = fade.VX[i] * 0.96 + (Math.random() - 0.5) * 0.04; fade.VY[i] = fade.VY[i] * 0.96 + (Math.random() - 0.5) * 0.04;
+    fade.X[i] += fade.VX[i]; fade.Y[i] += fade.VY[i];
+  }
+}
+function stepSparks() {
+  for (let i = 0; i < SP; i++) {
+    if (SL[i] <= 0) continue;
+    SL[i] -= 1 / 60;
+    if (SM[i]) { SX[i] += (STX[i] - SX[i]) * 0.12; SY[i] += (STY[i] - SY[i]) * 0.12; }
+    else { SVX[i] *= 0.95; SVY[i] = SVY[i] * 0.95 - 0.03; SX[i] += SVX[i]; SY[i] += SVY[i]; }
+  }
+}
+
+function step() {
+  simT += 1 / 60;
+  if (!reduce.matches) animT += 1 / 60;
+  if (mouse.active) {
+    mouse.vx = mouse.vx * 0.75 + (mouse.x - mouse.px) * 0.25; mouse.vy = mouse.vy * 0.75 + (mouse.y - mouse.py) * 0.25;
+    mouse.px = mouse.x; mouse.py = mouse.y;
+  } else { mouse.vx = mouse.vy = 0; }
+  for (let i = 0; i < N; i++) HEAT[i] *= 0.955;
+  stepKick();
+  if (weightOf(1) > 0) updateAbout(weightOf(1));
+  updateProjForm(weightOf(3));
+  stepField();
+  followTwins();
+  stepFade();
+  stepSparks();
+}
+
+function drawLabels(list, a) {
+  if (a < 0.04 || !list) return;
+  ctx.font = `400 ${mobile ? 12 : 11}px "Martian Mono", monospace`;
+  ctx.textBaseline = 'alphabetic';
+  for (const l of list) {
+    ctx.fillStyle = l.acc ? `rgba(242,169,59,${a})` : `rgba(138,140,145,${a})`;
+    ctx.textAlign = l.align; ctx.fillText(l.t, l.x, l.y);
+  }
+}
+
+/* Narrow screens: text and figures share one column, so a figure lives only in the largest gap between the visible
+   text blocks (each section's top padding is its slot): it is moved, shrunk to fit and clipped there, and fades out
+   while the gap is too small for it. */
+function figureSlot() {
+  const top = headerEl.getBoundingClientRect().bottom, bottom = H - 20;
+  const rs = [...document.querySelectorAll('main .col')].map((e) => e.getBoundingClientRect())
+    .filter((r) => r.height > 0 && r.bottom > top && r.top < bottom).sort((a, b) => a.top - b.top);
+  let y = top, g = { t: top, b: top };
+  for (const r of rs) { if (r.top - y > g.b - g.t) g = { t: y, b: r.top }; y = Math.max(y, r.bottom); }
+  if (bottom - y > g.b - g.t) g = { t: y, b: bottom };
+  const fr = figRects[dominant()] || { t: panel.y, b: panel.y + panel.h };
+  const fh = fr.b - fr.t, room = g.b - g.t - 24, sc = clamp01(room / fh);
+  return { g, fr, sc, a: ease(clamp01((sc - 0.5) / 0.3)), top: Math.min(Math.max(fr.t, g.t + 12), g.b - 12 - fh * sc) };
+}
+
+function render() {
+  ctx.clearRect(0, 0, W, H);
+  const wg = weightOf(GATE), slot = mobile && wg < 1 ? figureSlot() : null;
+  if (slot) {
+    const mix = (a, b) => a + (b - a) * wg, t = mix(slot.g.t, 0), sc = mix(slot.sc, 1);
+    slot.a = mix(slot.a, 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, t, W, mix(slot.g.b, H) - t); ctx.clip();
+    ctx.translate(W / 2, mix(slot.top, slot.fr.t)); ctx.scale(sc, sc); ctx.translate(-W / 2, -slot.fr.t);
+  }
+  const ga = slot ? slot.a : 1;
+  const cold = new Path2D(), warm = new Path2D(), hot = new Path2D(), s0 = mobile ? 1.5 : 1.4;
+  for (let i = 0; i < N; i++) {
+    const h = HEAT[i], s = s0 + h * 0.9;
+    (h > 0.55 ? hot : h > 0.18 ? warm : cold).rect(X[i] - s / 2, Y[i] - s / 2, s, s);
+  }
+  ctx.fillStyle = `rgba(230,227,220,${0.8 * ga})`; ctx.fill(cold);
+  ctx.fillStyle = `rgba(238,200,140,${0.88 * ga})`; ctx.fill(warm);
+  ctx.fillStyle = `rgba(242,169,59,${ga})`; ctx.fill(hot);
+  if (fade) {
+    const p = new Path2D();
+    for (let i = 0; i < fade.n; i++) p.rect(fade.X[i] - s0 / 2, fade.Y[i] - s0 / 2, s0, s0);
+    ctx.fillStyle = `rgba(230,227,220,${0.8 * ga * Math.max(0, 1 - (simT - fade.t0) / 1.2)})`; ctx.fill(p);
+  }
+  const lxa = ga * 0.9 * labelA();
+  drawLabels(labels[state.a], (state.a === state.b ? 1 : 1 - state.f) * lxa);
+  if (state.a !== state.b) drawLabels(labels[state.b], state.f * lxa);
+  if (slot) ctx.restore();
+  const buckets = [new Path2D(), new Path2D(), new Path2D()];
+  let any = false;
+  for (let i = 0; i < SP; i++) {
+    if (SL[i] <= 0) continue;
+    any = true;
+    const life = SL[i] / 0.9, a = SM[i] ? Math.sin(Math.PI * Math.min(1, life)) : life;
+    buckets[a > 0.66 ? 2 : a > 0.33 ? 1 : 0].rect(SX[i] - 0.9, SY[i] - 0.9, 1.8, 1.8);
+  }
+  if (any) buckets.forEach((b, k) => { ctx.fillStyle = `rgba(238,200,140,${0.25 + k * 0.3})`; ctx.fill(b); });
+}
+
+/* ---------- logged in = past the gate ---------- */
+const announce = $('#announce');
+let wasIn = false;
+function setLogged(on) {
+  if (on === wasIn) return;
+  wasIn = on;
+  document.body.classList.toggle('logged', on);
+  if (on) document.body.classList.remove('bye');
+  else { document.body.classList.add('bye'); Object.assign(hint, { since: performance.now(), t0: -1, done: false }); }
+  announce.textContent = on ? T.inMsg : T.outMsg;
+}
+
+/* ---------- language switch: text sheds sparks, particles re-pour into the new forms ---------- */
+function textRects() {
+  const out = [], range = document.createRange();
+  const nodes = document.querySelectorAll('main :is(h2,h3,p,li,dt,dd,b,span), .brief-btn .bl:not(.ghost)');
+  for (const n of nodes) {
+    if (n.closest('[hidden]') || (n.children.length > 2 && !n.classList.contains('bl'))) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) if (r.width > 4 && r.bottom > 0 && r.top < H && r.right > 0 && r.left < W) out.push(r);
+    if (out.length > 160) break;
+  }
+  return out;
+}
+function emitSparks(gather) {
+  const rs = textRects();
+  if (!rs.length) return;
+  const area = rs.map((r) => r.width * r.height), tot = area.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < SP; i++) {
+    let u = Math.random() * tot, k = 0;
+    while (k < rs.length - 1 && u > area[k]) { u -= area[k]; k++; }
+    const r = rs[k], x = r.left + Math.random() * r.width, y = r.top + r.height * (0.2 + Math.random() * 0.6);
+    SM[i] = gather ? 1 : 0; SL[i] = 0.5 + Math.random() * 0.4;
+    if (gather) { STX[i] = x; STY[i] = y; SX[i] = x + rand(-60, 60); SY[i] = y + rand(-40, 40); }
+    else { SX[i] = x; SY[i] = y; SVX[i] = rand(-2.2, 2.2); SVY[i] = rand(-2.4, 0.6); }
+  }
+}
+/* A language switch is one timeline: the text and the canvas labels fade out over LX_OUT while the particles are pushed
+   apart (the push builds over KICK_F frames rather than in one), the words swap unseen, then text and labels fade in over
+   LX_IN while the particles settle on the new figures. labelA() is the labels' share of that fade. */
+const LX_OUT = 340, LX_IN = 640, KICK_F = 12;
+let lx = null, kick = 0;
+function labelA() {
+  if (!lx) return 1;
+  const e = performance.now() - lx.t0;
+  return lx.tin < 0 ? 1 - clamp01(e / LX_OUT) : clamp01((e - lx.tin) / LX_IN);
+}
+function kickField() { if (ready) { kick = KICK_F; calmUntil = simT + 2; } }
+function stepKick() {
+  if (!kick) return;
+  kick--;
+  for (let i = 0; i < N; i++) {
+    const a = SEED[i] * 6.2832 + animT, p = (1.5 + SEED[i] * 3) / KICK_F;
+    VX[i] += Math.cos(a) * p; VY[i] += Math.sin(a) * p; HEAT[i] = Math.max(HEAT[i], 0.6);
+  }
+}
+/* the figures that change with the language morph to the new words on the fade-in's clock, particle by particle
+   (blendOf, as a page glide does), instead of snapping onto them */
+const LANG_FORMS = [0, 2, 4, 5];
+function swapLang(l) {
+  lang = l; D = window.SITE[l]; T = I18N[l];
+  try { localStorage.setItem('site-lang', l); } catch (err) { /* storage unavailable: choice lives for this page only */ }
+  renderText();
+  if (ready) {
+    const from = LANG_FORMS.map((k) => forms[k]);
+    buildWords();
+    if (lx) {
+      const to = LANG_FORMS.map((k) => forms[k]), live = from.map((f) => Float32Array.from(f));
+      LANG_FORMS.forEach((k, j) => { forms[k] = live[j]; });
+      lx.morph = { from, to, live };
+    }
+  }
+}
+function stepLangMorph(now) {
+  const m = lx && lx.morph;
+  if (!m) return;
+  const q = lx.tin < 0 ? 0 : clamp01((now - lx.t0 - lx.tin) / (LX_IN * 0.8));
+  LANG_FORMS.forEach((k, j) => {
+    if (forms[k] !== m.live[j]) return;
+    const a = m.from[j], b = m.to[j], o = m.live[j];
+    if (q >= 1) { forms[k] = b; return; }
+    for (let i = 0; i < N; i++) { const f = blendOf(q, SEED[i]); o[i * 2] = a[i * 2] + (b[i * 2] - a[i * 2]) * f; o[i * 2 + 1] = a[i * 2 + 1] + (b[i * 2 + 1] - a[i * 2 + 1]) * f; }
+  });
+  if (q >= 1) lx.morph = null;
+}
+let lxTimer = 0;
+/* the fade-in starts two frames after the swap, once its layout work is done, so its first frames are not lost to it */
+function revealLang() {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!lx) lx = { t0: performance.now(), tin: -1 };
+    lx.tin = performance.now() - lx.t0;
+    document.body.classList.remove('lx-out', 'lx-swap');
+    document.body.classList.add('lx-in');
+    emitSparks(true);
+    clearTimeout(lxTimer);
+    lxTimer = setTimeout(() => { document.body.classList.remove('lx-in'); if (lx && lx.morph) LANG_FORMS.forEach((k, j) => { if (forms[k] === lx.morph.live[j]) forms[k] = lx.morph.to[j]; }); lx = null; }, LX_IN + 40);
+  }));
+}
+function setLang(l, instant) {
+  if (!I18N[l] || !window.SITE[l]) return;
+  if (reduce.matches || !ready) { swapLang(l); return; }
+  if (instant) { swapLang(l); kickField(); revealLang(); return; }
+  if (l === lang && !document.body.classList.contains('lx-out')) return;
+  emitSparks(false); kickField();
+  lx = { t0: performance.now(), tin: -1 };
+  document.body.classList.remove('lx-in');
+  document.body.classList.add('lx-out');
+  clearTimeout(lxTimer);
+  lxTimer = setTimeout(() => { document.body.classList.add('lx-swap'); swapLang(l); revealLang(); }, LX_OUT);
+}
+
+/* ---------- loop ---------- */
+let last = 0, acc = 0, raf = 0, perfN = 0, perfT = 0;
+function frame(now) {
+  raf = 0;
+  if (document.hidden) return;
+  const dt = now - last;
+  // after a hitch (a long task, a rebuild) the field moves one step instead of catching up, so it never leaps
+  acc += dt > 45 ? 1 / 60 : dt / 1000 || 1 / 60; last = now;
+  let n = 0;
+  while (acc >= 1 / 60 && n < 3) { tick(); acc -= 1 / 60; n++; }
+  if (n === 3) acc = 0;
+  render();
+  if (!reduce.matches && dt > 0 && dt < 250) {
+    perfN++; perfT += dt;
+    if (perfN >= 120) {
+      const slow = perfT / perfN > 26;
+      perfN = 0; perfT = 0;
+      if (slow && degrade < 3 && N > 700 && simT > calmUntil) { degrade++; build(); }
+    }
+  }
+  raf = requestAnimationFrame(frame);
+}
+function tick() {
+  const now = performance.now();
+  state = pageState(now);
+  lock = pageLock(now);
+  stepLangMorph(now);
+  step();
+}
+window.__advance = (n = 1) => {
+  if (!ready) return { ready: false };
+  for (let i = 0; i < n; i++) { tick(); render(); }
+  return { ready: true, logged: station > 0, N, state: { ...state }, projActive, stackSel, lang };
+};
+window.__setLang = (l) => { setLang(l, true); return lang; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf && ready) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+
+/* ---------- input ---------- */
+function pointAt(x, y) {
+  if (!mouse.active) { mouse.px = mouse.bx = x; mouse.py = mouse.by = y; }
+  mouse.x = x; mouse.y = y; mouse.active = true; mouse.last = performance.now();
+}
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') pointAt(e.clientX, e.clientY); }, { passive: true });
+document.addEventListener('mouseleave', () => { mouse.active = false; mouse.down = false; });
+addEventListener('pointerdown', (e) => {
+  const t = elTarget(e);
+  if (e.pointerType === 'mouse' && e.button === 0 && !(t && t.closest('a,button,dialog,input'))) mouse.down = true;
+});
+addEventListener('pointerup', () => { mouse.down = false; });
+/* touch: a finger reveals the gate word like the cursor */
+addEventListener('touchstart', (e) => {
+  const t = e.touches[0]; if (!t) return;
+  document.documentElement.classList.add('touch');
+  mouse.active = false; pointAt(t.clientX, t.clientY);
+}, { passive: true });
+addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) pointAt(t.clientX, t.clientY); }, { passive: true });
+addEventListener('touchend', () => { mouse.active = false; }, { passive: true });
+
+const brief = $('#brief');
+$('#enter').addEventListener('click', () => { if (ready) pageTo(1); });
+$('#logout').addEventListener('click', logout);
+document.querySelectorAll('#langGroup button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+const groups = $('#groups');
+const tileOf = (e) => { const t = elTarget(e), b = t && t.closest('.tile'); return b ? Number(b.dataset.i) : -1; };
+groups.addEventListener('pointerover', (e) => selectStack(tileOf(e)));
+groups.addEventListener('focusin', (e) => selectStack(tileOf(e)));
+groups.addEventListener('click', (e) => selectStack(tileOf(e)));
+
+let briefOpener = null;
+$('#briefOpen').addEventListener('click', (e) => { briefOpener = e.currentTarget; brief.showModal(); $('#briefClose').focus(); });
+$('#briefClose').addEventListener('click', () => brief.close());
+brief.addEventListener('click', (e) => { if (e.target === brief) brief.close(); });
+brief.addEventListener('close', () => { if (briefOpener) briefOpener.focus(); briefOpener = null; });
+brief.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const f = [...brief.querySelectorAll('a[href],button')];
+  if (!f.length) return;
+  const first = f[0], end = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+  else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+});
+
+/* ---------- paging: one gesture = one section ----------
+   A wheel flick, a swipe, PageUp/PageDown, the arrows or Space move to the neighbouring section (every project is a
+   section of its own): the page glides there over PAGE_MS while the particles morph into the section's figure, done
+   by MORPH_Q of the glide; a jump over several sections takes a little longer (jumpMs, at most 2 s). Input is locked during the glide and the tail of a gesture (trackpad inertia, a held wheel)
+   is spent: the next step needs a quiet gap or a fresh rise. A section taller than the screen scrolls freely inside;
+   only at its top or bottom does the next gesture page. The rail and the logo jump straight to their section. */
+const PAGE_MS = 1750, MORPH_Q = 0.95, GAP_MS = 200, STEP_MIN = 30, SWIPE_MIN = 40, IDLE_MS = 150;
+const jumpMs = (d) => PAGE_MS + 250 * Math.min(1, Math.max(0, d - 1) / 4);
+const mqMobile = matchMedia('(max-width: 899px)');
+const headerEl = $('.top'), railEl = $('#rail');
+let station = 0, glide = null, freeY = -1, scrolled = false, lastScrollAt = 0, pagerRaf = 0, pagerAt = 0;
+const lo = [], hi = [];
+const lastPage = () => lo.length - 1;
+/* the gate is reached only by loading the page or logging out: past it, the hero is the top */
+const firstPage = () => (station > 0 ? 1 : 0);
+const clampY = (y, k) => Math.min(hi[k], Math.max(lo[k], y));
+const formOf = (k) => { const n = D.projects.length; return k === 0 ? GATE : k < 4 ? k - 1 : k < 4 + n ? 3 : k - n; };
+const railLabel = (k) => {
+  const n = D.projects.length;
+  return k <= 1 ? T.start : k === 2 ? T.hAbout : k === 3 ? T.hStack : k < 4 + n ? D.projects[k - 4].title.replace(/ по ЭМГ-сигналам$/, '') : k === 4 + n ? T.hPath : T.hContact;
+};
+
+/* the morph timeline of a glide, 0 … 1 by MORPH_Q of it (1 outside a glide) */
+const glideQ = (now) => (glide && !reduce.matches ? clamp01((now - glide.t0) / (glide.dur * MORPH_Q)) : 1);
+/* the particles' form blend: during a glide it runs from the section left to the one chosen, whatever lies between */
+function pageState(now) {
+  const q = glideQ(now);
+  if (glide && glide.fa !== glide.fb && q < 1) return { a: glide.fa, b: glide.fb, f: easeSoft(q), q };
+  const f = formOf(station);
+  return { a: f, b: f, f: 0 };
+}
+
+/* The reassembly is staggered: each particle runs its own share of the glide (SEED shifts its start by up to STAGGER),
+   so the new figure gathers gradually instead of all at once; easeSoft is the per-particle ease. */
+const STAGGER = 0.4, easeSoft = (x) => (1 - Math.cos(Math.PI * x)) / 2;
+const blendOf = (q, seed) => easeSoft(clamp01((q - seed * STAGGER) / (1 - STAGGER)));
+/* the pull onto the (moving) targets starts early and weak, then ramps up to a full lock on landing, so the figure is whole */
+function pageLock(now) {
+  if (!glide || reduce.matches) return 0;
+  const q = (now - glide.t0) / glide.dur;
+  return q < 0.25 ? 0 : Math.min(1, 0.05 * clamp01((q - 0.25) / 0.45) + Math.pow(clamp01((q - 0.7) / 0.3), 2));
+}
+
+/* rest scroll range of every section: one that fits is centred (lo = hi); a taller one spans from its top to its
+   bottom edge. The first project page starts at the «Projects» heading, the last one ends with the section. */
+function measurePages() {
+  const vh = innerHeight, max = Math.max(0, document.documentElement.scrollHeight - vh), fit = (y) => Math.min(max, Math.max(0, y));
+  const span = (e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; };
+  const work = span($('#work')), spans = [span($('#gate')), span($('#hero')), span($('#about')), span($('#stack'))];
+  projEls.forEach((e, j) => { const s = span(e); spans.push([j ? s[0] : work[0], j === projEls.length - 1 ? work[1] : s[1]]); });
+  spans.push(span($('#path')), span($('#contact')));
+  lo.length = hi.length = spans.length;
+  spans.forEach(([t, b], k) => {
+    const h = b - t, tall = h > vh + 1;
+    lo[k] = fit(tall ? t : t + (h - vh) / 2);
+    hi[k] = fit(tall ? b - vh : t + (h - vh) / 2);
+  });
+}
+function nearestPage(y) {
+  let best = firstPage(), bd = Infinity;
+  for (let k = firstPage(); k <= lastPage(); k++) {
+    const d = y < lo[k] ? lo[k] - y : y > hi[k] ? y - hi[k] : 0;
+    if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+function relayout() {
+  measurePages();
+  if (glide) glide.y1 = clampY(glide.y1, glide.k);
+  else if (freeY < 0) { const y = clampY(scrollY, station); if (Math.abs(y - scrollY) > 1) scrollTo({ top: y, behavior: 'instant' }); }
+  placeMarker();
+}
+
+/* rail: built once, relabelled by renderText */
+function buildRail() {
+  const link = (k, href) => {
+    const a = el('a'); a.href = href; a.dataset.k = String(k);
+    const t = el('span', 'tick'); t.setAttribute('aria-hidden', 'true');
+    a.append(el('span', 'lbl'), t);
+    return a;
+  };
+  const li = (...kids) => { const l = el('li'); l.append(...kids); return l; };
+  const n = D.projects.length, head = el('div', 'rail-head'), tog = el('button', 'rail-tog'), drop = el('div', 'rail-drop'), sub = el('ol', 'rail-sub');
+  tog.type = 'button'; tog.id = 'railTog'; tog.setAttribute('aria-expanded', 'false'); tog.setAttribute('aria-controls', 'railProjects');
+  head.append(link(4, '#work'), tog);
+  sub.id = 'railProjects';
+  sub.append(...D.projects.map((p, j) => li(link(4 + j, '#work'))));
+  drop.id = 'railDrop'; drop.inert = true; drop.append(sub);
+  const list = el('ol', 'rail-list');
+  list.append(li(link(1, '#hero')), li(link(2, '#about')), li(link(3, '#stack')), li(head, drop), li(link(4 + n, '#path')), li(link(5 + n, '#contact')));
+  const now = el('span', 'rail-now'), marker = el('span', 'rail-marker');
+  now.id = 'railNow'; now.setAttribute('aria-hidden', 'true'); marker.setAttribute('aria-hidden', 'true');
+  railEl.append(list, now, marker);
+}
+buildRail();
+const railDrop = $('#railDrop'), railTog = $('#railTog'), railMarker = railEl.querySelector('.rail-marker'), railHead = railEl.querySelector('.rail-head a');
+const inProjects = (k) => k >= 4 && k < 4 + D.projects.length;
+/* The hot particle sits on the current section's tick; for a project it is the cluster while the list is folded, and
+   always in the narrow row, where the drop-down marks its current item itself. It glides over MARK_MS between the live
+   positions of the tick it leaves and the tick it heads for, so it stays on the spine while ticks slide. The list never
+   clips it: the list folds only once the particle is on its way out (FOLD_AFTER into the glide), and on unfolding the
+   particle waits OPEN_LEAD before heading for a tick inside it. */
+const MARK_MS = 490, FOLD_AFTER = 315, OPEN_LEAD = 220;
+let railPinned = false, railOpen = false, foldTimer = 0;
+let markAt = null, markFrom = null, markTo = null, markT0 = 0, markRaf = 0, trackUntil = 0;
+function setRailOpen(open) {
+  if (railOpen === open) return;
+  clearTimeout(foldTimer);
+  const leaving = !open && !mqMobile.matches && !reduce.matches && markTo && markTo.closest('.rail-drop');
+  railOpen = open;
+  railTog.setAttribute('aria-expanded', String(open));
+  const fold = () => {
+    railDrop.classList.toggle('open', open);
+    railDrop.inert = !open;
+    trackUntil = performance.now() + 300;
+    if (markTo && !markRaf) markRaf = requestAnimationFrame(stepMarker);
+  };
+  if (open) { fold(); placeMarker(mqMobile.matches ? 0 : OPEN_LEAD); return; }
+  placeMarker();
+  if (leaving) foldTimer = setTimeout(fold, FOLD_AFTER); else fold();
+}
+const closeRail = () => { railPinned = false; setRailOpen(false); };
+const tickAt = (a) => {
+  const r = a.querySelector('.tick').getBoundingClientRect(), o = railEl.getBoundingClientRect();
+  const h = railMarker.offsetWidth / 2;
+  return [r.left + r.width / 2 - o.right + h, r.top + r.height / 2 - o.top - h];
+};
+function stepMarker(now) {
+  markRaf = 0;
+  const from = markFrom instanceof Element ? tickAt(markFrom) : markFrom, to = tickAt(markTo);
+  const q = reduce.matches ? 1 : clamp01((now - markT0) / MARK_MS), e = ease(q);
+  markAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
+  railMarker.style.transform = `translate(${markAt[0]}px,${markAt[1]}px)`;
+  if (q < 1 || now < trackUntil) markRaf = requestAnimationFrame(stepMarker);
+}
+function placeMarker(lead = 0) {
+  const cur = railEl.querySelector('a[aria-current="true"]');
+  const a = cur && cur.closest('.rail-drop') && (mqMobile.matches || !railOpen) ? railHead : cur;
+  if (!a || !a.offsetParent) return;
+  if (a !== markTo || !markAt) {
+    const now = performance.now(), moving = markAt && now < markT0 + MARK_MS;
+    markFrom = moving || !markTo || !markAt ? markAt || a : markTo;
+    markTo = a;
+    markT0 = now + lead;
+  }
+  /* the first placement (the rail has just appeared) is set at once, so no frame shows the particle elsewhere */
+  if (!markAt) stepMarker(performance.now());
+  else if (!markRaf) markRaf = requestAnimationFrame(stepMarker);
+}
+function showPage(k) {
+  railEl.querySelectorAll('a').forEach((a) => {
+    if (+a.dataset.k === k && a !== railHead) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+  railHead.classList.toggle('in', inProjects(k));
+  setLogged(k > 0);
+  $('#railNow').textContent = railLabel(k);
+  if (!mqMobile.matches) setRailOpen(inProjects(k) || railPinned);
+  placeMarker();
+}
+railTog.addEventListener('click', () => { railPinned = !railOpen; setRailOpen(railPinned); });
+document.addEventListener('pointerdown', (e) => { if (mqMobile.matches && railOpen && !railEl.contains(elTarget(e))) closeRail(); });
+railEl.addEventListener('keydown', (e) => { if (e.key === 'Escape' && railOpen) { closeRail(); railTog.focus(); } });
+mqMobile.addEventListener('change', () => { closeRail(); showPage(station); });
+showPage(0);
+
+/* scroll motion: a timed glide (paging) or an eased follow of the free-scroll target inside a tall section */
+const pt = { on: false, x: 0, y: 0, t: 0, free: false };
+const kickPager = () => { if (!pagerRaf) { pagerAt = performance.now(); pagerRaf = requestAnimationFrame(pagerTick); } };
+function pagerTick(now) {
+  pagerRaf = 0;
+  const dt = Math.min(0.05, Math.max(0, now - pagerAt) / 1000);
+  pagerAt = now;
+  if (glide) {
+    const q = clamp01((now - glide.t0) / glide.dur);
+    scrollTo({ top: glide.y0 + (glide.y1 - glide.y0) * ease(q), behavior: 'instant' });
+    if (q >= 1) glide = null;
+  } else if (freeY >= 0) {
+    const y = scrollY;
+    let ny = y + (freeY - y) * (1 - Math.exp(-dt * 18));
+    if (Math.abs(freeY - ny) < 1) { ny = freeY; freeY = -1; }
+    scrollTo({ top: ny, behavior: 'instant' });
+  } else if (scrolled && now - lastScrollAt > IDLE_MS && !pt.on) {
+    scrolled = false;
+    resync();
+  }
+  if (glide || freeY >= 0 || scrolled) kickPager();
+}
+addEventListener('scroll', (e) => { scrolled = true; lastScrollAt = e.timeStamp; kickPager(); }, { passive: true });
+
+/* Log out turns the screen into the gate where it stands: the particles morph to the gate field on the usual
+   timeline while the page content fades out, the scroll jumps to the gate unseen, and the gate fades in. */
+const LEAVE_MS = 450;
+function logout() {
+  if (!ready || station === 0) return;
+  const now = performance.now(), from = glide ? (pageState(now).f < 0.5 ? glide.fa : glide.fb) : formOf(station), y = scrollY, main = $('#main');
+  freeY = -1; station = 0;
+  showPage(0);
+  $('#enter').focus({ preventScroll: true });
+  if (reduce.matches) { glide = null; scrollTo({ top: 0, behavior: 'instant' }); return; }
+  glide = { y0: y, y1: y, k: 0, t0: now, fa: from, fb: GATE, dur: PAGE_MS };
+  kickPager();
+  main.classList.add('leaving');
+  setTimeout(() => {
+    if (station === 0) { if (glide) glide.y0 = glide.y1 = 0; scrollTo({ top: 0, behavior: 'instant' }); }
+    main.classList.remove('leaving');
+  }, LEAVE_MS);
+}
+/* go to section k, scrolled to y (its top by default) */
+function pageTo(k, y = lo[k]) {
+  freeY = -1;
+  const from = glide ? (pageState(performance.now()).f < 0.5 ? glide.fa : glide.fb) : formOf(station), dur = jumpMs(Math.abs(k - station));
+  station = k;
+  if (inProjects(k)) setProject(k - 4);
+  showPage(k);
+  if (reduce.matches) { glide = null; scrollTo({ top: y, behavior: 'instant' }); return; }
+  glide = { y0: scrollY, y1: y, k, t0: performance.now(), fa: from, fb: formOf(k), dur };
+  kickPager();
+}
+/* one step in direction dir: px of free scroll inside a tall section, else the neighbour, entered at its near edge */
+function pageStep(dir, px) {
+  const k = station, y = freeY >= 0 ? freeY : scrollY;
+  if (dir > 0 ? y < hi[k] - 2 : y > lo[k] + 2) {
+    freeY = clampY(y + dir * px, k);
+    if (reduce.matches) { scrollTo({ top: freeY, behavior: 'instant' }); freeY = -1; } else kickPager();
+    return;
+  }
+  const n = k + dir;
+  if (n >= firstPage() && n <= lastPage()) pageTo(n, dir > 0 ? lo[n] : hi[n]);
+}
+/* the scroll moved by other means (scrollbar, focus, find in page, a fling past an edge): settle on the nearest section */
+function resync() {
+  if (!ready) return;
+  const y = scrollY;
+  if (y >= lo[station] - 2 && y <= hi[station] + 2) return;
+  const k = nearestPage(y);
+  pageTo(k, clampY(y, k));
+}
+const blocked = () => !ready || brief.open;
+
+/* wheel: a gesture starts after a quiet gap or on a sharp rise of the delta, and pages once, after STEP_MIN px */
+const wheel = { at: -1e9, prev: 0, sum: 0, spent: false };
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey || brief.open) return;
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+  const d = e.deltaY * unit, a = Math.abs(d);
+  if (a < Math.abs(e.deltaX) * unit) return;
+  e.preventDefault();
+  const fresh = e.timeStamp - wheel.at > GAP_MS || (a > wheel.prev * 1.6 && a > 24);
+  wheel.at = e.timeStamp; wheel.prev = a;
+  if (fresh) { wheel.spent = false; wheel.sum = 0; }
+  if (glide || !ready) { wheel.spent = true; return; }
+  const k = station, y = freeY >= 0 ? freeY : scrollY;
+  if (d > 0 ? y < hi[k] - 2 : d < 0 && y > lo[k] + 2) { pageStep(Math.sign(d), a); wheel.spent = true; return; }
+  if (wheel.spent || !d) return;
+  wheel.sum += d;
+  if (Math.abs(wheel.sum) >= STEP_MIN) { wheel.spent = true; pageStep(Math.sign(wheel.sum), 0); }
+}, { passive: false });
+
+/* touch: inside a tall section the finger scrolls natively; elsewhere a swipe of SWIPE_MIN px or a quick flick pages */
+addEventListener('touchstart', (e) => {
+  pt.on = e.touches.length === 1 && !blocked() && !railDrop.contains(elTarget(e));
+  if (!pt.on) return;
+  freeY = -1;
+  pt.x = e.touches[0].clientX; pt.y = e.touches[0].clientY; pt.t = e.timeStamp; pt.free = false;
+}, { passive: true });
+addEventListener('touchmove', (e) => {
+  if (!pt.on) return;
+  if (e.touches.length > 1) { pt.on = false; return; }
+  const dy = pt.y - e.touches[0].clientY, k = station;
+  if (!glide && (dy > 0 ? scrollY < hi[k] - 2 : dy < 0 && scrollY > lo[k] + 2)) { pt.free = true; return; }
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+addEventListener('touchend', (e) => {
+  if (!pt.on) return;
+  pt.on = false;
+  const p = e.changedTouches[0], dy = pt.y - p.clientY, dx = pt.x - p.clientX, ms = Math.max(1, e.timeStamp - pt.t);
+  if (pt.free || glide || Math.abs(dy) < Math.abs(dx)) { kickPager(); return; }
+  if (Math.abs(dy) >= SWIPE_MIN || (Math.abs(dy) >= 16 && Math.abs(dy) / ms > 0.3)) pageStep(Math.sign(dy), 0);
+}, { passive: true });
+addEventListener('touchcancel', () => { pt.on = false; kickPager(); }, { passive: true });
+
+const STEP_KEYS = { PageDown: [1, 0.85], PageUp: [-1, 0.85], ArrowDown: [1, 0.1], ArrowUp: [-1, 0.1], ' ': [1, 0.85] };
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || brief.open) return;
+  const tg = elTarget(e) || document.body;
+  if (tg.closest('input, textarea, select, [contenteditable]')) return;
+  const home = e.key === 'Home' || e.key === 'End', m = STEP_KEYS[e.key] || (e.key === 'Enter' && station === 0 ? [1, 0] : null);
+  if (!home && (!m || ((e.key === ' ' || e.key === 'Enter') && tg.closest('button, a')))) return;
+  e.preventDefault();
+  if (!ready || glide) return;
+  if (home) pageTo(e.key === 'Home' ? 1 : lastPage(), e.key === 'Home' ? lo[1] : hi[lastPage()]);
+  else pageStep(e.key === ' ' && e.shiftKey ? -1 : m[0], m[1] * innerHeight);
+});
+
+/* the rail and the logo go straight to their section */
+document.addEventListener('click', (e) => {
+  const t = elTarget(e), l = t && t.closest('a[href^="#"]');
+  if (!l || blocked()) return;
+  const k = l.dataset.k != null ? +l.dataset.k : l.getAttribute('href') === '#hero' ? 1 : -1;
+  if (k < 0) return;
+  e.preventDefault();
+  if (mqMobile.matches) closeRail();
+  pageTo(k);
+});
+
+let rt, lastW = 0, lastH = 0;
+addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => {
+    if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 140) { relayout(); return; }
+    lastW = innerWidth; lastH = innerHeight; build();
+  }, 150);
+});
+new ResizeObserver(() => { if (ready) relayout(); }).observe(main);
+
+renderText();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+const fontsReady = Promise.all([
+  document.fonts.load('700 100px "Unbounded"'),
+  document.fonts.load('500 20px "Martian Mono"'),
+  document.fonts.load('400 11px "Martian Mono"'),
+]).catch(() => null);
+Promise.race([fontsReady, new Promise((r) => setTimeout(r, 3000))]).then(() => {
+  lastW = innerWidth; lastH = innerHeight;
+  build();
+  hint.since = performance.now();
+  last = performance.now();
+  raf = requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Объёмные предметы — в масштабе «Монолита»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<script src="boot.js"></script>
+<script src="data.js"></script>
+<style>
+:root{
+  --bg:#070708;--ink:#e6e3dc;--mute:#8d8b86;--soft:#bdb9b1;--line:rgba(230,227,220,.12);--accent:#ff5a1f;
+  --display:"Unbounded",system-ui,sans-serif;--body:"Golos Text",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#2c2b2e var(--bg);scrollbar-width:thin}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit;color:inherit}
+/* the monolith stage: same backdrop gradient and film grain */
+.stage-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(55% 65% at 68% 52%,#16161a 0%,#0c0c0e 45%,var(--bg) 75%)}
+body.is-split .stage-bg{background:radial-gradient(40% 60% at 25% 52%,#16161a 0%,#0c0c0e 45%,rgba(7,7,8,0) 75%),radial-gradient(40% 60% at 75% 52%,#16161a 0%,#0c0c0e 45%,var(--bg) 75%)}
+body.is-grid .stage-bg{display:none}
+body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y;cursor:grab}
+#gl.is-drag{cursor:grabbing}
+body.is-grid #gl{pointer-events:none;z-index:2}
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px clamp(14px,3vw,36px);background:linear-gradient(var(--bg) 55%,rgba(7,7,8,0))}
+.seg{display:flex;border:1px solid #2c2b2e;background:#0e0e10;flex-wrap:wrap}
+.seg button{font:500 12px/1 var(--mono);background:none;border:0;color:var(--mute);padding:10px 12px;cursor:pointer;transition:color .2s,background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tool{font:500 12px/1 var(--mono);background:#0e0e10;border:1px solid #2c2b2e;color:var(--ink);padding:10px 12px;cursor:pointer;transition:border-color .2s,color .2s}
+.tool:hover{border-color:var(--accent)}
+.tool[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.nav{display:flex;align-items:center;gap:8px}
+.where{font:500 13px/1.2 var(--display);min-width:0;max-width:34ch}
+.where small{display:block;font:400 11px/1.4 var(--mono);color:var(--accent);margin-top:3px}
+body.is-grid .only-view{display:none}
+.cap{position:fixed;left:clamp(14px,3vw,36px);bottom:clamp(14px,3vw,32px);z-index:5;max-width:min(460px,calc(100vw - 28px));background:rgba(7,7,8,.82);border:1px solid var(--line);padding:14px 16px}
+.cap h2{font:500 15px/1.3 var(--body);margin:0 0 6px}
+.cap p{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.cap .hint{margin-top:8px;font:400 12px/1.45 var(--mono);color:var(--mute)}
+.pick{display:inline-block;margin-left:8px;padding:3px 6px 2px;font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--bg);background:var(--accent);vertical-align:2px}
+.half-label{position:fixed;top:92px;z-index:5;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:none}
+body.is-split .half-label{display:block}
+#lab-left{left:clamp(14px,3vw,36px)}
+#lab-right{left:calc(50% + 14px)}
+body.is-split .split-line{position:fixed;top:0;bottom:0;left:50%;width:1px;background:var(--line);z-index:3}
+main{position:relative;z-index:1;padding:110px clamp(20px,4vw,48px) 40px;max-width:1500px;margin:0 auto;display:none}
+body.is-grid main{display:block}
+body.is-grid .cap{display:none}
+section{padding:26px 0 8px}
+h3{font:500 clamp(16px,1.7vw,21px)/1.2 var(--display);margin:0 0 4px}
+.key{font:400 12px/1 var(--mono);color:var(--accent);margin:0 0 16px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+figure{margin:0;border:1px solid var(--line)}
+.view{aspect-ratio:1/1;cursor:grab;touch-action:pan-y;background:radial-gradient(58% 58% at 50% 47%,#16161a,#0c0c0e 55%,#09090a)}
+figcaption{border-top:1px solid var(--line);padding:12px 14px 14px;background:rgba(7,7,8,.88)}
+.vname{font:500 14px/1.3 var(--body);margin:0 0 4px}
+.vname i{font:400 12px/1 var(--mono);font-style:normal;color:var(--accent);margin-right:8px}
+.note{margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+@media (max-width:899px){.cap{bottom:12px}.where{max-width:22ch}}
+@media (prefers-reduced-motion:reduce){.seg button,.tool{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage-bg" aria-hidden="true"></div>
+<canvas id="gl" aria-label="Предмет в масштабе страницы. Перетащите, чтобы повернуть."></canvas>
+<div class="split-line" aria-hidden="true"></div>
+<div class="half-label" id="lab-left">Новый вариант</div>
+<div class="half-label" id="lab-right">Монолит сейчас</div>
+<div class="bar">
+  <div class="seg" data-ctl="mode"><button type="button" data-v="view" aria-pressed="true">Крупно</button><button type="button" data-v="grid" aria-pressed="false">Сетка</button></div>
+  <div class="nav only-view">
+    <button type="button" class="tool" id="prev" aria-label="Предыдущий предмет">←</button>
+    <div class="where" id="where" aria-live="polite"></div>
+    <button type="button" class="tool" id="next" aria-label="Следующий предмет">→</button>
+  </div>
+  <div class="seg only-view" id="variants" aria-label="Варианты"></div>
+  <button type="button" class="tool only-view" id="split" aria-pressed="false">Сравнить с текущим</button>
+  <div class="seg" data-ctl="motion"><button type="button" data-v="on" aria-pressed="true">Движение</button><button type="button" data-v="off" aria-pressed="false">Стоп</button></div>
+</div>
+<div class="cap" id="cap"><h2 id="cap-name"></h2><p id="cap-note"></p><p class="hint">← → предмет · ↑ ↓ вариант · перетащите, чтобы повернуть. Масштаб, камера, фон и свет как у фигуры на странице «Монолита».</p></div>
+<main id="grid"></main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OBJECTS, buildReference } from './objects3d.js';
+
+const SECTION = { experience: 'Опыт', service: 'Как я строю сервис', contacts: 'Контакты' };
+for (const p of window.SITE.ru.projects) SECTION[p.id] = p.title;
+const KEYS = Object.keys(OBJECTS);
+const REF = { name: 'Монолит сейчас', note: 'Фигура, которая сейчас стоит на странице «Монолита», перенесена из monolith.html без изменений.', ref: true };
+const variantsOf = (key) => [...OBJECTS[key], REF];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { mode: 'view', key: 0, vi: [], split: false, motion: !reduced };
+KEYS.forEach((k, i) => { const p = OBJECTS[k].findIndex((v) => v.picked); state.vi[i] = p >= 0 ? p : 0; });
+const $ = (id) => document.getElementById(id);
+
+/* ---------- renderer and the monolith studio ---------- */
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+renderer.setPixelRatio(DPR);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false;
+
+const scene = new THREE.Scene();
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0x020203);
+const strip = (w, h, hex, k, pos) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+  m.position.set(...pos); m.lookAt(0, 0, 0); envScene.add(m);
+};
+strip(12, 1.0, 0xffffff, 5, [0, 9, 1]);
+strip(1.0, 9, 0xffa56a, 9, [-8, 1, -5]);
+strip(0.8, 9, 0xdde6ee, 6, [8, 2, -4]);
+strip(7, 2.5, 0xffffff, 0.5, [0, 0, 9]);
+strip(16, 0.25, 0xffffff, 3, [0, -6, -8]);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+pmrem.dispose();
+const rimWarm = new THREE.DirectionalLight(0xffb27a, 3.2); rimWarm.position.set(-14, 10, -16);
+const rimCool = new THREE.DirectionalLight(0xe4ecf4, 2.0); rimCool.position.set(16, 5, -12);
+const key = new THREE.DirectionalLight(0xffffff, 0.45); key.position.set(6, 14, 12);
+scene.add(rimWarm, rimCool, key);
+
+/* page camera: FOV 30 at distance 70, figure pushed right on desktop / down on mobile, exactly as monolith.html */
+const pageCam = new THREE.PerspectiveCamera(30, 1, 1, 400);
+const cardCam = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
+cardCam.position.set(0, 0, 3.8);
+cardCam.lookAt(0, 0, 0);
+
+/* ---------- object cache ---------- */
+const built = new Map();
+function obtain(ki, vi, grid) {
+  const id = `${ki}|${vi}|${grid ? 'g' : 'v'}`;
+  if (built.has(id)) return built.get(id);
+  const k = KEYS[ki], v = variantsOf(k)[vi], opts = grid ? { segments: 1 } : {};
+  const o = v.ref ? buildReference(THREE, k, opts) : v.build(THREE, opts);
+  const rot = v.ref ? o.rot : [v.view.pitch, v.view.yaw];
+  const holder = new THREE.Group();
+  holder.add(o.group);
+  holder.visible = false;
+  scene.add(holder);
+  const e = { o, holder, rot, clock: 0, phase: built.size * 0.9 };
+  built.set(id, e);
+  return e;
+}
+function dropAll() {
+  for (const e of built.values()) { e.o.dispose(); scene.remove(e.holder); }
+  built.clear();
+}
+
+/* ---------- viewer UI ---------- */
+function syncUI() {
+  document.body.classList.toggle('is-grid', state.mode === 'grid');
+  document.body.classList.toggle('is-split', state.mode === 'view' && state.split);
+  const k = KEYS[state.key], list = variantsOf(k), vi = state.vi[state.key], v = list[vi];
+  $('where').textContent = SECTION[k] || k;
+  const small = document.createElement('small');
+  small.textContent = `${state.key + 1} / ${KEYS.length} · ${k}`;
+  $('where').append(small);
+  const box = $('variants');
+  box.replaceChildren(...list.map((x, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = x.ref ? 'Монолит сейчас' : `Вариант ${i + 1}${x.picked ? ' ✓' : ''}`;
+    b.setAttribute('aria-pressed', String(i === vi));
+    b.addEventListener('click', () => { state.vi[state.key] = i; syncUI(); });
+    return b;
+  }));
+  $('cap-name').textContent = v.name;
+  if (v.picked) { const tag = document.createElement('b'); tag.className = 'pick'; tag.textContent = 'выбран'; $('cap-name').append(tag); }
+  $('cap-note').textContent = v.note;
+  $('split').setAttribute('aria-pressed', String(state.split));
+}
+const step = (d) => { state.key = (state.key + d + KEYS.length) % KEYS.length; drag.yaw = drag.pitch = 0; syncUI(); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('split').addEventListener('click', () => { state.split = !state.split; syncUI(); });
+for (const seg of document.querySelectorAll('.seg[data-ctl]')) {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const x of seg.children) x.setAttribute('aria-pressed', String(x === b));
+    if (seg.dataset.ctl === 'mode') { state.mode = b.dataset.v; dropAll(); syncUI(); }
+    else state.motion = b.dataset.v === 'on';
+  });
+}
+if (!state.motion) for (const b of document.querySelectorAll('[data-ctl="motion"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === 'off'));
+addEventListener('keydown', (e) => {
+  if (state.mode !== 'view' || e.altKey || e.ctrlKey || e.metaKey) return;
+  const n = variantsOf(KEYS[state.key]).length;
+  if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'ArrowDown') state.vi[state.key] = (state.vi[state.key] + 1) % n;
+  else if (e.key === 'ArrowUp') state.vi[state.key] = (state.vi[state.key] + n - 1) % n;
+  else return;
+  e.preventDefault();
+  syncUI();
+});
+
+/* drag rotates the shown figure(s); the pointer also feeds figures that react to it */
+const drag = { on: false, x: 0, y: 0, yaw: 0, pitch: 0 }, ptr = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+canvas.addEventListener('pointerdown', (e) => { drag.on = true; drag.x = e.clientX; drag.y = e.clientY; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-drag'); });
+canvas.addEventListener('pointermove', (e) => {
+  aim.x = (e.clientX / innerWidth) * 2 - 1; aim.y = 1 - (e.clientY / innerHeight) * 2;
+  if (!drag.on) return;
+  drag.yaw += (e.clientX - drag.x) * 0.006;
+  drag.pitch = Math.max(-0.6, Math.min(0.6, drag.pitch + (e.clientY - drag.y) * 0.004));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+const endDrag = () => { drag.on = false; canvas.classList.remove('is-drag'); };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { aim.x = 0; aim.y = 0; });
+
+/* ---------- grid ---------- */
+const cards = [];
+KEYS.forEach((k, ki) => {
+  const sec = document.createElement('section');
+  sec.innerHTML = '<h3></h3><p class="key"></p><div class="row"></div>';
+  sec.querySelector('h3').textContent = SECTION[k] || k;
+  sec.querySelector('.key').textContent = k;
+  variantsOf(k).forEach((v, vi) => {
+    const fig = document.createElement('figure');
+    fig.innerHTML = '<div class="view" role="img"></div><figcaption><p class="vname"><i></i></p><p class="note"></p></figcaption>';
+    const view = fig.querySelector('.view'), vname = fig.querySelector('.vname');
+    view.setAttribute('aria-label', `${SECTION[k] || k}: ${v.name}`);
+    vname.querySelector('i').textContent = v.ref ? 'Сейчас' : `Вариант ${vi + 1}`;
+    vname.append(v.name);
+    if (v.picked) { const tag = document.createElement('b'); tag.className = 'pick'; tag.textContent = 'выбран'; vname.append(tag); }
+    fig.querySelector('.note').textContent = v.note;
+    sec.querySelector('.row').append(fig);
+    const card = { ki, vi, view, yaw: 0, pitch: 0, ptr: { x: 0, y: 0 }, aim: { x: 0, y: 0 } };
+    let d = null;
+    view.addEventListener('pointerdown', (e) => { d = { x: e.clientX, y: e.clientY, yaw: card.yaw, pitch: card.pitch }; view.setPointerCapture(e.pointerId); });
+    view.addEventListener('pointermove', (e) => {
+      const r = view.getBoundingClientRect();
+      card.aim.x = ((e.clientX - r.left) / r.width) * 2 - 1; card.aim.y = 1 - ((e.clientY - r.top) / r.height) * 2;
+      if (!d) return;
+      card.yaw = d.yaw + (e.clientX - d.x) * 0.01;
+      card.pitch = Math.max(-0.9, Math.min(0.9, d.pitch + (e.clientY - d.y) * 0.006));
+    });
+    view.addEventListener('pointerup', () => { d = null; });
+    view.addEventListener('pointercancel', () => { d = null; });
+    view.addEventListener('pointerleave', () => { card.aim.x = 0; card.aim.y = 0; });
+    cards.push(card);
+  });
+  $('grid').append(sec);
+});
+
+/* ---------- frame ---------- */
+function advance(e, dt, p) {
+  if (state.motion) e.clock += dt;
+  e.o.update(e.clock, p);
+}
+function drawPage(e, t, x, w, H, offset) {
+  const s = e.o.group.userData.pageScale, idle = reduced ? 0 : Math.sin(t * 0.18) * 0.1;
+  e.holder.scale.setScalar(s);
+  e.holder.rotation.set(e.rot[0] + drag.pitch, e.rot[1] + drag.yaw + idle, 0);
+  const aspect = w / H, visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(15));
+  const dist = aspect < 1 ? Math.max(70, 31 / (visibleH * aspect)) : 70;
+  pageCam.aspect = aspect;
+  if (offset && w >= 900) pageCam.setViewOffset(w, H, -w * 0.2, 0, w, H);
+  else if (offset) pageCam.setViewOffset(w, H, 0, H * 0.2, w, H);
+  else pageCam.clearViewOffset();
+  pageCam.position.set(ptr.x * 2.2, 2 + ptr.y * 1.6, dist);
+  pageCam.lookAt(0, 0, 0);
+  pageCam.updateProjectionMatrix();
+  renderer.setViewport(x, 0, w, H);
+  renderer.setScissor(x, 0, w, H);
+  e.holder.visible = true;
+  renderer.render(scene, pageCam);
+  e.holder.visible = false;
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000), t = now / 1000;
+  last = now;
+  const W = innerWidth, H = innerHeight;
+  if (canvas.width !== Math.round(W * DPR) || canvas.height !== Math.round(H * DPR)) renderer.setSize(W, H, false);
+  renderer.setScissorTest(false);
+  renderer.clear();
+  renderer.setScissorTest(true);
+  if (state.mode === 'view') {
+    const pk = 1 - Math.exp(-dt * 3);
+    ptr.x += ((drag.on ? 0 : aim.x) - ptr.x) * pk;
+    ptr.y += ((drag.on ? 0 : aim.y) - ptr.y) * pk;
+    if (!drag.on && !reduced) { drag.yaw *= Math.pow(0.985, dt * 60); drag.pitch *= Math.pow(0.985, dt * 60); }
+    const ki = state.key, vi = state.vi[ki], main = obtain(ki, vi, false);
+    advance(main, dt, ptr);
+    if (state.split) {
+      const ref = obtain(ki, variantsOf(KEYS[ki]).length - 1, false);
+      if (ref !== main) advance(ref, dt, ptr);
+      drawPage(main, t, 0, Math.floor(W / 2), H, false);
+      drawPage(ref, t, Math.floor(W / 2), W - Math.floor(W / 2), H, false);
+    } else drawPage(main, t, 0, W, H, true);
+  } else {
+    for (const c of cards) {
+      const r = c.view.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W || r.width === 0) continue;
+      const e = obtain(c.ki, c.vi, true);
+      c.ptr.x += (c.aim.x - c.ptr.x) * 0.12; c.ptr.y += (c.aim.y - c.ptr.y) * 0.12;
+      advance(e, dt, c.ptr);
+      e.holder.scale.setScalar(1);
+      e.holder.rotation.set(e.rot[0] + c.pitch, e.rot[1] + c.yaw + (state.motion ? 0.22 * Math.sin(t * 0.4 + e.phase) : 0), 0);
+      renderer.setViewport(r.left, H - r.bottom, r.width, r.height);
+      renderer.setScissor(r.left, H - r.bottom, r.width, r.height);
+      cardCam.aspect = r.width / r.height;
+      cardCam.updateProjectionMatrix();
+      e.holder.visible = true;
+      renderer.render(scene, cardCam);
+      e.holder.visible = false;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+syncUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

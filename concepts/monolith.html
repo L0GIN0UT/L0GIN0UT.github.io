@@ -1,0 +1,1643 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="boot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L0GIN0UT</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#070708">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070708;
+  --ink:#e6e3dc;
+  --mute:#8d8b86;
+  --soft:#bdb9b1;
+  --line:rgba(230,227,220,.10);
+  --accent:#ff5a1f;
+  --panel:rgba(8,8,9,.86);
+  --display:"Unbounded",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%;scrollbar-color:#3a3836 var(--bg);scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2c2b2e;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit}
+button{font:inherit;color:inherit}
+
+/* stage */
+.stage-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(55% 65% at 68% 52%,#16161a 0%,#0c0c0e 45%,var(--bg) 75%)}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#scene.is-drag{cursor:grabbing}
+#scene:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+body::after{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* static poster: only when WebGL is unavailable */
+.poster{position:fixed;z-index:1;pointer-events:none;right:16vw;top:55%;width:min(20vw,220px);aspect-ratio:1/1;transform:translateY(-50%);
+  background:linear-gradient(105deg,#18181b 0%,#0b0b0c 38%,#111113 62%,#1c1b1d 100%);
+  box-shadow:inset 1px 0 0 rgba(255,190,140,.25),inset -1px 0 0 rgba(220,230,240,.12),0 40px 80px rgba(0,0,0,.6);
+  display:none;place-items:start center}
+.poster span{font:500 clamp(14px,1.8vw,24px)/1 var(--display);letter-spacing:.08em;color:var(--mute);transform:translateY(-220%)}
+.no-webgl .poster{display:grid}
+.no-webgl #scene{display:none}
+@media (max-width:899px){.poster{right:50%;top:28%;transform:translate(50%,-50%);width:120px}}
+
+/* menu */
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px 18px;
+  padding:18px clamp(16px,4vw,48px);pointer-events:none;background:linear-gradient(var(--bg) 55%,rgba(7,7,8,0))}
+.bar>*{pointer-events:auto}
+.mark{font:500 15px/1 var(--mono);text-decoration:none;letter-spacing:.04em;padding:6px 0}
+.mark b{font-weight:500;color:var(--accent)}
+.tools{display:flex;align-items:center;gap:10px}
+.tool{font:500 12px/1 var(--mono);background:#0e0e10;border:1px solid #2c2b2e;padding:9px 12px;cursor:pointer;transition:border-color .2s,color .2s;white-space:nowrap}
+.tool:hover{border-color:var(--accent);color:var(--accent)}
+.lang{display:flex;border:1px solid #2c2b2e;background:#0e0e10}
+.lang button{font:500 12px/1 var(--mono);background:none;border:0;padding:9px 10px;color:var(--mute);cursor:pointer;transition:color .2s,background .2s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{color:var(--bg);background:var(--ink)}
+
+/* section rail: one cube per station on a hairline spine, hugging the right edge; the molten marker glides to the
+   station on show. The figures reach close to the edge, so at rest only the main sections are named (and only on
+   wide screens); pointing at the rail or tabbing into it unfolds every name over a backing */
+.rail{position:fixed;right:10px;top:max(72px,calc(50% - 176px));font:400 11px/1.2 var(--mono)}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail .rail-list{position:relative;padding-right:24px}
+.rail-list::before{content:"";position:absolute;right:28px;top:16px;bottom:16px;width:1px;background:var(--line)}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:32px;text-decoration:none;color:var(--mute);transition:color .2s}
+.rail a:hover,.rail a:focus-visible,.rail a[aria-current="true"],.rail a.in{color:var(--ink)}
+.rail .lbl{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0;transition:max-width .25s,opacity .2s}
+.rail .tick{flex:none;width:9px;height:9px;background:#1a1a1d;box-shadow:inset 0 0 0 1px #4a4845;transition:box-shadow .2s}
+.rail a:hover .tick{box-shadow:inset 0 0 0 1px var(--soft)}
+.rail-head{position:relative}
+.rail-tog{position:absolute;right:-24px;top:50%;margin-top:-11px;width:20px;height:22px;display:grid;place-items:center;padding:0;
+  background:none;border:1px solid transparent;cursor:pointer;color:var(--mute);transition:border-color .2s,color .2s}
+.rail-tog::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);transition:transform .22s}
+.rail-tog[aria-expanded="true"]::before{transform:translateY(1px) rotate(225deg)}
+.rail-tog:hover{border-color:var(--accent);color:var(--accent)}
+.rail-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.3,0,.2,1)}
+.rail-drop.open{grid-template-rows:1fr}
+.rail-sub{overflow:hidden;min-height:0}
+.rail-sub a{min-height:24px;font-size:10px}
+.rail-sub .tick{width:5px;height:5px;margin-right:2px}
+.rail-sub .lbl{max-width:0;opacity:0}
+.rail:hover .lbl,.rail:has(:focus-visible) .lbl{max-width:240px;opacity:1;background:var(--panel);box-shadow:-8px 0 0 var(--panel)}
+@media (min-width:900px) and (max-width:1359px){.rail-list>li>a .lbl,.rail-head .lbl{max-width:0;opacity:0}}
+.rail-now{display:none}
+.rail-marker{position:absolute;right:0;top:0;width:9px;height:9px;pointer-events:none;background:var(--accent);
+  box-shadow:inset 0 0 0 1px rgba(255,190,140,.55)}
+@media (prefers-reduced-motion:reduce){.rail-drop,.rail-tog::before{transition:none}}
+
+/* content */
+main{position:relative;z-index:2;pointer-events:none}
+.sec{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:96px clamp(16px,4vw,56px) 56px}
+.panel,.hero-copy{pointer-events:auto}
+.panel{width:min(540px,100%);background:var(--panel);border:1px solid var(--line);padding:clamp(20px,2.4vw,32px)}
+h1,h2,h3{font-family:var(--display);font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.1}
+h1{font-size:clamp(2.4rem,5.6vw,5rem);font-weight:600;letter-spacing:-.025em}
+h2{font-size:clamp(1.35rem,2.2vw,1.9rem);margin-bottom:18px}
+h3{font-size:clamp(1.25rem,2vw,1.7rem);margin-bottom:14px}
+.panel h2+h2,.panel * + h2{margin-top:28px}
+p{margin:0 0 14px}
+ul,ol{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.sec--hero{align-items:flex-end;padding-bottom:clamp(40px,9vh,110px)}
+.hero-copy{max-width:620px}
+.eyebrow{font:400 13px/1.5 var(--mono);color:var(--accent);margin:0 0 16px;letter-spacing:.02em}
+.role{font:500 clamp(1rem,1.4vw,1.15rem)/1.5 var(--body);margin:22px 0 12px}
+.about{color:var(--soft);max-width:540px}
+.status{font:400 13px/1.6 var(--mono);color:var(--ink);padding-left:14px;border-left:2px solid var(--accent);max-width:540px}
+.links{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.links a{font:500 14px/1 var(--mono);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--line);transition:border-color .2s}
+.links a:hover{border-bottom-color:var(--accent)}
+
+.layers{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.layers li{border-bottom:1px solid var(--line)}
+.layer{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr;gap:2px 12px;width:100%;padding:12px 0;cursor:default}
+.layer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layer .n{font:400 12px/1.7 var(--mono);color:var(--mute);grid-row:span 2}
+.layer b{font:500 15px/1.4 var(--body);transition:color .2s}
+.layer span:last-child{font-size:14px;color:#aaa69e;line-height:1.5}
+.layer:hover b,.layer:focus-visible b,.layer.on b{color:var(--accent)}
+.note{color:var(--soft);font-size:15px}
+
+.lead{font:500 17px/1.5 var(--body)}
+.prole{font:400 12px/1.6 var(--mono);color:var(--mute);margin:-4px 0 14px}
+.did{padding:0;list-style:none;margin:0 0 14px;font-size:15px;color:var(--soft)}
+.did li{position:relative;padding-left:16px;margin-bottom:6px}
+.did li::before{content:"";position:absolute;left:0;top:.7em;width:7px;height:7px;background:#2c2b2e;box-shadow:inset 0 0 0 1px #4a4845}
+.result{font:400 13px/1.6 var(--mono);color:var(--ink);padding-left:14px;border-left:2px solid var(--accent)}
+.result b{font-weight:500;color:var(--accent)}
+.tags{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font:400 12px/1.6 var(--mono);color:var(--mute)}
+.pfoot{margin-top:16px}
+.pfoot a{font:500 13px/1 var(--mono);text-decoration:none;border-bottom:1px solid var(--accent);padding:4px 0}
+
+.hl{list-style:none;padding:0;margin:0 0 22px;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.hl li{background:#0a0a0b;padding:14px}
+.hl b{display:block;font:500 clamp(1.1rem,1.8vw,1.45rem)/1.15 var(--display);color:var(--ink);margin-bottom:6px}
+.hl span{font-size:13px;line-height:1.45;color:#aaa69e}
+.work{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.work>li{padding:12px 0;border-bottom:1px solid var(--line)}
+.work time{display:block;font:400 12px/1.7 var(--mono);color:var(--mute)}
+.work strong{font:500 15px/1.4 var(--body);display:block}
+.work small{display:block;color:#aaa69e;font-size:13px;margin-bottom:8px}
+.work .did{margin:0}
+.stack{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:15px}
+.stack dt{font:400 12px/1.9 var(--mono);color:var(--mute)}
+.stack dd{margin:0}
+.edu{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.edu li{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.edu time{font:400 12px/1.9 var(--mono);color:var(--mute)}
+.edu small{display:block;color:#aaa69e;font-size:13px}
+
+.contact-list{list-style:none;padding:0;margin:0 0 24px}
+.contact-list li{border-bottom:1px solid var(--line)}
+.contact-list a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none;font:500 clamp(14px,1.6vw,17px)/1.3 var(--display);overflow-wrap:anywhere}
+.contact-list a span{font:400 12px/1.8 var(--mono);color:var(--mute);flex:none}
+.contact-list a:hover{color:var(--accent)}
+.copy{margin:0;font:400 11px/1.6 var(--mono);color:var(--mute);letter-spacing:.02em}
+
+/* brief dialog */
+dialog.brief{width:min(680px,calc(100vw - 24px));max-height:min(88vh,900px);margin:auto;padding:0;background:#09090a;color:var(--ink);
+  border:1px solid #2c2b2e;box-shadow:0 0 0 1px rgba(255,90,31,.12),0 40px 120px rgba(0,0,0,.8);overflow:auto;
+  scrollbar-color:#3a3836 #09090a;scrollbar-width:thin}
+dialog.brief::backdrop{background:rgba(4,4,5,.78);backdrop-filter:blur(3px)}
+.brief-in{padding:clamp(20px,3vw,36px);position:relative}
+.brief-in h2{font-size:clamp(1.3rem,2.6vw,1.8rem);margin:0 0 10px;padding-right:48px}
+.brief-in h3{font:400 12px/1.6 var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px}
+.brief-in .eyebrow{margin-bottom:14px}
+.brief-in .status{margin-bottom:10px}
+.brief-in p{font-size:15px;color:var(--soft)}
+.brief-close{position:absolute;top:clamp(14px,2.4vw,28px);right:clamp(14px,2.4vw,28px);width:38px;height:38px;display:grid;place-items:center;
+  background:#0e0e10;border:1px solid #2c2b2e;cursor:pointer;font:500 18px/1 var(--mono);transition:border-color .2s,color .2s}
+.brief-close:hover{border-color:var(--accent);color:var(--accent)}
+.brief-links{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 22px}
+.brief-links li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
+.brief-links span{font:400 12px/1.6 var(--mono);color:var(--mute)}
+.brief-links a{justify-self:start;max-width:100%;font:500 14px/1.3 var(--mono);text-decoration:none;padding:6px 0;border-bottom:1px solid var(--accent);overflow-wrap:anywhere}
+
+@media (max-width:899px){
+  .stage-bg{background:radial-gradient(80% 45% at 50% 28%,#16161a 0%,#0c0c0e 50%,var(--bg) 80%)}
+  .sec{align-items:flex-end;padding:112px 12px 14px}
+  .panel{width:100%}
+  /* the bottom clears the site's theme pill */
+  .sec,.sec--hero{padding-bottom:calc(44px + env(safe-area-inset-bottom))}
+  .hero-copy{background:var(--panel);border:1px solid var(--line);padding:20px}
+  .role{margin-top:14px}
+  .sec--hero{flex-direction:column;justify-content:flex-end;align-items:stretch}
+  html{scroll-padding-top:100px}
+  .bar{flex-wrap:wrap;gap:8px;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:calc(6px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))}
+  .rail{order:3;position:relative;right:auto;top:auto;transform:none;width:100%;display:flex;align-items:center;gap:8px}
+  .rail .rail-list{display:flex;align-items:center;flex:none;padding-right:0}
+  .rail-list::before{left:20px;right:20px;top:50%;bottom:auto;width:auto;height:1px}
+  .rail a{width:40px;height:40px;min-height:0;justify-content:center}
+  .rail .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rail-head{display:flex;align-items:center}
+  .rail-tog{position:static;margin:0;width:32px;height:40px;border:0}
+  .rail-drop{position:absolute;left:0;top:100%;width:min(320px,calc(100vw - 28px));background:#09090a;border:1px solid #2c2b2e;border-top:0;
+    box-shadow:0 24px 60px rgba(0,0,0,.7)}
+  .rail-drop:not(.open){visibility:hidden;border-color:transparent;box-shadow:none}
+  .rail-sub a{width:auto;height:40px;justify-content:flex-end;flex-direction:row-reverse;gap:12px;padding:0 14px;font-size:12px}
+  .rail-sub .lbl,.rail-sub a[aria-current="true"] .lbl{position:static;width:auto;height:auto;clip-path:none;max-width:none;opacity:1;overflow:hidden;text-overflow:ellipsis}
+  .rail-sub .tick{margin:0}
+  .rail-sub a[aria-current="true"] .tick{background:var(--accent);box-shadow:none}
+  .rail-now{display:block;flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);font-size:11px}
+  .tools{margin-left:auto}
+  .tool,.lang button{min-height:40px}
+  /* links keep their look; an invisible pad brings each hit area to 40px+ */
+  .mark,.pfoot a,.links a,.brief-links a{position:relative}
+  .mark::before,.pfoot a::before{content:"";position:absolute;inset:-8px -6px}
+  .links a::before{content:"";position:absolute;inset:-6px -4px}
+  .brief-links a::before{content:"";position:absolute;inset:-6px 0}
+  .brief-close{width:44px;height:44px}
+  .edu li{grid-template-columns:80px 1fr}
+}
+@media (max-width:520px){
+  .brief-links{grid-template-columns:minmax(0,1fr);gap:10px}
+  .brief-links li{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:420px){
+  .bar{gap:10px 8px}
+  .mark{font-size:12px}
+  .tools{gap:8px}
+  .tool{font-size:12px;padding:0 6px}
+  .lang button{font-size:12px;padding:0 6px}
+  .hl{grid-template-columns:1fr}
+  .stack{grid-template-columns:1fr;gap:0}
+  .stack dd{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<div class="stage-bg" aria-hidden="true"></div>
+<div class="poster" aria-hidden="true"><span data-t="nick"></span></div>
+<canvas id="scene" tabindex="0"></canvas>
+
+<header class="bar">
+  <a class="mark" href="#top">L<b>0</b>GIN<b>0</b>UT</a>
+  <nav class="rail" id="rail"></nav>
+  <div class="tools">
+    <button type="button" class="tool" id="brief-open" aria-haspopup="dialog"></button>
+    <div class="lang" role="group" id="lang">
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="sec sec--hero" aria-labelledby="h-name">
+    <div class="hero-copy">
+      <p class="eyebrow" id="hero-eyebrow"></p>
+      <h1 id="h-name"></h1>
+      <p class="role" id="hero-headline"></p>
+      <p class="about" id="hero-subhead"></p>
+      <p class="status" id="hero-status"></p>
+      <ul class="links" id="hero-links"></ul>
+    </div>
+
+  </section>
+
+  <section id="build" class="sec" aria-labelledby="h-build">
+    <div class="panel">
+      <h2 id="h-build"></h2>
+      <p class="note" id="build-short"></p>
+      <ol class="layers">
+        <li><button type="button" class="layer" data-layer="0"><span class="n">01</span><b></b><span></span></button></li>
+        <li><button type="button" class="layer" data-layer="1"><span class="n">02</span><b></b><span></span></button></li>
+        <li><button type="button" class="layer" data-layer="2"><span class="n">03</span><b></b><span></span></button></li>
+        <li><button type="button" class="layer" data-layer="3"><span class="n">04</span><b></b><span></span></button></li>
+      </ol>
+      <p class="note" id="build-long"></p>
+    </div>
+  </section>
+
+  <div id="projects">
+    <h2 class="vh" id="h-projects"></h2>
+  </div>
+
+  <section id="stack" class="sec" aria-labelledby="h-exp">
+    <div class="panel">
+      <h2 id="h-exp"></h2>
+      <ul class="hl" id="highlights"></ul>
+      <ol class="work" id="work"></ol>
+      <h2 id="h-stack"></h2>
+      <dl class="stack" id="stack-list"></dl>
+      <h2 id="h-edu"></h2>
+      <ol class="edu" id="edu"></ol>
+    </div>
+  </section>
+
+  <section id="contact" class="sec" aria-labelledby="h-contact">
+    <div class="panel">
+      <h2 id="h-contact"></h2>
+      <ul class="contact-list" id="contact-list"></ul>
+      <p class="copy" id="copy"></p>
+    </div>
+  </section>
+</main>
+
+<dialog class="brief" id="brief" aria-labelledby="brief-title">
+  <div class="brief-in">
+    <button type="button" class="brief-close" id="brief-close">×</button>
+    <div id="brief-body"></div>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { OBJECTS, figureRig } from './objects3d.js';
+
+/* ---------- interface microcopy specific to this version ---------- */
+const UI = {
+  ru: {
+    nav: { build: 'Подход', projects: 'Проекты', stack: 'Опыт', contact: 'Контакты' },
+    home: 'в начало', start: 'Начало', rail: 'Станции', railToggle: 'Список проектов', langLabel: 'Язык', close: 'Закрыть',
+    canvas: '3D-модель: монолит из модулей. Перетаскивайте или используйте стрелки, чтобы вращать. Щелчок или Enter по фигуре рассыпает её.',
+    links: { telegram: 'Telegram', email: 'Почта', github: 'GitHub', linkedin: 'LinkedIn' },
+    kinds: { telegram: 'Telegram', email: 'почта', github: 'код', linkedin: 'профиль' },
+    build: 'Как я собираю сервис', layers: ['Данные', 'API', 'Очереди', 'Деплой'],
+    projects: 'Проекты', stackTags: 'Стек', exp: 'Опыт', stack: 'Стек', edu: 'Образование',
+    summary: 'Главное', work: 'Работа', contactsH: 'Контакты',
+    contact: 'Связаться', now: 'СЕЙЧАС',
+  },
+  en: {
+    nav: { build: 'Approach', projects: 'Projects', stack: 'Experience', contact: 'Contact' },
+    home: 'to the top', start: 'Start', rail: 'Stations', railToggle: 'Project list', langLabel: 'Language', close: 'Close',
+    canvas: '3D model: a monolith of modules. Drag or use the arrow keys to rotate. Click or press Enter on a figure to scatter it.',
+    links: { telegram: 'Telegram', email: 'Email', github: 'GitHub', linkedin: 'LinkedIn' },
+    kinds: { telegram: 'Telegram', email: 'email', github: 'code', linkedin: 'profile' },
+    build: 'How I build a service', layers: ['Data', 'API', 'Queues', 'Deploy'],
+    projects: 'Projects', stackTags: 'Stack', exp: 'Experience', stack: 'Stack', edu: 'Education',
+    summary: 'Highlights', work: 'Work', contactsH: 'Contacts',
+    contact: 'Get in touch', now: 'NOW',
+  },
+};
+
+/* layer descriptions are picked from SITE.stack, so they only ever list what the data lists */
+const LAYER_ITEMS = [
+  ['PostgreSQL', 'Redis'],
+  ['FastAPI', 'Django / DRF', 'Pydantic'],
+  ['RabbitMQ', 'Celery'],
+  ['Docker', 'Docker Compose', 'Nginx', 'GitHub Actions', 'ELK'],
+];
+
+const root = document.documentElement;
+const SITE = window.SITE;
+const pickLang = () => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'ru' || q === 'en') return q;
+  let s = null;
+  try { s = localStorage.getItem('site-lang'); } catch { s = null; }
+  return s === 'en' || s === 'ru' ? s : 'ru';
+};
+let lang = pickLang();
+const D = () => SITE[lang];
+const T = () => UI[lang];
+
+function el(tag, props, kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'text') n.textContent = props[k];
+    else if (k === 'cls') n.className = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  if (kids) n.append(...kids.filter(Boolean));
+  return n;
+}
+const $ = (id) => document.getElementById(id);
+const bare = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+function contactEntries(c) {
+  return ['telegram', 'email', 'github', 'linkedin'].filter((k) => c[k])
+    .map((k) => (k === 'email' ? [k, 'mailto:' + c.email, c.email] : [k, c[k], bare(c[k])]));
+}
+function extLink(href, text, cls) {
+  const a = el('a', { href, text, cls });
+  if (!href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; }
+  return a;
+}
+function didList(items) { return el('ul', { cls: 'did' }, items.map((t) => el('li', { text: t }))); }
+
+/* project sections: created once (their positions drive the 3D states), refilled on language change */
+function ensureProjectSections() {
+  const host = $('projects');
+  D().projects.forEach((p) => {
+    if ($('project-' + p.id)) return;
+    const sec = el('section', { cls: 'sec sec--project', id: 'project-' + p.id, 'aria-labelledby': 'h-' + p.id });
+    sec.append(el('article', { cls: 'panel' }));
+    host.append(sec);
+  });
+}
+function fillProject(p) {
+  const t = T(), art = $('project-' + p.id).querySelector('article');
+  const res = p.result ? el('p', { cls: 'result' }, [el('b', { text: D().ui.result + ': ' }), document.createTextNode(p.result)]) : null;
+  const foot = p.link ? el('p', { cls: 'pfoot' }, [extLink(p.link.href, p.link.label + ' ↗')]) : null;
+  art.replaceChildren(...[
+    el('h3', { id: 'h-' + p.id, text: p.title }),
+    el('p', { cls: 'lead', text: p.context }),
+    el('p', { cls: 'prole', text: p.role }),
+    didList(p.did),
+    res,
+    p.stack && p.stack.length ? el('ul', { cls: 'tags', 'aria-label': t.stackTags }, p.stack.map((s) => el('li', { text: s }))) : null,
+    foot,
+  ].filter(Boolean));
+}
+
+/* section rail: built once (one link per station, the projects as a collapsible sub-list), relabelled on language change */
+function buildRail() {
+  const link = (href, k) => el('a', { href, 'data-k': k }, [el('span', { cls: 'lbl' }), el('span', { cls: 'tick', 'aria-hidden': 'true' })]);
+  const n = D().projects.length;
+  $('rail').append(
+    el('ol', { cls: 'rail-list' }, [
+      el('li', null, [link('#top', 0)]),
+      el('li', null, [link('#build', 1)]),
+      el('li', null, [
+        el('div', { cls: 'rail-head' }, [link('#projects', 2),
+          el('button', { type: 'button', cls: 'rail-tog', id: 'rail-tog', 'aria-expanded': 'false', 'aria-controls': 'rail-projects' })]),
+        el('div', { cls: 'rail-drop', id: 'rail-drop', inert: '' }, [
+          el('ol', { cls: 'rail-sub', id: 'rail-projects' }, D().projects.map((p, i) => el('li', null, [link('#project-' + p.id, 2 + i)])))]),
+      ]),
+      el('li', null, [link('#stack', 2 + n)]),
+      el('li', null, [link('#contact', 3 + n)]),
+    ]),
+    el('span', { cls: 'rail-now', 'aria-hidden': 'true' }),
+    el('span', { cls: 'rail-marker', 'aria-hidden': 'true' }),
+  );
+}
+const railLabel = (k) => {
+  const t = T(), ps = D().projects;
+  return k === 0 ? t.start : k === 1 ? t.nav.build : k < 2 + ps.length ? ps[k - 2].title.replace(/ по ЭМГ-сигналам$/, '') : k === 2 + ps.length ? t.nav.stack : t.nav.contact;
+};
+
+function render() {
+  const d = D(), t = T();
+  root.lang = lang;
+  document.title = `${d.name} — ${d.eyebrow}`;
+  document.querySelector('meta[name="description"]').setAttribute('content', `${d.headline}. ${d.subhead}`);
+  document.querySelectorAll('[data-t="nick"]').forEach((n) => { n.textContent = d.nick; });
+  $('scene').setAttribute('aria-label', t.canvas);
+  document.querySelector('.mark').setAttribute('aria-label', `${d.nick} — ${t.home}`);
+  $('brief-open').textContent = d.ui.brief;
+  $('rail').setAttribute('aria-label', t.rail);
+  $('rail-tog').setAttribute('aria-label', t.railToggle);
+  $('rail').querySelectorAll('a').forEach((a) => {
+    a.querySelector('.lbl').textContent = +a.dataset.k === 2 && !a.closest('.rail-sub') ? t.nav.projects : railLabel(+a.dataset.k);
+  });
+  $('lang').setAttribute('aria-label', t.langLabel);
+  $('lang').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+
+  $('hero-eyebrow').textContent = d.eyebrow;
+  $('h-name').textContent = d.name;
+  $('hero-headline').textContent = d.headline;
+  $('hero-subhead').textContent = d.subhead;
+  $('hero-status').textContent = d.status;
+  $('hero-links').replaceChildren(...contactEntries(d.contacts).map(([k, href]) => el('li', null, [extLink(href, t.links[k])])));
+
+  $('h-build').textContent = t.build;
+  $('build-short').textContent = d.about.short;
+  const all = new Set(d.stack.flatMap((g) => g.items));
+  document.querySelectorAll('.layer').forEach((b) => {
+    const k = +b.dataset.layer;
+    b.querySelector('b').textContent = t.layers[k];
+    b.querySelector('span:last-child').textContent = LAYER_ITEMS[k].filter((s) => all.has(s)).join(', ');
+  });
+  $('build-long').textContent = d.about.long;
+
+  $('h-projects').textContent = t.projects;
+  ensureProjectSections();
+  d.projects.forEach(fillProject);
+
+  $('h-exp').textContent = t.exp;
+  $('highlights').replaceChildren(...d.highlights.map((h) => el('li', null, [el('b', { text: h.value }), el('span', { text: h.label })])));
+  $('work').replaceChildren(...d.work.map((w) => el('li', null, [el('time', { text: w.period }), el('strong', { text: w.role }),
+    el('small', { text: w.place }), didList(w.did)])));
+  $('h-stack').textContent = t.stack;
+  $('stack-list').replaceChildren(...d.stack.flatMap((g) => [el('dt', { text: g.group }), el('dd', { text: g.items.join(', ') })]));
+  $('h-edu').textContent = t.edu;
+  $('edu').replaceChildren(...d.education.map((e) => el('li', null, [el('time', { text: e.period }),
+    el('span', null, [document.createTextNode(`${e.place}. ${e.degree}`), e.note ? el('small', { text: e.note }) : null])])));
+
+  $('h-contact').textContent = t.contact;
+  $('contact-list').replaceChildren(...contactEntries(d.contacts).map(([k, href, label]) => {
+    const a = extLink(href, label);
+    a.append(el('span', { text: t.kinds[k] }));
+    return el('li', null, [a]);
+  }));
+  $('copy').textContent = `© ${new Date().getFullYear()} ${d.name}`;
+
+  $('brief-close').setAttribute('aria-label', t.close);
+  $('brief-body').replaceChildren(
+    el('h2', { id: 'brief-title', text: d.fullName }),
+    el('p', { cls: 'eyebrow', text: d.eyebrow }),
+    el('p', { cls: 'status', text: d.status }),
+    el('p', { text: d.experience }),
+    el('h3', { text: t.summary }), didList(d.summary),
+    el('h3', { text: t.work }),
+    el('ul', { cls: 'did' }, d.work.map((w) => el('li', { text: `${w.role}, ${w.place} · ${w.period}` }))),
+    el('h3', { text: t.edu }),
+    el('ul', { cls: 'did' }, d.education.map((e) => el('li', { text: `${e.period} · ${e.place}. ${e.degree}` }))),
+    el('h3', { text: t.contactsH }),
+    el('ul', { cls: 'brief-links' }, contactEntries(d.contacts).map(([k, href, label]) => el('li', null, [el('span', { text: t.links[k] }), extLink(href, label)]))),
+  );
+  window.dispatchEvent(new Event('monolith:layout'));
+}
+
+/* the brief button keeps the width of its longest label, so a language switch moves nothing in the bar */
+function holdBar() {
+  const btn = $('brief-open'), probe = btn.cloneNode(false);
+  probe.removeAttribute('id');
+  probe.style.cssText = 'position:absolute;visibility:hidden;min-width:0';
+  btn.after(probe);
+  const w = Math.max(...Object.values(SITE).map((s) => { probe.textContent = s.ui.brief; return probe.getBoundingClientRect().width; }));
+  probe.remove();
+  btn.style.minWidth = `${w}px`;
+}
+
+/* language switch: a ripple runs through the modules (monolith:lang) while the text is wiped out
+   left to right, re-set, and wiped back in; __setLang re-sets at once and only plays the wipe-in */
+const SWAP_SEL = '.hero-copy > *, .panel > *, #brief-open';
+const wipe = (from, to, dur, ease, fill) => [...document.querySelectorAll(SWAP_SEL)].map((n, k) =>
+  n.animate([{ clipPath: from }, { clipPath: to }], { duration: dur, delay: Math.min(k, 12) * 14, easing: ease, fill }));
+const wipeIn = () => wipe('inset(0 100% 0 0)', 'inset(0 0 0 0)', 300, 'cubic-bezier(.2,.7,.2,1)', 'backwards');
+let swapping = false, pendingLang = null;
+function setLang(l, instant = false) {
+  if (!SITE[l]) return;
+  if (swapping) { pendingLang = l; return; }
+  if (l === lang) return;
+  lang = l;
+  try { localStorage.setItem('site-lang', l); } catch { /* storage unavailable: the choice lasts for this page only */ }
+  window.dispatchEvent(new Event('monolith:lang'));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(); return; }
+  if (instant) { render(); wipeIn(); return; }
+  swapping = true;
+  const out = wipe('inset(0 0 0 0)', 'inset(0 0 0 100%)', 200, 'cubic-bezier(.7,0,.3,1)', 'forwards');
+  Promise.all(out.map((a) => a.finished)).then(() => {
+    render();
+    out.forEach((a) => a.cancel());
+    return Promise.all(wipeIn().map((a) => a.finished));
+  }).finally(() => {
+    swapping = false;
+    const next = pendingLang;
+    pendingLang = null;
+    if (next) setLang(next);
+  });
+}
+window.__setLang = (l) => setLang(l, true);
+$('lang').addEventListener('click', (e) => { const b = e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang); });
+
+/* brief dialog: modal, Esc closes, focus kept inside and returned to the opener */
+const dlg = $('brief');
+let opener = null;
+$('brief-open').addEventListener('click', (e) => { opener = e.currentTarget; dlg.showModal(); $('brief-close').focus(); });
+$('brief-close').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { if (opener) opener.focus(); });
+dlg.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const f = [...dlg.querySelectorAll('a[href],button')];
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+buildRail();
+render();
+
+/* ---------- 3D ---------- */
+const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+let RM = mqReduce.matches;
+mqReduce.addEventListener('change', (e) => { RM = e.matches; });
+const LITE = matchMedia('(max-width: 768px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+
+/* ---------- paging: one gesture = one station ----------
+   A wheel flick, a swipe, PageUp/PageDown, the arrows or Space move to the neighbouring station: the page glides
+   there by itself over PAGE_MS while the 3D figure morphs in step (a jump over several stations takes a little
+   longer, jumpMs, at most 1.85 s). Input is locked during the glide, and the tail
+   of a gesture (trackpad inertia, a held wheel) is spent: the next step needs a quiet gap or a fresh rise.
+   A section taller than the screen scrolls freely inside; only at its top or bottom does the next gesture page.
+   Links and the rail jump straight to their station. */
+const PAGE_MS = 1600, GAP_MS = 200, STEP_MIN = 30, SWIPE_MIN = 40, IDLE_MS = 150;
+const jumpMs = (d) => PAGE_MS + 250 * Math.min(1, Math.max(0, d - 1) / 4);
+const SECTIONS = [$('top'), $('build'), ...document.querySelectorAll('.sec--project'), $('stack'), $('contact')];
+const LAST = SECTIONS.length - 1;
+const mqMobile = matchMedia('(max-width: 899px)');
+/* the 3D view follows the station on show; init() fills these in */
+const view = { go: () => {}, land: () => {} };
+let station = 0, ready = false;
+const lo = [], hi = [];
+const clampY = (y, k) => Math.min(hi[k], Math.max(lo[k], y));
+/* rest scroll range of every station: a section that fits is centred (lo = hi); a taller one spans from its top
+   to its bottom edge */
+function measurePages() {
+  const vh = window.innerHeight, max = Math.max(0, document.documentElement.scrollHeight - vh);
+  const fit = (y) => Math.min(max, Math.max(0, y));
+  SECTIONS.forEach((s, k) => {
+    const top = s.getBoundingClientRect().top + window.scrollY, h = s.offsetHeight, tall = h > vh + 1;
+    lo[k] = fit(tall ? top : top + (h - vh) / 2);
+    hi[k] = fit(tall ? top + h - vh : top + (h - vh) / 2);
+  });
+}
+function nearestStation(y) {
+  let best = 0, bd = Infinity;
+  for (let k = 0; k <= LAST; k++) {
+    const d = y < lo[k] ? lo[k] - y : y > hi[k] ? y - hi[k] : 0;
+    if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+}
+
+const railEl = $('rail'), railDrop = $('rail-drop'), railTog = $('rail-tog'), railMarker = railEl.querySelector('.rail-marker');
+const railHead = railEl.querySelector('.rail-head a');
+const inProjects = (k) => k >= 2 && k < LAST - 1;
+/* the marker sits on the current station's cube; for a project it is the «Projects» cube while the list is folded,
+   and always in the narrow row, where the list is a drop-down that marks its current item itself.
+   It glides over MARK_MS between the live positions of the cube it leaves and the cube it heads for, so it stays on
+   the spine while cubes slide. The list never clips it: the list folds only once the marker is on its way out
+   (FOLD_AFTER into the glide), and on unfolding the marker waits OPEN_LEAD before heading for a cube inside it. */
+const MARK_MS = 450, FOLD_AFTER = 290, OPEN_LEAD = 220;
+let railPinned = false, railOpen = false, foldTimer = 0;
+let markAt = null, markFrom = null, markTo = null, markT0 = 0, markRaf = 0, trackUntil = 0;
+function setRailOpen(open) {
+  if (railOpen === open) return;
+  clearTimeout(foldTimer);
+  const leaving = !open && !mqMobile.matches && !RM && markTo && markTo.closest('.rail-drop');
+  railOpen = open;
+  railTog.setAttribute('aria-expanded', String(open));
+  const fold = () => {
+    railDrop.classList.toggle('open', open);
+    railDrop.inert = !open;
+    trackUntil = performance.now() + 300;
+    if (markTo && !markRaf) markRaf = requestAnimationFrame(stepMarker);
+  };
+  if (open) { fold(); placeMarker(mqMobile.matches ? 0 : OPEN_LEAD); return; }
+  placeMarker();
+  if (leaving) foldTimer = setTimeout(fold, FOLD_AFTER); else fold();
+}
+const closeRail = () => { railPinned = false; setRailOpen(false); };
+const cubeAt = (a) => {
+  const r = a.querySelector('.tick').getBoundingClientRect(), o = railEl.getBoundingClientRect();
+  return [r.left + r.width / 2 - o.right + 4.5, r.top + r.height / 2 - o.top - 4.5];
+};
+function stepMarker(now) {
+  markRaf = 0;
+  const from = markFrom instanceof Element ? cubeAt(markFrom) : markFrom, to = cubeAt(markTo);
+  const q = RM ? 1 : Math.min(1, Math.max(0, now - markT0) / MARK_MS), e = easeIO3(q);
+  markAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
+  railMarker.style.transform = `translate(${markAt[0]}px,${markAt[1]}px)`;
+  if (q < 1 || now < trackUntil) markRaf = requestAnimationFrame(stepMarker);
+}
+function placeMarker(lead = 0) {
+  const cur = railEl.querySelector('a[aria-current="true"]');
+  const a = cur && cur.closest('.rail-drop') && (mqMobile.matches || !railOpen) ? railHead : cur;
+  if (!a) return;
+  if (a !== markTo) {
+    const now = performance.now(), moving = markAt && now < markT0 + MARK_MS;
+    markFrom = moving || !markTo ? markAt || a : markTo;
+    markTo = a;
+    markT0 = now + lead;
+  }
+  if (!markRaf) markRaf = requestAnimationFrame(stepMarker);
+}
+function showStation(k) {
+  railEl.querySelectorAll('a').forEach((a) => {
+    if (+a.dataset.k === k && a !== railHead) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+  railHead.classList.toggle('in', inProjects(k));
+  railEl.querySelector('.rail-now').textContent = railLabel(k);
+  if (!mqMobile.matches) setRailOpen(inProjects(k) || railPinned);
+  placeMarker();
+}
+railTog.addEventListener('click', () => {
+  railPinned = !railOpen;
+  setRailOpen(railPinned);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (mqMobile.matches && railOpen && !railEl.contains(e.target)) closeRail();
+});
+railEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && railOpen) { closeRail(); railTog.focus(); }
+});
+
+/* scroll motion: a timed glide (paging) or an eased follow of the free-scroll target inside a tall section */
+let glide = null, freeY = -1, scrolled = false, lastScrollAt = 0, tickRaf = 0, tickAt = 0;
+const easeIO3 = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const touch = { on: false, x: 0, y: 0, t: 0, free: false };
+const kick = () => { if (!tickRaf) { tickAt = performance.now(); tickRaf = requestAnimationFrame(tick); } };
+function tick(now) {
+  tickRaf = 0;
+  const dt = Math.min(0.05, Math.max(0, now - tickAt) / 1000);
+  tickAt = now;
+  if (glide) {
+    const q = Math.min(1, Math.max(0, now - glide.t0) / glide.dur);
+    window.scrollTo({ top: glide.y0 + (glide.y1 - glide.y0) * easeIO3(q), behavior: 'instant' });
+    if (q >= 1) glide = null;
+  } else if (freeY >= 0) {
+    const y = window.scrollY;
+    let ny = y + (freeY - y) * (1 - Math.exp(-dt * 18));
+    if (Math.abs(freeY - ny) < 1) { ny = freeY; freeY = -1; }
+    window.scrollTo({ top: ny, behavior: 'instant' });
+  } else if (scrolled && now - lastScrollAt > IDLE_MS && !touch.on) {
+    scrolled = false;
+    resync();
+  }
+  if (glide || freeY >= 0 || scrolled) kick();
+}
+window.addEventListener('scroll', (e) => { scrolled = true; lastScrollAt = e.timeStamp; kick(); }, { passive: true });
+
+/* go to station k, scrolled to y (its top by default); the view morphs straight there, whatever lies between */
+function goTo(k, y = lo[k]) {
+  freeY = -1;
+  const moved = k !== station, dur = jumpMs(Math.abs(k - station));
+  station = k;
+  showStation(k);
+  if (moved) view.go(k, dur);
+  if (RM) { glide = null; window.scrollTo({ top: y, behavior: 'instant' }); return; }
+  glide = { y0: window.scrollY, y1: y, t0: performance.now(), dur };
+  kick();
+}
+/* one step in direction dir: px of free scroll inside a tall station, else the neighbour, entered at its near edge */
+function step(dir, px) {
+  const k = station, y = freeY >= 0 ? freeY : window.scrollY;
+  if (dir > 0 ? y < hi[k] - 2 : y > lo[k] + 2) {
+    freeY = clampY(y + dir * px, k);
+    if (RM) { window.scrollTo({ top: freeY, behavior: 'instant' }); freeY = -1; } else kick();
+    return;
+  }
+  const n = k + dir;
+  if (n >= 0 && n <= LAST) goTo(n, dir > 0 ? lo[n] : hi[n]);
+}
+/* the scroll moved by other means (scrollbar, focus, find in page, a fling past an edge): settle on the nearest station */
+function resync() {
+  const y = window.scrollY;
+  if (y >= lo[station] - 2 && y <= hi[station] + 2) return;
+  const k = nearestStation(y);
+  goTo(k, clampY(y, k));
+}
+const blocked = () => !ready || dlg.open;
+
+/* wheel: a gesture starts after a quiet gap or on a sharp rise of the delta, and pages once, after STEP_MIN px */
+const wheel = { at: -1e9, prev: 0, sum: 0, spent: false };
+window.addEventListener('wheel', (e) => {
+  if (blocked() || e.ctrlKey) return;
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+  const d = e.deltaY * unit, a = Math.abs(d);
+  if (a < Math.abs(e.deltaX) * unit) return;
+  e.preventDefault();
+  const fresh = e.timeStamp - wheel.at > GAP_MS || (a > wheel.prev * 1.6 && a > 24);
+  wheel.at = e.timeStamp; wheel.prev = a;
+  if (fresh) { wheel.spent = false; wheel.sum = 0; }
+  if (glide) { wheel.spent = true; return; }
+  const k = station, y = freeY >= 0 ? freeY : window.scrollY;
+  if (d > 0 ? y < hi[k] - 2 : d < 0 && y > lo[k] + 2) { step(Math.sign(d), a); wheel.spent = true; return; }
+  if (wheel.spent || !d) return;
+  wheel.sum += d;
+  if (Math.abs(wheel.sum) >= STEP_MIN) { wheel.spent = true; step(Math.sign(wheel.sum), 0); }
+}, { passive: false });
+
+/* touch: inside a tall section the finger scrolls natively; elsewhere a swipe of SWIPE_MIN px or a quick flick pages */
+window.addEventListener('touchstart', (e) => {
+  touch.on = e.touches.length === 1 && !blocked() && !railDrop.contains(e.target);
+  if (!touch.on) return;
+  freeY = -1;
+  touch.x = e.touches[0].clientX; touch.y = e.touches[0].clientY; touch.t = e.timeStamp; touch.free = false;
+}, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (!touch.on) return;
+  if (e.touches.length > 1) { touch.on = false; return; }
+  const dy = touch.y - e.touches[0].clientY, k = station;
+  if (!glide && (dy > 0 ? window.scrollY < hi[k] - 2 : dy < 0 && window.scrollY > lo[k] + 2)) { touch.free = true; return; }
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+window.addEventListener('touchend', (e) => {
+  if (!touch.on) return;
+  touch.on = false;
+  const p = e.changedTouches[0], dy = touch.y - p.clientY, dx = touch.x - p.clientX, ms = Math.max(1, e.timeStamp - touch.t);
+  if (touch.free || glide || Math.abs(dy) < Math.abs(dx)) { kick(); return; }
+  if (Math.abs(dy) >= SWIPE_MIN || (Math.abs(dy) >= 16 && Math.abs(dy) / ms > 0.3)) step(Math.sign(dy), 0);
+}, { passive: true });
+window.addEventListener('touchcancel', () => { touch.on = false; kick(); }, { passive: true });
+
+const STEP_KEYS = { PageDown: [1, 0.85], PageUp: [-1, 0.85], ArrowDown: [1, 0.1], ArrowUp: [-1, 0.1], ' ': [1, 0.85] };
+window.addEventListener('keydown', (e) => {
+  if (blocked() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const tg = e.target instanceof Element ? e.target : document.body;
+  if (tg.closest('input, textarea, select, [contenteditable], #scene')) return;
+  if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault();
+    if (!glide) goTo(e.key === 'Home' ? 0 : LAST, e.key === 'Home' ? lo[0] : hi[LAST]);
+    return;
+  }
+  const m = STEP_KEYS[e.key];
+  if (!m || (e.key === ' ' && tg.closest('button, a'))) return;
+  e.preventDefault();
+  if (!glide) step(e.key === ' ' && e.shiftKey ? -1 : m[0], m[1] * window.innerHeight);
+});
+
+/* in-page links (menu, rail, logo) go straight to their station */
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('a[href^="#"]'), t = l && document.getElementById(l.getAttribute('href').slice(1));
+  const k = t ? SECTIONS.indexOf(t.closest('.sec') || t.querySelector('.sec')) : -1;
+  if (k < 0) return;
+  e.preventDefault();
+  if (mqMobile.matches) closeRail();
+  goTo(k);
+});
+
+function relayout() {
+  holdBar();
+  measurePages();
+  placeMarker();
+  if (ready) { scrolled = true; kick(); }
+}
+window.addEventListener('resize', relayout);
+window.addEventListener('load', relayout);
+window.addEventListener('monolith:layout', () => { relayout(); showStation(station); });
+if (document.fonts) document.fonts.ready.then(relayout);
+mqMobile.addEventListener('change', () => { railPinned = false; setRailOpen(false); showStation(station); });
+measurePages();
+showStation(0);
+/* boot.js has restored the scroll: settle on the station there and show it at once */
+window.addEventListener('boot:ready', () => {
+  measurePages();
+  station = nearestStation(window.scrollY);
+  window.scrollTo({ top: clampY(window.scrollY, station), behavior: 'instant' });
+  showStation(station);
+  view.land(station);
+  ready = true;
+}, { once: true });
+
+
+function webglAvailable() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch { return false; }
+}
+
+if (!webglAvailable()) {
+  root.classList.add('no-webgl');
+} else {
+  try { init(); } catch (err) { console.error(err); root.classList.add('no-webgl'); }
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function init() {
+  const PROJECTS = SITE.ru.projects;
+  /* hero/contact object: a cube of modules, the finest grid on the page; lite mode uses fewer, larger modules at the same size */
+  const CN = LITE ? 14 : 22;              // cube edge, in modules
+  const NP = CN * CN * CN;                // 10648 (2744 lite): the pool of modules every station draws from
+  const U = 10 / CN;                      // module pitch, so the cube keeps its size in both modes
+  const BOX = 0.92;
+  const CUBE_S = 1.06 * U;                // modules almost touch: the cube reads as one solid block
+  const CUBE_Y = -2.2;                    // cube sits low, the word floats above it
+  const HERO_ROT = [0.36, -0.72];         // three-quarter view, slightly from above
+  const TEXT_YAW = -0.16;                 // the word turns a little to echo the cube's front face
+  const ACCENT = new THREE.Color('#ff5a1f');
+
+  const rnd = mulberry32(1337);
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const noise = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3();
+
+  /* A station is what one section shows: n modules in flat arrays (P position, Q quaternion, S size, F glow + core heat).
+     Page position = (P - c) * k, drawn size = S * sk. ix maps every pool slot to a module; slots past n repeat
+     modules at zero size, so a morph between stations with different counts grows or shrinks out of the figure. */
+  function slots(list) {
+    const ix = new Int32Array(NP);
+    for (let i = 0; i < NP; i++) ix[i] = list[i % list.length];
+    return ix;
+  }
+
+  /* hero/contact station: the cube, ordered bottom-up so every morph pours from the base; core heat is 0 on the skin
+     and rises towards the centre, so the pit the word leaves glows from within */
+  const HALF = (CN - 1) / 2;
+  const heroState = { n: NP, P: new Float32Array(NP * 3), Q: new Float32Array(NP * 4), S: new Float32Array(NP * 3).fill(CUBE_S),
+    F: new Float32Array(NP * 2), c: [0, 0, 0], k: 1, sk: 1, rot: HERO_ROT, rig: null, tag: null };
+  heroState.ix = slots(Int32Array.from({ length: NP }, (_, i) => i));
+  for (let i = 0; i < NP; i++) {
+    const x = i % CN, z = Math.floor(i / CN) % CN, y = Math.floor(i / (CN * CN));
+    heroState.P.set([(x - HALF) * U, CUBE_Y + (y - HALF) * U, (z - HALF) * U], i * 3);
+    heroState.Q[i * 4 + 3] = 1;
+    heroState.F[i * 2 + 1] = Math.pow(clamp01((Math.min(x, CN - 1 - x, y, CN - 1 - y, z, CN - 1 - z) / HALF) * 1.7), 1.15);
+  }
+  const CUBE_TOP = CUBE_Y + HALF * U + (BOX * CUBE_S) / 2;   // local y of the top face
+
+  /* the word sits in "camera space" above the cube */
+  const heroQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(HERO_ROT[0], HERO_ROT[1], 0, 'XYZ'));
+  const heroQInv = heroQ.clone().invert();
+  const textQWorld = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, TEXT_YAW, 0));
+  const TEXT_WORLD = new THREE.Vector3(0, CUBE_TOP, 0).applyQuaternion(heroQ).add(new THREE.Vector3(0, 5.4, 0));
+  const UP_LOCAL = new THREE.Vector3(0, 1, 0).applyQuaternion(heroQInv);
+
+  /* 5×7 bitmap font; the zero carries a slash so it never reads as O */
+  const GLYPHS = {
+    L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+    0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
+    G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'],
+    I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+    U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  };
+  /* each bitmap pixel becomes SUB×SUB modules, so the letters keep their size and get finer as the grid does */
+  const WORD = 'L0GIN0UT', SUB = LITE ? 2 : 3, PITCH = 0.4 / SUB, VOX = 0.9 * PITCH, COLS = WORD.length * 6 - 1;
+  const FC = COLS * SUB, FR = 7 * SUB;
+  const pixels = [];
+  [...WORD].forEach((ch, ci) => GLYPHS[ch].forEach((row, r) => [...row].forEach((px, c) => {
+    if (px !== '#') return;
+    for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++) {
+      const fc = (ci * 6 + c) * SUB + sx, fr = r * SUB + sy;
+      const w = new THREE.Vector3((fc - (FC - 1) / 2) * PITCH, ((FR - 1) / 2 - fr) * PITCH, 0).applyQuaternion(textQWorld).add(TEXT_WORLD);
+      pixels.push({ col: fc / SUB, row: r, wx: w.x, local: w.applyQuaternion(heroQInv) });
+    }
+  })));
+
+  /* the modules that leave carve a stepped pit into the top: depth + ring distance from the centre */
+  const worldX = (i) => _v.fromArray(heroState.P, i * 3).applyQuaternion(heroQ).x;
+  const pit = Array.from({ length: NP }, (_, i) => {
+    const x = i % CN, z = Math.floor(i / CN) % CN, y = Math.floor(i / (CN * CN));
+    return [(CN - 1 - y) + Math.max(Math.abs(x - HALF), Math.abs(z - HALF)) + i * 1e-7, i];
+  }).sort((a, b) => a[0] - b[0]).slice(0, pixels.length).map((e) => e[1]);
+  pit.sort((a, b) => worldX(a) - worldX(b));
+  pixels.sort((a, b) => a.wx - b.wx);
+
+  /* the word modules have an alternative pose (P2/Q2/S2) at their letter pixel; `asm` blends between the two at runtime */
+  heroState.alt = new Uint8Array(NP);
+  heroState.P2 = new Float32Array(NP * 3); heroState.Q2 = new Float32Array(NP * 4); heroState.S2 = new Float32Array(NP * 3);
+  heroState.D2 = new Float32Array(NP); heroState.C2 = new Float32Array(NP);
+  const textQLocal = heroQInv.clone().multiply(textQWorld);
+  const altIdx = Int32Array.from(pit);
+  pit.forEach((i, k) => {
+    const px = pixels[k];
+    heroState.alt[i] = 1;
+    heroState.P2.set([px.local.x, px.local.y, px.local.z], i * 3);
+    heroState.Q2.set([textQLocal.x, textQLocal.y, textQLocal.z, textQLocal.w], i * 4);
+    heroState.S2.set([VOX, VOX, 0.7 / Math.sqrt(SUB)], i * 3);
+    heroState.D2[i] = (px.col / (COLS - 1)) * 0.75 + ((px.row * 3) % 7) * 0.035;
+    heroState.C2[i] = px.col;
+  });
+
+  /* figure station: the chosen figure of concepts/objects3d.js, animated by its own rig. Lite mode keeps an even
+     stride of its modules, at most the pool size, each a little larger so the outline stays closed. */
+  function figureStation(key) {
+    const rig = figureRig(THREE, key, { now: T().now }), keep = Math.min(1, NP / rig.n), sel = [];
+    for (let i = 0; i < rig.n; i++) if (Math.floor((i + 1) * keep) > Math.floor(i * keep)) sel.push(i);
+    sel.sort((a, b) => rig.P[a * 3 + 1] * rig.pageK + noise(a) * 1.4 - rig.P[b * 3 + 1] * rig.pageK - noise(b) * 1.4);
+    const list = Int32Array.from(sel);
+    const tag = rig.items.some((it) => it.layer != null) ? Int8Array.from(rig.items, (it) => it.layer ?? -1) : null;
+    return { n: list.length, P: rig.P, Q: rig.Q, S: rig.S, F: rig.F, c: rig.centre, k: rig.pageK,
+      sk: (rig.pageK / BOX) * Math.min(1.25, Math.cbrt(1 / keep)), ix: slots(list), rot: rig.rot, rig, list, tag };
+  }
+
+  /* stations in scroll order: hero cube, how I build, projects…, experience, contact cube; figures are built on first use */
+  const KEYS = ['hero', 'service', ...PROJECTS.map((p) => p.id), 'experience', 'hero'];
+  const STATES = KEYS.map((k) => (k === 'hero' ? heroState : null));
+  const stateAt = (k) => STATES[k] || (STATES[k] = OBJECTS[KEYS[k]] ? figureStation(KEYS[k]) : heroState);
+
+  /* per-module flight personality */
+  const delay = new Float32Array(NP), arc = new Float32Array(NP * 3), axis = [], hover = new Float32Array(NP);
+  for (let i = 0; i < NP; i++) {
+    delay[i] = rnd() * 0.45;
+    _v.set(rnd() - 0.5, rnd() * 0.6 - 0.1, rnd() - 0.5).normalize().multiplyScalar(2 + rnd() * 5);
+    arc.set([_v.x, _v.y, _v.z], i * 3);
+    axis.push(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize());
+  }
+
+  /* loose cloud the scene gathers from when a reload lands past the hero */
+  let reach = 0;
+  for (let i = 0; i < NP * 3; i++) reach = Math.max(reach, Math.abs(heroState.P[i]));
+  const cloud = new Float32Array(NP * 3), cloudQ = new Float32Array(NP * 4);
+  for (let i = 0; i < NP; i++) {
+    _v.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize().multiplyScalar(reach * (1.6 + rnd() * 1.4));
+    cloud.set([_v.x, _v.y, _v.z], i * 3);
+    _e.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3); _q.setFromEuler(_e);
+    cloudQ.set([_q.x, _q.y, _q.z, _q.w], i * 4);
+  }
+
+  /* ---------- renderer, studio, material ---------- */
+  const canvas = $('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  /* quality tier: weak devices (touch or narrow screens, few cores, little memory, a software renderer) draw a
+     lighter module and a lower pixel ratio from the start; any other device is measured once at startup (probeTier)
+     and keeps the full module only with room to spare. A capable one still drops to the light tier once, for the
+     rest of the session, if it cannot hold ~45 fps. The choice is remembered for the session, and for 7 days on the
+     same renderer, screen and pixel ratio. ?q=low / ?q=high forces a tier. */
+  const Q_KEY = 'monolith:q', forcedQ = new URLSearchParams(location.search).get('q');
+  const glInfo = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+  const glName = glInfo ? String(renderer.getContext().getParameter(glInfo.UNMASKED_RENDERER_WEBGL)) : '';
+  const Q_LOCAL = `${Q_KEY}:${glName}|${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`;
+  function readQ() {
+    try {
+      const kept = sessionStorage.getItem(Q_KEY);
+      if (kept) return kept;
+      const saved = JSON.parse(localStorage.getItem(Q_LOCAL) || 'null');
+      return saved && Date.now() - saved.t < 7 * 864e5 ? saved.q : null;
+    } catch { return null; }
+  }
+  function rememberQ(q) {
+    try {
+      sessionStorage.setItem(Q_KEY, q);
+      localStorage.setItem(Q_LOCAL, JSON.stringify({ q, t: Date.now() }));
+    } catch { /* storage unavailable: the tier lasts for this page only */ }
+  }
+  const storedQ = readQ();
+  let lowQ = forcedQ === 'low' || (forcedQ !== 'high' && (LITE || storedQ === 'low' || matchMedia('(pointer: coarse)').matches
+    || (navigator.deviceMemory || 8) <= 4 || /swiftshader|llvmpipe|basic render|software/i.test(glName)));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 400);
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x020203);
+  const strip = (w, h, hex, k, pos) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); envScene.add(m);
+  };
+  strip(12, 1.0, 0xffffff, 5, [0, 9, 1]);
+  strip(1.0, 9, 0xffa56a, 9, [-8, 1, -5]);
+  strip(0.8, 9, 0xdde6ee, 6, [8, 2, -4]);
+  strip(7, 2.5, 0xffffff, 0.5, [0, 0, 9]);
+  strip(16, 0.25, 0xffffff, 3, [0, -6, -8]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+  pmrem.dispose();
+
+  const rimWarm = new THREE.DirectionalLight(0xffb27a, 3.2); rimWarm.position.set(-14, 10, -16); scene.add(rimWarm);
+  const rimCool = new THREE.DirectionalLight(0xe4ecf4, 2.0); rimCool.position.set(16, 5, -12); scene.add(rimCool);
+  const key = new THREE.DirectionalLight(0xffffff, 0.45); key.position.set(6, 14, 12); scene.add(key);
+
+  const material = new THREE.MeshPhysicalMaterial({
+    color: 0x111214, metalness: 0.88, roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.2, envMapIntensity: 1.0,
+  });
+  /* per-instance effects aFx = (glow, core heat) */
+  material.onBeforeCompile = (sh) => {
+    sh.uniforms.uAccent = { value: ACCENT };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec2 aFx; varying vec2 vFx;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vFx = aFx;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uAccent; varying vec2 vFx;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float hot = clamp(vFx.y, 0.0, 1.3);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.06, 0.01), min(hot, 1.0) * 0.85);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        vec3 molten = mix(uAccent, vec3(1.0, 0.62, 0.26), min(hot * hot, 1.0));
+        totalEmissiveRadiance += uAccent * vFx.x * 1.4 + molten * hot * (0.25 + 1.5 * hot);`);
+  };
+
+  /* one bevel segment: 108 triangles a module keeps the 10648-module pool near 1.15M triangles */
+  const highGeo = () => new RoundedBoxGeometry(BOX, BOX, BOX, 1, 0.07);
+  /* low tier: the same box with a single flat chamfer for that bevel, 44 triangles. Each vertex keeps its face's
+     normal, so the shading still turns smoothly across the chamfer and the edges catch the light as rounded. The
+     chamfers around the top and bottom faces are shallow (about 22°, like the upper facet of the rounded bevel): a 45°
+     cut faces away from a camera above the module, and the seams of a floor seen from above vanished in one direction. */
+  function lowGeo(size, r) {
+    const h = size / 2, k = h - r, pos = [], nor = [], idx = [];
+    const vert = (a, sg) => ((a * 8 + (sg[0] > 0) * 4 + (sg[1] > 0) * 2 + (sg[2] > 0)));
+    for (let a = 0; a < 3; a++) for (let o = 0; o < 8; o++) {
+      const sg = [o & 4 ? 1 : -1, o & 2 ? 1 : -1, o & 1 ? 1 : -1];
+      pos.push(...sg.map((v, c) => v * (c === a ? h : c === 1 ? h - r * 0.41 : k)));
+      nor.push(...sg.map((v, c) => (c === a ? v : 0)));
+    }
+    const tri = (i, j, l) => {
+      const P = (n) => new THREE.Vector3().fromArray(pos, n * 3), A = P(i), B = P(j), C = P(l);
+      const out = new THREE.Vector3().subVectors(B, A).cross(_v.subVectors(C, A)).dot(A.add(B).add(C)) > 0;
+      idx.push(...(out ? [i, j, l] : [i, l, j]));
+    };
+    const quad = (i, j, l, m) => { tri(i, j, l); tri(i, l, m); };
+    for (let a = 0; a < 3; a++) {
+      const u = (a + 1) % 3, w = (a + 2) % 3;
+      for (const s of [-1, 1]) {
+        const at = (su, sw) => { const sg = [0, 0, 0]; sg[a] = s; sg[u] = su; sg[w] = sw; return vert(a, sg); };
+        quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1));
+      }
+      for (const sa of [-1, 1]) for (const sb of [-1, 1]) {
+        const at = (f, sc) => { const sg = [0, 0, 0]; sg[a] = sa; sg[u] = sb; sg[w] = sc; return vert(f, sg); };
+        quad(at(a, -1), at(a, 1), at(u, 1), at(u, -1));
+      }
+    }
+    for (let o = 0; o < 8; o++) {
+      const sg = [o & 4 ? 1 : -1, o & 2 ? 1 : -1, o & 1 ? 1 : -1];
+      tri(vert(0, sg), vert(1, sg), vert(2, sg));
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    return g;
+  }
+  const geo = lowQ ? lowGeo(BOX, 0.07) : highGeo();
+  const fxAttr = new THREE.InstancedBufferAttribute(new Float32Array(NP * 2), 2);
+  fxAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aFx', fxAttr);
+  canvas.dataset.q = lowQ ? 'low' : 'high';
+  const mesh = new THREE.InstancedMesh(geo, material, NP);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled = false;
+  const group = new THREE.Group();
+  group.add(mesh);
+  scene.add(group);
+
+  /* ---------- layout ---------- */
+  let vw = 1, vh = 1, camDist = 70;
+  function resize() {
+    vw = window.innerWidth; vh = window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowQ ? 1.25 : 1.75));
+    renderer.setSize(vw, vh, false);
+    const aspect = vw / vh;
+    camera.aspect = aspect;
+    const visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(15));
+    camDist = aspect < 1 ? Math.max(70, 31 / (visibleH * aspect)) : 70;
+    if (vw >= 900) camera.setViewOffset(vw, vh, -vw * 0.2, 0, vw, vh);
+    else camera.setViewOffset(vw, vh, 0, vh * 0.2, vw, vh);
+    camera.updateProjectionMatrix();
+  }
+
+  /* ---------- input ---------- */
+  const ndc = new THREE.Vector2(9, 9), tapNdc = new THREE.Vector2();
+  let pointerIn = false, dragging = false, dragMoved = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  let yaw = 0, pitch = 0, yawVel = 0, pitchVel = 0;
+  const TAP_SLOP = 6, TOUCH_SLOP = 12;    // px of travel that turns a press into a drag
+  /* a touch only counts as a tap if the page did not scroll during it or just before it (a fling being caught) */
+  let lastScroll = -1e9, downScrollY = 0, slop = TAP_SLOP;
+  window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  const parallax = new THREE.Vector2();
+  window.addEventListener('pointermove', (e) => {
+    ndc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1);
+    if (e.pointerType === 'mouse') pointerIn = true;
+    if (!dragging) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > slop) dragMoved = true;
+    const dx = e.clientX - lastX, dy = e.pointerType === 'mouse' ? e.clientY - lastY : 0;
+    lastX = e.clientX; lastY = e.clientY;
+    yaw += dx * 0.006; pitch = THREE.MathUtils.clamp(pitch + dy * 0.004, -0.6, 0.6);
+    yawVel = dx * 0.006; pitchVel = dy * 0.004;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { pointerIn = false; });
+  canvas.addEventListener('pointerdown', (e) => {
+    const touch = e.pointerType !== 'mouse';
+    dragging = true; slop = touch ? TOUCH_SLOP : TAP_SLOP;
+    dragMoved = touch && performance.now() - lastScroll < 250;
+    downScrollY = window.scrollY;
+    lastX = downX = e.clientX; lastY = downY = e.clientY; yawVel = pitchVel = 0;
+    if (e.pointerType !== 'mouse') pointerIn = true;
+    canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-drag');
+  });
+  const endDrag = (e) => {
+    const tap = dragging && !dragMoved && e.type === 'pointerup' && Math.abs(window.scrollY - downScrollY) < 2;
+    dragging = false; canvas.classList.remove('is-drag');
+    if (e.pointerType !== 'mouse') pointerIn = false;
+    if (tap) shatter(tapNdc.set((e.clientX / vw) * 2 - 1, -(e.clientY / vh) * 2 + 1));
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { if (shatter(null)) e.preventDefault(); return; }
+    const map = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.03], ArrowDown: [0, 0.03] };
+    if (!map[e.key]) return;
+    e.preventDefault(); yawVel += map[e.key][0]; pitchVel += map[e.key][1];
+  });
+
+  let litLayer = -1;
+  const layerLight = new Float32Array(4);
+  document.querySelectorAll('.layer').forEach((b) => {
+    const on = () => { litLayer = +b.dataset.layer; document.querySelectorAll('.layer').forEach((x) => x.classList.toggle('on', x === b)); };
+    const off = () => { litLayer = -1; b.classList.remove('on'); };
+    b.addEventListener('pointerenter', on); b.addEventListener('focus', on);
+    b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+    b.addEventListener('click', on);
+  });
+
+  /* ---------- frame ---------- */
+  let time = 0, animTime = 0, asm = 0, triggered = false, gather = 1;
+  const GATHER_DUR = 1.7;
+  /* The view morphs from the figure on show to the paged station over morphDur, the page glide's duration.
+     It flies from the figure itself when that stands still, otherwise from the drawn pose of every slot (a snapshot),
+     so a new target mid-flight or mid-scatter never jumps. A figure's own animation starts from its first frame when
+     it arrives (its morph passes ARRIVE) and runs while it is on show; until then it holds that first frame. */
+  const ARRIVE = 0.9;
+  let morphDur = PAGE_MS / 1000;
+  let shown = 0, from = 0, mt = 1, live = 0;
+  const running = new Uint8Array(KEYS.length), clk = new Float32Array(KEYS.length);
+  const startOf = (k) => { const st = STATES[k]; return RM || !st || !st.rig ? 0 : st.rig.start; };
+  const clockOf = (k) => (RM ? 0 : running[k] ? clk[k] : startOf(k));
+  function arrive(k) {
+    if (k === live) return;
+    live = k;
+    if (!running[k]) { running[k] = 1; clk[k] = startOf(k); }
+  }
+  const held = { n: 0, P: new Float32Array(NP * 3), Q: new Float32Array(NP * 4), S: new Float32Array(NP * 3), F: new Float32Array(NP * 2),
+    c: [0, 0, 0], k: 1, sk: 1, ix: Int32Array.from({ length: NP }, (_, i) => i), rot: [0, 0], rig: null, tag: null };
+  const baseRot = [0, 0];
+  function morphTo(k, snap = false, ms = PAGE_MS) {
+    if (!snap && mt >= 1 && !shPhase && gather >= 1) from = shown;
+    else {
+      held.n = count; held.P.set(curP); held.Q.set(curQ); held.S.set(curS); held.S.fill(0, count * 3); held.F.set(fx);
+      held.rot[0] = baseRot[0]; held.rot[1] = baseRot[1];
+      from = -1; gather = 1;
+    }
+    shPhase = 0; shQueued = -1;
+    shown = k; mt = RM ? 1 : 0; morphDur = ms / 1000;
+    quietUntil = performance.now() + 300;
+  }
+  view.go = (k, ms) => morphTo(k, false, ms);
+  /* the page opens on some station: show it at once; past the hero the modules gather into it */
+  function land(k) {
+    shown = from = k; mt = 1; live = -1; arrive(k);
+    gather = k > 0 && !RM ? 0 : 1;
+  }
+  view.land = land;
+  const vb = new THREE.Vector3(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
+  const sb = new THREE.Vector3(), tv = new THREE.Vector3();
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), q = new THREE.Quaternion(), qt = new THREE.Quaternion();
+  const qs = new THREE.Quaternion(), gqi = new THREE.Quaternion();
+  const asmE = new Float32Array(NP);
+
+  /* the word lifts out on the first interaction or after 1.2 s */
+  const trigger = () => { triggered = true; };
+  ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach((t) =>
+    window.addEventListener(t, trigger, { passive: true, once: true }));
+  const mat = new THREE.Matrix4(), inv = new THREE.Matrix4();
+  const raycaster = new THREE.Raycaster(), ro = new THREE.Vector3(), rd = new THREE.Vector3();
+  const fx = fxAttr.array;
+
+  /* language switch: a shock front runs out from the centre, pushing modules out and lighting them */
+  const RIP_DUR = 0.9, RIP_SPEED = 34;
+  let ripT = -1;
+  /* the experience figure carries a word in the page language: rebuild it, and if it is on show the modules
+     re-form into the new word from where they are */
+  const EXP = KEYS.indexOf('experience');
+  window.addEventListener('monolith:lang', () => {
+    if (!RM) ripT = 0;
+    if (!STATES[EXP]) return;
+    STATES[EXP] = figureStation('experience');
+    if (!RM && shown === EXP) morphTo(EXP, true);
+  });
+
+  /* tap on a figure: the modules break loose, fall onto a floor plane (gravity, a small bounce,
+     friction, spin), lie still for a moment and fly back into the figure. World space, no library. */
+  const FLOOR = -12.5, GRAV = 40, FALL_MAX = 3.2, REST_DUR = 0.5, REFORM_DUR = 1.4;
+  const curP = new Float32Array(NP * 3), curQ = new Float32Array(NP * 4), curS = new Float32Array(NP * 3);
+  const phP = new Float32Array(NP * 3), phV = new Float32Array(NP * 3), phW = new Float32Array(NP * 3);
+  const phQ = new Float32Array(NP * 4), phR = new Float32Array(NP);
+  let shPhase = 0, shT = 0, shN = 0;  // phase: 0 idle, 1 falling until all settle, 2 resting, 3 reforming
+  let shQueued = -1, stillAt = null;       // shQueued: a station hit while it was not standing, scattered once it stands
+  let count = NP;                          // pool slots drawn this frame
+  const matRange = { start: 0, count: 0 }, fxRange = { start: 0, count: 0 };
+
+  function rayLocal(v2) {
+    raycaster.setFromCamera(v2, camera);
+    inv.copy(group.matrixWorld).invert();
+    ro.copy(raycaster.ray.origin).applyMatrix4(inv);
+    rd.copy(raycaster.ray.direction).transformDirection(inv);
+  }
+  /* only modules on show can be hit */
+  function hitsFigure(v2) {
+    rayLocal(v2);
+    for (let i = 0; i < count; i++) {
+      const o = i * 3, dx = curP[o] - ro.x, dy = curP[o + 1] - ro.y, dz = curP[o + 2] - ro.z;
+      const along = dx * rd.x + dy * rd.y + dz * rd.z;
+      if (curS[o] > 1e-3 && dx * dx + dy * dy + dz * dz - along * along < 1.7) return true;
+    }
+    return false;
+  }
+  /* the station standing still on screen, or -1 */
+  function standing() {
+    return !shPhase && mt >= 1 ? shown : -1;
+  }
+  /* every station scatters, the cubes included; a hit during a morph or a running scatter waits for the figure */
+  function shatter(v2) {
+    if (RM) return false;
+    if (v2 && !hitsFigure(v2)) return false;
+    if (standing() >= 0) burst();
+    else shQueued = shown;
+    return true;
+  }
+  function burst() {
+    shPhase = 1; shT = 0; shN = count;
+    for (let i = 0; i < shN; i++) {
+      const o = i * 3;
+      _v.fromArray(curP, o).applyMatrix4(group.matrixWorld).toArray(phP, o);
+      qa.fromArray(curQ, i * 4).premultiply(group.quaternion).toArray(phQ, i * 4);
+      phR[i] = (BOX * (curS[o] + curS[o + 1] + curS[o + 2])) / 6;
+      const len = _v.length() || 1, out = 2 + Math.random() * 4;
+      phV[o] = (_v.x / len) * out + (Math.random() - 0.5) * 3;
+      phV[o + 1] = (_v.y / len) * out * 0.5 + 2 + Math.random() * 4;
+      phV[o + 2] = (_v.z / len) * out + (Math.random() - 0.5) * 3;
+      for (let a = 0; a < 3; a++) phW[o + a] = (Math.random() - 0.5) * 14;
+    }
+  }
+  /* one explicit Euler step; returns how many modules are still moving */
+  function stepPhysics(dt) {
+    const slide = Math.exp(-dt * 6), airSpin = Math.exp(-dt * 1.2), groundSpin = Math.exp(-dt * 7);
+    let moving = 0;
+    for (let i = 0; i < shN; i++) {
+      const o = i * 3, r = phR[i];
+      phV[o + 1] -= GRAV * dt;
+      phP[o] += phV[o] * dt; phP[o + 1] += phV[o + 1] * dt; phP[o + 2] += phV[o + 2] * dt;
+      let spin = airSpin, grounded = false;
+      if (phP[o + 1] - r <= FLOOR) {
+        phP[o + 1] = FLOOR + r;
+        phV[o + 1] = phV[o + 1] < -6 ? -phV[o + 1] * 0.28 : 0;
+        phV[o] *= slide; phV[o + 2] *= slide;
+        spin = groundSpin; grounded = phV[o + 1] === 0;
+      }
+      phW[o] *= spin; phW[o + 1] *= spin; phW[o + 2] *= spin;
+      const wl = Math.hypot(phW[o], phW[o + 1], phW[o + 2]);
+      if (!grounded || wl > 0.5 || Math.hypot(phV[o], phV[o + 2]) > 0.3) moving++;
+      if (wl > 1e-3) {
+        _v.set(phW[o] / wl, phW[o + 1] / wl, phW[o + 2] / wl);
+        qt.setFromAxisAngle(_v, wl * dt);
+        qa.fromArray(phQ, i * 4).premultiply(qt).toArray(phQ, i * 4);
+      }
+    }
+    return moving;
+  }
+
+  /* full pose of pool slot i in station st; the word modules blend towards their letter pixel */
+  function sampleState(st, i, p, qo, so) {
+    const j = st.ix[i], k = st.k, c = st.c, sk = i < st.n ? st.sk : 0;
+    p.set((st.P[j * 3] - c[0]) * k, (st.P[j * 3 + 1] - c[1]) * k, (st.P[j * 3 + 2] - c[2]) * k);
+    qo.fromArray(st.Q, j * 4);
+    so.set(st.S[j * 3] * sk, st.S[j * 3 + 1] * sk, st.S[j * 3 + 2] * sk);
+    if (st.alt && st.alt[j]) {
+      const e = asmE[j];
+      if (e > 0) {
+        tv.fromArray(st.P2, j * 3); p.lerp(tv, e);
+        qs.fromArray(st.Q2, j * 4); qo.slerp(qs, e);
+        tv.fromArray(st.S2, j * 3); so.lerp(tv, e);
+        if (!RM) {
+          const w = Math.sin(Math.PI * e);
+          p.addScaledVector(UP_LOCAL, w * 2.4 + e * Math.sin(animTime * 1.6 + st.C2[j] * 0.38) * 0.07);
+          if (w > 0.001) { qt.setFromAxisAngle(axis[i], w * 2.2); qo.premultiply(qt); }
+        }
+      }
+    }
+  }
+  /* word weight of slot i in station st: 0 off the hero, the assembly progress of its word module on it */
+  const wordOf = (st, i) => (st.alt ? asmE[st.ix[i]] : 0);
+
+  /* the other stations are built after the first frame, nearest to the scroll position first, one per idle slot */
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 40));
+  function prebuild() {
+    const here = shown;
+    let next = -1;
+    for (let k = 0; k < STATES.length; k++) if (!STATES[k] && (next < 0 || Math.abs(k - here) < Math.abs(next - here))) next = k;
+    if (next < 0) return;
+    stateAt(next);
+    idle(prebuild);
+  }
+
+  function frame(dt) {
+    time += dt;
+    if (!RM) animTime += dt;
+    if (time > 1.2) triggered = true;
+
+    if (mt < 1) mt = Math.min(1, mt + dt / morphDur);
+    const rest = mt >= 1;
+    const a = rest ? shown : from, b = shown, t = rest ? 0 : mt;
+    const A = rest ? stateAt(b) : a >= 0 ? stateAt(a) : held, B = rest ? A : stateAt(b), te = easeIO(t);
+    /* per-module stagger: from a standing figure the first modules land by t = 0.7 and the last at 1;
+       from a snapshot they start nearly together */
+    const lag = a >= 0 ? 0.3 / 0.45 : 0.3;
+    if (rest || t >= ARRIVE) arrive(b);
+    for (let k = 0; k < running.length; k++) {
+      if (!running[k]) continue;
+      if (k === live || k === a || k === b) clk[k] += dt;
+      else running[k] = 0;
+    }
+
+    /* word assembly: 0 = full cube, 1 = word above a stepped pit */
+    const asmTarget = triggered ? 1 : 0;
+    if (RM) asm = asmTarget;
+    else asm += THREE.MathUtils.clamp(asmTarget - asm, -dt / 0.9, dt / 1.4);
+    for (let k = 0; k < altIdx.length; k++) {
+      const i = altIdx[k];
+      asmE[i] = easeIO(clamp01((asm * 1.5 - heroState.D2[i]) / 0.5));
+    }
+
+    /* a drag offsets the view; scrolling on eases it back so every state is seen from its intended angle */
+    if (!dragging) {
+      const damp = Math.pow(0.93, dt * 60);
+      yaw += yawVel * dt * 60; pitch = THREE.MathUtils.clamp(pitch + pitchVel * dt * 60, -0.6, 0.6);
+      yawVel *= damp; pitchVel *= damp;
+      pitch *= Math.pow(0.985, dt * 60);
+      yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+      if (!rest) {
+        const k = Math.exp((-dt / morphDur) * 7);
+        yaw *= k; pitch *= k; yawVel *= k; pitchVel *= k;
+      }
+    }
+    const idle = RM ? 0 : Math.sin(time * 0.18) * 0.1;
+    baseRot[0] = A.rot[0] + (B.rot[0] - A.rot[0]) * te; baseRot[1] = A.rot[1] + (B.rot[1] - A.rot[1]) * te;
+    group.rotation.set(baseRot[0] + pitch, baseRot[1] + yaw + idle, 0);
+
+    const pk = 1 - Math.exp(-dt * 3);
+    parallax.x += ((pointerIn && !dragging ? ndc.x : 0) - parallax.x) * pk;
+    parallax.y += ((pointerIn && !dragging ? ndc.y : 0) - parallax.y) * pk;
+    camera.position.set(parallax.x * 2.2, 2 + parallax.y * 1.6, camDist);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    group.updateMatrixWorld();
+
+    const st = standing();
+    if (shQueued >= 0 && st === shQueued) { shQueued = -1; burst(); }
+    if (shPhase) {
+      shT += dt;
+      const still = shPhase < 3 ? stepPhysics(dt) === 0 : false;
+      if (shPhase === 1 && (still || shT > FALL_MAX)) { shPhase = 2; shT = 0; }
+      else if (shPhase === 2 && shT > REST_DUR) { shPhase = 3; shT = 0; }
+      else if (shPhase === 3 && shT > REFORM_DUR) shPhase = 0;
+    }
+    const hoverOn = pointerIn && !shPhase;
+    if (hoverOn) rayLocal(ndc);
+    else if (shPhase) inv.copy(group.matrixWorld).invert();
+    gqi.copy(group.quaternion).invert();
+
+    const hk = 1 - Math.exp(-dt * 9);
+    const wLayers = a === 1 ? 1 - te : b === 1 ? te : 0;
+    for (let l = 0; l < 4; l++) layerLight[l] += ((litLayer === l ? 1 : 0) - layerLight[l]) * (1 - Math.exp(-dt * 6));
+    const ripFront = ripT * RIP_SPEED, ripA = ripT >= 0 ? 1 - ripT / RIP_DUR : 0;
+
+    const moving = a !== b && t > 0;
+    /* figures animate on their own clocks; during a morph both ends keep moving */
+    if (A.rig) A.rig.pose(clockOf(a), parallax, A.list);
+    if (B.rig && B !== A && moving) B.rig.pose(clockOf(b), parallax, B.list);
+    count = moving ? Math.max(A.n, B.n) : A.n;
+    const L = a === 1 ? A : B, lit = wLayers > 0 && L.tag;
+    /* a cube that stood still last frame as well: its modules outside the word keep last frame's matrix unless the
+       pointer lifts them, so only those near the pointer ray are recomposed */
+    const still = rest && !A.rig && gather >= 1 && !shPhase && ripT < 0;
+    const keep = still && stillAt === A;
+    stillAt = still ? A : null;
+
+    for (let i = 0; i < count; i++) {
+      if (keep && !A.alt[A.ix[i]] && hover[i] <= 0.001) {
+        let near = false;
+        if (hoverOn) {
+          const o = i * 3, dx = curP[o] - ro.x, dy = curP[o + 1] - ro.y, dz = curP[o + 2] - ro.z;
+          const along = dx * rd.x + dy * rd.y + dz * rd.z;
+          near = dx * dx + dy * dy + dz * dz - along * along < 3.4 * 3.4;
+        }
+        if (!near) { hover[i] += (0 - hover[i]) * hk; continue; }
+      }
+      const ti = moving ? easeIO(clamp01((t - delay[i] * lag) / (1 - 0.45 * lag))) : 0;
+      const jA = A.ix[i], jB = B.ix[i];
+      /* core heat: the hero cube glows from its centre, the word modules heat up as they rise; a module that has
+         landed takes the target's pose, one that has not left yet keeps the source's */
+      let g, h;
+      if (ti === 1) {
+        sampleState(B, i, pos, q, scl);
+        const hB = B.F[jB * 2 + 1];
+        g = B.F[jB * 2]; h = hB + (1 - hB) * wordOf(B, i);
+      } else {
+        sampleState(A, i, pos, q, scl);
+        g = A.F[jA * 2]; h = A.F[jA * 2 + 1];
+        h += (1 - h) * wordOf(A, i);
+      }
+      if (ti > 0 && ti < 1) {
+        sampleState(B, i, vb, qb, sb);
+        pos.lerp(vb, ti);
+        q.slerp(qb, ti);
+        scl.lerp(sb, ti);
+        const wB = wordOf(B, i), hB = B.F[jB * 2 + 1];
+        g += (B.F[jB * 2] - g) * ti;
+        h += (hB + (1 - hB) * wB - h) * ti;
+        if (!RM) {
+          const w = Math.sin(Math.PI * ti);
+          pos.x += arc[i * 3] * w; pos.y += arc[i * 3 + 1] * w; pos.z += arc[i * 3 + 2] * w;
+          if (w > 0.001) { qt.setFromAxisAngle(axis[i], w * 1.6); q.premultiply(qt); }
+        }
+      }
+
+      if (lit && i < L.n) {
+        const tag = L.tag[L.ix[i]];
+        if (tag >= 0 && layerLight[tag] > 0.001) {
+          const w = layerLight[tag] * wLayers;
+          pos.y += w * 1.2; g += w * 0.12;
+        }
+      }
+
+      if (gather < 1) {
+        const f = easeIO(clamp01((gather * 1.45 - delay[i]) / 0.8));
+        _v.fromArray(cloud, i * 3); pos.lerpVectors(_v, pos, f);
+        qa.copy(q); qb.fromArray(cloudQ, i * 4); q.slerpQuaternions(qb, qa, f);
+        scl.multiplyScalar(0.35 + 0.65 * f);
+        g *= f; h *= f;
+      }
+
+      if (shPhase && i < shN) {
+        _v.fromArray(phP, i * 3);
+        qb.fromArray(phQ, i * 4).premultiply(gqi);
+        if (shPhase === 3) {
+          const f = easeIO(clamp01((shT / REFORM_DUR - delay[i] * 0.9) / 0.58));
+          _v.y += Math.sin(Math.PI * f) * 3;
+          pos.lerpVectors(_v.applyMatrix4(inv), pos, f);
+          qa.copy(q); q.slerpQuaternions(qb, qa, f);
+        } else {
+          pos.copy(_v.applyMatrix4(inv)); q.copy(qb);
+        }
+      }
+
+      if (ripA > 0) {
+        const len = pos.length(), d = len - ripFront, w = Math.exp(-(d * d) / 6) * ripA;
+        if (w > 0.002) { pos.multiplyScalar(1 + (w * 1.1) / Math.max(len, 1)); g += w * 0.55; }
+      }
+
+      let hTarget = 0;
+      if (hoverOn) {
+        const dx = pos.x - ro.x, dy = pos.y - ro.y, dz = pos.z - ro.z;
+        const along = dx * rd.x + dy * rd.y + dz * rd.z;
+        const perp = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along));
+        hTarget = 1 - smooth(0, 3.4, perp);
+      }
+      hover[i] += (hTarget - hover[i]) * hk;
+      if (hover[i] > 0.001) pos.addScaledVector(rd, -hover[i] * 1.3);
+
+      pos.toArray(curP, i * 3); q.toArray(curQ, i * 4); scl.toArray(curS, i * 3);
+      mat.compose(pos, q, scl);
+      mesh.setMatrixAt(i, mat);
+      fx[i * 2] = g; fx[i * 2 + 1] = h;
+    }
+    /* draw and upload only the slots in use; the range objects are reused, so the frame allocates nothing */
+    mesh.count = count;
+    matRange.count = count * 16; fxRange.count = count * 2;
+    mesh.instanceMatrix.updateRanges.length = 0; mesh.instanceMatrix.updateRanges.push(matRange);
+    fxAttr.updateRanges.length = 0; fxAttr.updateRanges.push(fxRange);
+    mesh.instanceMatrix.needsUpdate = true;
+    fxAttr.needsUpdate = true;
+    if (gather < 1) gather = Math.min(1, gather + dt / GATHER_DUR);
+    if (ripT >= 0) { ripT += dt; if (ripT > RIP_DUR) ripT = -1; }
+  }
+
+  function render3d() { renderer.render(scene, camera); }
+
+  let raf = 0, last = 0;
+  /* runtime fallback: frame intervals are gathered in 2 s windows (not around a morph's start, when a figure may be
+     built, nor across a hidden tab); a window whose median is over 22 ms switches to the low tier between frames */
+  const gaps = [];
+  let gapsFrom = 0, quietUntil = 0;
+  function watch(now, gap) {
+    if (lowQ || forcedQ) return;
+    if (now < quietUntil) { gaps.length = 0; gapsFrom = now; return; }
+    gaps.push(gap);
+    if (now - gapsFrom < 2000) return;
+    gaps.sort((x, y) => x - y);
+    const slow = gaps[gaps.length >> 1] > 22;
+    gaps.length = 0; gapsFrom = now;
+    if (!slow) return;
+    rememberQ('low');
+    useLow();
+  }
+  /* the light tier replaces the module between frames: the instance matrices stay, so nothing jumps */
+  function useLow() {
+    lowQ = true;
+    const old = mesh.geometry;
+    mesh.geometry = lowGeo(BOX, 0.07);
+    mesh.geometry.setAttribute('aFx', fxAttr);
+    old.dispose();
+    canvas.dataset.q = 'low';
+    resize();
+  }
+  /* startup probe, while boot.js still keeps the page hidden: the 10648-module cube on the full module at the real
+     pixel ratio, two warm-up frames (shader compile) and a sync, then PROBE_N frames back to back and one sync.
+     The full module is kept only if a frame costs at most 35% of a 60 Hz frame, leaving the rest for the morphs,
+     the page and other tabs. The result is shown in data-q-probe. */
+  const PROBE_N = 10, PROBE_BUDGET = 1000 / 60, PROBE_SHARE = 0.35;
+  function probeTier() {
+    const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const t0 = performance.now();
+    render3d(); render3d(); sync();
+    const t1 = performance.now();
+    for (let i = 0; i < PROBE_N; i++) render3d();
+    sync();
+    const t2 = performance.now(), ms = (t2 - t1) / PROBE_N, low = ms > PROBE_BUDGET * PROBE_SHARE;
+    canvas.dataset.qProbe = `${ms.toFixed(2)} ms/frame, limit ${(PROBE_BUDGET * PROBE_SHARE).toFixed(1)} of ${PROBE_BUDGET.toFixed(1)} ms,`
+      + ` ${low ? 'low' : 'high'}, probe ${(t2 - t0).toFixed(0)} ms`;
+    rememberQ(low ? 'low' : 'high');
+    if (low) useLow();
+  }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60);
+    watch(now, now - last);
+    last = now;
+    frame(dt); render3d();
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { if (!raf) { last = performance.now(); quietUntil = last + 500; raf = requestAnimationFrame(loop); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+  window.__advance = (n = 1) => { for (let k = 0; k < n; k++) frame(1 / 60); render3d(); };
+
+  window.addEventListener('resize', resize);
+  resize();
+  land(station);
+  frame(1 / 60);
+  if (!lowQ && !forcedQ && !storedQ) probeTier();
+  else if (storedQ && !forcedQ && lowQ === (storedQ === 'low')) canvas.dataset.qProbe = `cached: ${storedQ}`;
+  render3d();
+  if (!document.hidden) start();
+  idle(prebuild);
+}
+</script>
+</body>
+</html>

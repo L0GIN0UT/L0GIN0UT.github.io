@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Иван Логин — Python backend-разработчик</title>
+<style>
+:root{--bg:#0b0b0c;--ink:#ecebe6;--mu:#8d8b85;--line:rgba(255,255,255,.14);--acc:#ff5b1f}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+.v{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.pl{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:10;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;height:32px;box-sizing:border-box;font:500 11px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ink);background:rgba(11,11,12,.86);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);letter-spacing:.04em;white-space:nowrap}
+.pl-who{display:inline-block;max-width:260px;overflow:hidden;transition:max-width .45s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.pl.min:not(:hover):not(:focus-within) .pl-who{max-width:0;opacity:0}
+.pl.min:not(:hover):not(:focus-within){padding-left:4px}
+.pl-who .n{color:var(--mu)}
+#plText{display:inline-grid;transition:opacity .25s,filter .25s}
+#plText>span{grid-area:1/1;visibility:hidden}
+#plText>.on{visibility:visible}
+.pl.swap #plText{opacity:0;filter:blur(3px)}
+.pl-dots{display:flex;align-items:center}
+.pl-dot{position:relative;width:24px;height:28px;padding:0;margin:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:inherit;font:inherit}
+.pl-dot::before{content:"";width:6px;height:6px;background:var(--c);opacity:.55;outline:1px solid transparent;outline-offset:3px;transition:width .2s,height .2s,opacity .2s,outline-color .9s}
+.pl-dot:hover::before{opacity:1}
+.pl-dot[aria-current="true"]::before{width:8px;height:8px;opacity:1;outline-color:var(--acc)}
+.pl-dot:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+.pl-dot::after{content:attr(data-name);position:absolute;bottom:calc(100% + 12px);left:50%;transform:translate(-50%,4px);padding:6px 8px;background:rgba(11,11,12,.94);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.pl-dot:hover::after,.pl-dot:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){.pl{left:max(8px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));height:28px;padding:0 2px}.pl-who{display:none}.pl-dot::after{left:0;transform:translateY(4px)}.pl-dot:hover::after,.pl-dot:focus-visible::after{transform:none}}
+@media (prefers-reduced-motion:reduce){.pl-dot::before,.pl-dot::after,#plText,.pl-who{transition:none}}
+</style>
+</head>
+<body>
+<iframe class="v" id="va" title=""></iframe>
+<iframe class="v" id="vb" title="" style="clip-path:path('M0 0z')"></iframe>
+<canvas id="fx" aria-hidden="true"></canvas>
+<nav class="pl" id="pl">
+  <span class="pl-who" aria-hidden="true"><span class="n" id="plLabel"></span> <span id="plText"></span></span>
+  <span class="pl-dots" id="plDots"></span>
+</nav>
+<script>
+const VERSIONS = [
+  { key: 'scheme', file: 'scheme.html', accent: '#3ddc84', name: { ru: 'Схема', en: 'Diagram' } },
+  { key: 'monolith', file: 'monolith.html', accent: '#ff5b1f', name: { ru: 'Кубы', en: 'Cubes' } },
+  { key: 'depth', file: 'depth.html', accent: '#ff8a2a', name: { ru: 'Точки', en: 'Points' } },
+  { key: 'source', file: 'source.html', accent: '#ff6a2b', name: { ru: 'Код', en: 'Code' } },
+  { key: 'session', file: 'session.html', accent: '#f2a93b', name: { ru: 'Частицы', en: 'Particles' } },
+]
+const UI = {
+  ru: { label: 'Тема:', nav: 'Темы оформления' },
+  en: { label: 'Theme:', nav: 'Themes' },
+}
+const EMPTY = 'path("M0 0z")', DUR = 1100
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+function bez(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t
+  return x => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let lo = 0, hi = 1, t = x
+    for (let i = 0; i < 24; i++) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2 }
+    return sy(t)
+  }
+}
+const ease = bez(0.55, 0.05, 0.25, 1)
+const rect = (x, y, w, h) => `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`
+
+const lang = () => (localStorage.getItem('site-lang') === 'en' ? 'en' : 'ru')
+const params = new URLSearchParams(location.search)
+let front = document.getElementById('va'), back = document.getElementById('vb')
+let cur = -1, busy = false
+
+function nextIndex(exclude) {
+  let bag = JSON.parse(sessionStorage.getItem('site-bag') || '[]').filter(i => i !== exclude && VERSIONS[i])
+  if (!bag.length) bag = VERSIONS.map((_, i) => i).filter(i => i !== exclude)
+  const pick = bag[Math.floor(Math.random() * bag.length)]
+  sessionStorage.setItem('site-bag', JSON.stringify(bag.filter(i => i !== pick)))
+  return pick
+}
+
+function srcFor(i) { return `${VERSIONS[i].file}?lang=${lang()}` }
+
+function remember(i) {
+  cur = i
+  localStorage.setItem('site-v-last', VERSIONS[i].key)
+  const u = new URL(location.href)
+  u.searchParams.set('v', VERSIONS[i].key)
+  history.replaceState(null, '', u)
+  front.title = VERSIONS[i].name[lang()]
+  renderPlaque()
+}
+
+function renderPlaque() {
+  const l = lang(), t = UI[l], txt = document.getElementById('plText')
+  document.documentElement.lang = l
+  document.getElementById('pl').setAttribute('aria-label', t.nav)
+  document.getElementById('plLabel').textContent = t.label
+  txt.replaceChildren(...VERSIONS.map((x, i) => Object.assign(document.createElement('span'), { textContent: x.name[l], className: i === cur ? 'on' : '' })))
+  dots().forEach((b, i) => { b.setAttribute('aria-label', VERSIONS[i].name[l]); b.dataset.name = VERSIONS[i].name[l] })
+  markDot(cur)
+}
+
+const dots = () => [...document.querySelectorAll('#plDots .pl-dot')]
+function markDot(i) {
+  const pl = document.getElementById('pl'), inside = pl.contains(document.activeElement)
+  pl.style.setProperty('--acc', VERSIONS[i].accent)
+  dots().forEach((b, k) => {
+    b.setAttribute('aria-current', String(k === i))
+    if (!inside) b.tabIndex = k === i ? 0 : -1
+  })
+}
+
+function load(frame, i) {
+  const cap = ms => new Promise(r => setTimeout(r, ms))
+  return new Promise(res => {
+    frame.addEventListener('load', () => {
+      const w = frame.contentWindow, doc = frame.contentDocument
+      if (doc.documentElement.classList.contains('booting')) {
+        Promise.race([new Promise(r => w.addEventListener('boot:ready', r, { once: true })), cap(1500)]).then(res)
+        return
+      }
+      Promise.race([doc.fonts.ready, cap(1500)])
+        .then(() => Promise.race([new Promise(r => w.requestAnimationFrame(() => w.requestAnimationFrame(r))), cap(500)]))
+        .then(res)
+    }, { once: true })
+    frame.src = srcFor(i)
+  })
+}
+
+const warmed = new Set()
+function warm(i) {
+  const c = navigator.connection
+  if (i === cur || (c && (c.saveData || /2g$/.test(c.effectiveType)))) return
+  const url = new URL(srcFor(i), location.href).href
+  if (warmed.has(url)) return
+  warmed.add(url)
+  fetch(url, { priority: 'low' })
+    .then(r => (r.ok ? r.text() : ''))
+    .then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      for (const el of doc.querySelectorAll('script[src],link[rel="stylesheet"][href]')) {
+        const href = new URL(el.getAttribute(el.tagName === 'SCRIPT' ? 'src' : 'href'), url).href
+        if (warmed.has(href)) continue
+        warmed.add(href)
+        const link = document.createElement('link')
+        link.rel = 'prefetch'
+        link.href = href
+        document.head.append(link)
+      }
+    })
+    .catch(err => { warmed.delete(url); console.warn('theme prefetch failed:', err) })
+}
+
+function plaqueOrigin(W, H) {
+  const r = document.getElementById('pl').getBoundingClientRect()
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+}
+
+function rebuild(to, from) {
+  const fx = document.getElementById('fx'), g = fx.getContext('2d')
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2)
+  fx.width = W * dpr; fx.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const cols = W < 640 ? 5 : 9, tw = W / cols, rows = Math.max(3, Math.round(H / tw)), th = H / rows
+  const o = plaqueOrigin(W, H), tiles = []
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = c * tw, y = r * th
+    tiles.push({ x, y, full: rect(x, y, tw, th), d: Math.hypot(o.x - x - tw / 2, o.y - y - th / 2) + Math.random() * tw * 0.6 })
+  }
+  const mx = Math.max(...tiles.map(t => t.d))
+  tiles.forEach(t => { t.d = t.d / mx * 0.52 })
+  const acc = VERSIONS[to].accent
+  return new Promise(done => {
+    const t0 = performance.now()
+    let lastA = null, lastB = null
+    const frame = now => {
+      const p = clamp((now - t0) / DUR)
+      let pa = '', pb = ''
+      g.clearRect(0, 0, W, H); g.strokeStyle = acc; g.lineWidth = 1
+      for (const t of tiles) {
+        const q = ease(clamp((p - t.d) / 0.48))
+        if (q === 0) { pa += t.full; continue }
+        if (q === 1) { pb += t.full; continue }
+        const s = Math.abs(Math.cos(q * Math.PI)), sy = 1 - 0.1 * Math.sin(q * Math.PI)
+        const w = tw * s, h = th * sy, x = t.x + (tw - w) / 2, y = t.y + (th - h) / 2
+        if (q < 0.5) { if (w > 0.2) pa += rect(x, y, w, h) } else pb += rect(x, y, w, h)
+        g.globalAlpha = Math.sin(q * Math.PI) * 0.9
+        g.beginPath(); g.moveTo(x + 0.5, y); g.lineTo(x + 0.5, y + h); g.moveTo(x + w - 0.5, y); g.lineTo(x + w - 0.5, y + h); g.stroke()
+      }
+      g.globalAlpha = 1
+      if (pa !== lastA) { front.style.clipPath = pa ? `path("${pa}")` : EMPTY; lastA = pa }
+      if (pb !== lastB) { back.style.clipPath = pb ? `path("${pb}")` : EMPTY; lastB = pb }
+      if (p < 1) requestAnimationFrame(frame)
+      else { g.clearRect(0, 0, W, H); done() }
+    }
+    requestAnimationFrame(frame)
+  })
+}
+
+let minT = 0
+function showFull() {
+  const pl = document.getElementById('pl')
+  pl.classList.remove('min')
+  clearTimeout(minT)
+  minT = setTimeout(() => pl.classList.add('min'), 4000)
+}
+
+async function switchTo(i, keepFocus) {
+  if (busy || i === cur) return
+  busy = true
+  const pl = document.getElementById('pl')
+  markDot(i)
+  await load(back, i)
+  pl.classList.add('swap')
+  if (!reduced) await rebuild(i, cur)
+  back.style.clipPath = ''
+  front.style.clipPath = EMPTY
+  front.removeAttribute('src')
+  ;[front, back] = [back, front]
+  front.style.zIndex = 1; back.style.zIndex = 0
+  remember(i)
+  pl.classList.remove('swap')
+  showFull()
+  if (!keepFocus) front.contentWindow.focus()
+  busy = false
+}
+
+const plDots = document.getElementById('plDots')
+plDots.innerHTML = VERSIONS.map((v, i) => `<button class="pl-dot" type="button" data-i="${i}" style="--c:${v.accent}"></button>`).join('')
+const dotOf = e => e.target instanceof Element && e.target.closest('.pl-dot')
+plDots.addEventListener('click', e => { const b = dotOf(e); if (b) switchTo(Number(b.dataset.i), e.detail === 0) })
+for (const type of ['pointerover', 'focusin', 'touchstart']) plDots.addEventListener(type, e => { const b = dotOf(e); if (b) warm(Number(b.dataset.i)) }, { passive: true })
+plDots.addEventListener('keydown', e => {
+  const all = dots(), k = all.indexOf(document.activeElement), n = all.length
+  const to = { ArrowRight: k + 1, ArrowDown: k + 1, ArrowLeft: k - 1, ArrowUp: k - 1, Home: 0, End: n - 1 }[e.key]
+  if (to === undefined || k < 0) return
+  e.preventDefault()
+  const t = all[(to + n) % n]
+  all.forEach(b => { b.tabIndex = b === t ? 0 : -1 })
+  t.focus()
+})
+plDots.addEventListener('focusout', e => { if (!plDots.contains(e.relatedTarget)) dots().forEach((b, k) => { b.tabIndex = k === cur ? 0 : -1 }) })
+addEventListener('storage', e => { if (e.key === 'site-lang' && cur >= 0) { renderPlaque(); front.title = VERSIONS[cur].name[lang()] } })
+
+const asked = VERSIONS.findIndex(v => v.key === params.get('v'))
+const last = VERSIONS.findIndex(v => v.key === localStorage.getItem('site-v-last'))
+const first = asked >= 0 ? asked : nextIndex(last)
+front.style.zIndex = 1; back.style.zIndex = 0
+front.src = srcFor(first)
+remember(first)
+showFull()
+window.__switch = i => switchTo(i)
+</script>
+</body>
+</html>

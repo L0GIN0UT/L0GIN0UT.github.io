@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Разобрать Логина</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,300..700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#D7DBDD;--ink:#17171A;--muted:#66635D;--acc:#C8320C}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font-family:'Martian Mono',ui-monospace,monospace;font-weight:300;font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;padding:20px clamp(20px,4vw,56px);font-size:11px;letter-spacing:.04em}
+header span:last-child{color:var(--muted)}
+#story{position:relative;height:660vh}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+svg#dev{position:absolute;inset:0;width:100%;height:100%}
+.hit{cursor:pointer;fill:transparent}
+.panel{position:absolute;left:clamp(20px,6vw,96px);top:50%;translate:0 -50%;width:min(420px,34vw);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
+.panel.on{opacity:1;visibility:visible}
+h1{font-family:'Martian Mono',monospace;font-stretch:75%;font-weight:600;font-size:clamp(54px,6.6vw,104px);line-height:.92;letter-spacing:-.04em;margin:0}
+h1 i{font-style:normal;color:var(--acc)}
+h2{font-family:'Martian Mono',monospace;font-stretch:75%;font-weight:600;font-size:clamp(28px,2.6vw,40px);line-height:1;letter-spacing:-.03em;margin:0 0 18px}
+h2 .n{font-family:'Martian Mono',monospace;font-size:12px;vertical-align:top;margin-right:10px;color:var(--acc)}
+.panel p{font-size:14px;line-height:1.75;margin:0 0 16px}
+.panel p.big{font-size:15px;margin-top:26px}
+.panel b{font-weight:500}
+.tool{all:unset;cursor:pointer;display:inline-flex;gap:10px;align-items:center;margin-top:10px;padding:12px 18px;border:1px solid var(--ink);border-radius:99px;font-size:12px;transition:background .2s,color .2s}
+.tool:hover,.tool:focus-visible{background:var(--ink);color:var(--paper)}
+.tool:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.tool[disabled]{opacity:.45;pointer-events:none}
+.sub{color:var(--muted);font-size:11px;margin-top:14px}
+.plist{list-style:none;margin:0;padding:0;border-top:1px solid #B9BEC1}
+.plist button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 12px;width:100%;padding:12px 0;border-bottom:1px solid #B9BEC1}
+.plist button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.plist .t{font-stretch:75%;font-weight:500;font-size:17px;line-height:1.1}
+.plist .l{font-size:10px;color:var(--muted);align-self:center}
+.plist .d{grid-column:1/-1;font-size:11.5px;line-height:1.6;color:var(--muted);display:none}
+.plist button.on .t{color:var(--acc)}
+.plist button.on .d{display:block}
+#out{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:80px clamp(20px,6vw,96px)}
+#out h2{font-size:clamp(48px,6vw,96px)}
+.links{display:flex;flex-direction:column;gap:10px;font-stretch:75%;font-weight:500;font-size:clamp(22px,2.4vw,32px)}
+.links a{text-decoration:none;width:max-content;max-width:100%;border-bottom:1px solid #B9BEC1}
+.links a:hover{color:var(--acc);border-color:var(--acc)}
+#out .tool{align-self:flex-start;margin-top:36px}
+@media (max-width:820px){
+  .panel{left:20px;right:20px;top:auto;bottom:0;translate:none;width:auto;padding:28px 0 32px;background:linear-gradient(transparent,var(--paper) 22%)}
+  h1{font-size:52px}
+  h2{font-size:26px}
+  .panel p{font-size:13px;line-height:1.65}
+  .panel p.big{margin-top:14px}
+  .plist .t{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<header><span>L0GIN0UT</span><span id="hud">корпус закрыт</span></header>
+
+<div id="story">
+  <div class="stage">
+    <svg id="dev" role="img" aria-label="Устройство L0GIN0UT в разобранном виде: слои входы, анализ, сервисы, периметр"></svg>
+
+    <section class="panel on" data-from="-1" data-to="0.6">
+      <h1>Иван<br><i>Логин</i></h1>
+      <p class="big">Разбираюсь, как устроено что угодно — от сетевого пакета до продакшена. Честно будет начать с меня.</p>
+      <button class="tool" id="unscrew" type="button">открутить винты ⟲</button>
+      <p class="sub">или просто листайте</p>
+    </section>
+
+    <section class="panel" data-from="0.6" data-to="1.6">
+      <h2><span class="n">01</span>Что приходит на вход</h2>
+      <p>Прежде чем строить — понять данные. Разбираю протоколы и потоки: <b>Modbus TCP</b>, сетевой трафик, логи, realtime-потоки с датчиков на 500 Гц.</p>
+    </section>
+    <section class="panel" data-from="1.6" data-to="2.6">
+      <h2><span class="n">02</span>Найти закономерность</h2>
+      <p>Фильтрация, признаки, классификаторы, поиск аномалий. На сценариях ARP-спуфинга — <b>Precision / Recall = 1</b>.</p>
+    </section>
+    <section class="panel" data-from="2.6" data-to="3.6">
+      <h2><span class="n">03</span>Собрать систему</h2>
+      <p>Микросервисы на FastAPI и Django/DRF, очереди RabbitMQ и Celery, PostgreSQL, Redis. Сайт международной конференции — <b>с нуля до прода за 2–3 недели</b>.</p>
+    </section>
+    <section class="panel" data-from="3.6" data-to="4.6">
+      <h2><span class="n">04</span>Закрыть периметр</h2>
+      <p>Docker, nginx, JWT/OTP, ELK, CI/CD. По образованию — информационная безопасность, поэтому <b>периметр продумываю так же внимательно, как ядро</b>.</p>
+    </section>
+    <section class="panel" data-from="4.6" data-to="99">
+      <h2><span class="n">05</span>Сквозь слои</h2>
+      <p>Каждый проект — вертикаль через слои, которые он задевает.</p>
+      <ul class="plist" id="plist"></ul>
+    </section>
+  </div>
+</div>
+
+<section id="out">
+  <h2>Собрать обратно</h2>
+  <div class="links">
+    <a href="https://t.me/L0GIN0UT">t.me/L0GIN0UT</a>
+    <a href="mailto:ivan.login.02@mail.ru">ivan.login.02@mail.ru</a>
+    <a href="https://github.com/L0GIN0UT">github.com/L0GIN0UT</a>
+  </div>
+  <button class="tool" id="logout" type="button">logout() — закрутить винты</button>
+</section>
+
+<script>
+const LAYERS = [
+  { name: 'входы', chips: [['Modbus TCP', .7, .7, 2.6, 1.4], ['трафик · PCAP', 6.5, .7, 2.8, 1.4], ['HTTP / WS', .7, 4, 1.9, 2], ['логи', .7, 7.8, 1.8, 1.5], ['датчики 500 Гц', 6.4, 7.6, 2.9, 1.6]] },
+  { name: 'анализ', chips: [['NumPy · SciPy', .7, .7, 2.8, 1.5], ['признаки', 7.3, .8, 2, 1.4], ['фильтры', 7.6, 4, 1.7, 1.8], ['XGBoost', .8, 7.6, 2.2, 1.6], ['аномалии', 7.2, 7.5, 2.1, 1.8]] },
+  { name: 'сервисы', chips: [['FastAPI', .7, .7, 2.2, 1.5], ['Django / DRF', 6.6, .7, 2.7, 1.5], ['Redis', .8, 4.1, 1.6, 1.6], ['React', 7.8, 4, 1.5, 1.6], ['PostgreSQL', .7, 7.6, 2.6, 1.7], ['RabbitMQ · Celery', 6.2, 7.6, 3.1, 1.7]] },
+  { name: 'периметр', chips: [['nginx', .7, .7, 1.9, 1.5], ['Docker', 7.2, .7, 2.1, 1.5], ['CI/CD', 7.6, 4, 1.7, 1.6], ['JWT / OTP', .7, 7.6, 2.3, 1.7], ['ELK', 7.6, 7.7, 1.7, 1.6]] },
+];
+const PROJECTS = [
+  { t: 'Промышленная IDS', short: 'IDS', at: [3.7, 4.1], l: [0, 1, 2, 3], d: 'Трафик Modbus TCP от захвата до поиска аномалий и выдачи через API. Precision/Recall = 1 на ARP-спуфинге.' },
+  { t: 'VR-кисть по датчикам', short: 'VR', at: [5.1, 3.5], l: [0, 1], d: 'Realtime-пайплайн: поток 500 Гц до 8 каналов → классификатор → команды для Unity.' },
+  { t: 'Скрининговый комплекс', short: 'ЛИД', at: [6.4, 4.5], l: [0, 2, 3], lead: true, d: 'Ведущий разработчик в команде из 5: архитектура модульной системы, спринты, серверная часть.' },
+  { t: 'BCI Samara', short: 'BCI', at: [4.1, 5.9], l: [2, 3], d: 'Сайт международной конференции с нуля: FastAPI gateway, Django/DRF, React, прод на VPS. Без инцидентов.' },
+  { t: 'Фантазёр', short: 'ФНТ', at: [5.8, 6.1], l: [2, 3], d: 'Серверное ядро геймификации: ролевая модель, REST-контракты, чаты и уведомления через RabbitMQ.' },
+];
+const SCREWS = [[.55, .55], [9.45, .55], [.55, 9.45], [9.45, 9.45]];
+const T = 0.34, E = 0.5, Z = 0.86, D = Math.PI / 180;
+const C = { top: '#EEF0F1', s1: '#C3C8CB', s2: '#AEB4B8', ink: '#17171A', muted: '#66635D', acc: '#C8320C', chip: '#26262A', chipS1: '#141416', chipS2: '#0B0B0C' };
+
+const svg = document.getElementById('dev'), story = document.getElementById('story');
+const panels = [...document.querySelectorAll('.panel')], hud = document.getElementById('hud');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let W, H, S, cx, cyBase, mobile;
+let p = 0, theta = 45, mx = 0.5, hovered = -1;
+const out = [0, 0, 0, 0], goal = [0, 0, 0, 0], lop = [1, 1, 1, 1], lab = [0, 0, 0, 0];
+let shaftOp = 0;
+
+function size() {
+  W = innerWidth; H = innerHeight; mobile = W < 820;
+  if (mobile) { S = Math.min(W / 16, H * 0.46 / 12); cx = W / 2; cyBase = H * 0.27; }
+  else { S = Math.min(W * 0.52 / 15, H / 17); cx = W * 0.68; cyBase = H * 0.5; }
+}
+
+let proj;
+function setProj(cy) {
+  const c = Math.cos(theta * D), s = Math.sin(theta * D);
+  proj = (u, v, z) => { const du = u - 5, dv = v - 5; return [cx + (du * c - dv * s) * S, cy + (du * s + dv * c) * S * E - z * S * Z]; };
+  return { ax: c * S, ay: s * S * E, bx: -s * S, by: c * S * E, c, s };
+}
+const pt = (a) => a[0].toFixed(1) + ',' + a[1].toFixed(1);
+function box(u0, v0, w, d, z0, h, top, s1, s2, stroke, extra = '') {
+  const c = Math.cos(theta * D), s = Math.sin(theta * D);
+  const u1 = u0 + w, v1 = v0 + d, z1 = z0 + h;
+  const sides = [[[u0, v0], [u1, v0], 0, -1], [[u1, v0], [u1, v1], 1, 0], [[u1, v1], [u0, v1], 0, 1], [[u0, v1], [u0, v0], -1, 0]];
+  let o = '';
+  for (const [A, B, nu, nv] of sides) {
+    const ny = nu * s + nv * c;
+    if (ny <= 0) continue;
+    const fill = Math.abs(nu) ? s1 : s2;
+    o += `<polygon points="${pt(proj(A[0], A[1], z0))} ${pt(proj(B[0], B[1], z0))} ${pt(proj(B[0], B[1], z1))} ${pt(proj(A[0], A[1], z1))}" fill="${fill}" stroke="${stroke}" stroke-width=".8" ${extra}/>`;
+  }
+  o += `<polygon points="${pt(proj(u0, v0, z1))} ${pt(proj(u1, v0, z1))} ${pt(proj(u1, v1, z1))} ${pt(proj(u0, v1, z1))}" fill="${top}" stroke="${stroke}" stroke-width=".8" ${extra}/>`;
+  return o;
+}
+function ring(u, v, z, r, attrs) {
+  let pts = '';
+  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; pts += pt(proj(u + Math.cos(a) * r, v + Math.sin(a) * r, z)) + ' '; }
+  return `<polygon points="${pts}" ${attrs}/>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+function render() {
+  const screwSum = out.reduce((a, b) => a + b, 0) / 4;
+  const e = Math.max(ease(clamp(p / 0.6)), screwSum >= 0.999 ? 0.18 : 0);
+  const gap = 0.05 + e * (mobile ? 1.6 : 2.3);
+  const lift = Math.max(e * 1.6, screwSum * 0.25);
+  const lidOp = 1 - clamp((lift - 0.35) / 0.5);
+  const stackTop = 3 * (T + gap) + T;
+  const m = setProj(cyBase + (stackTop / 2) * S * Z * (mobile ? 1.05 : 1));
+  let o = '';
+  for (let i = 0; i < 4; i++) {
+    const z0 = i * (T + gap), zt = z0 + T, L = LAYERS[i];
+    o += `<g opacity="${lop[i].toFixed(3)}">`;
+    o += box(0, 0, 10, 10, z0, T, C.top, C.s1, C.s2, C.ink);
+    for (const [name, u, v, w, d] of L.chips) o += box(u, v, w, d, zt, 0.28, C.chip, C.chipS1, C.chipS2, 'none');
+    for (let j = 0; j < PROJECTS.length; j++) {
+      const P = PROJECTS[j]; if (!P.l.includes(i)) continue;
+      const hot = j === hovered;
+      o += ring(P.at[0], P.at[1], zt, 0.34, `fill="${hot ? C.acc : 'none'}" stroke="${hot ? C.acc : C.ink}" stroke-width="${hot ? 1.2 : .8}" opacity="${hot ? 1 : 0.35 + shaftOp * 0.5}"`);
+    }
+    const lp = proj(0, 10, zt), la = mobile ? 0 : e * (1 - shaftOp);
+    if (la > 0.05) o += `<text x="${(lp[0] - 12).toFixed(1)}" y="${(lp[1] + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="${C.muted}" opacity="${la.toFixed(2)}">0${i + 1} ${L.name}</text>`;
+    if (lab[i] > 0.03) for (const [name, u, v, w, d] of L.chips) {
+      const q = proj(u + w / 2, v + d / 2, zt + 0.28);
+      o += `<text x="${q[0].toFixed(1)}" y="${(q[1] + 3.5).toFixed(1)}" text-anchor="middle" font-size="${mobile ? 8 : 10}" fill="${C.top}" opacity="${lab[i].toFixed(2)}">${name}</text>`;
+    }
+    o += '</g>';
+  }
+  if (shaftOp > 0.02) {
+    for (let j = 0; j < PROJECTS.length; j++) {
+      const P = PROJECTS[j], hot = j === hovered;
+      const lo = Math.min(...P.l), hi = Math.max(...P.l);
+      const a = proj(P.at[0], P.at[1], lo * (T + gap) + T), b = proj(P.at[0], P.at[1], hi * (T + gap) + T + 1.1);
+      o += `<line x1="${pt(a).split(',')[0]}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${hot ? C.acc : C.ink}" stroke-width="${hot ? 2 : 1}" stroke-dasharray="${hot ? '' : '3 4'}" opacity="${(shaftOp * (hovered < 0 || hot ? 1 : 0.3)).toFixed(2)}"/>`;
+      o += `<text x="${b[0].toFixed(1)}" y="${(b[1] - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="500" fill="${hot ? C.acc : C.ink}" opacity="${(shaftOp * (hovered < 0 || hot ? 1 : 0.3)).toFixed(2)}" data-p="${j}" style="cursor:pointer">${P.short}</text>`;
+    }
+  }
+  if (lidOp > 0.01) {
+    const lz = stackTop + 0.02 + lift * 3.2;
+    o += `<g opacity="${lidOp.toFixed(3)}">`;
+    o += box(0, 0, 10, 10, lz, 0.3, '#E4E7E9', C.s1, C.s2, C.ink);
+    const ctr = proj(5, 5, lz + 0.3);
+    o += `<text transform="matrix(${m.ax.toFixed(3)},${m.ay.toFixed(3)},${m.bx.toFixed(3)},${m.by.toFixed(3)},${ctr[0].toFixed(1)},${ctr[1].toFixed(1)})" font-size="1.25" text-anchor="middle" dominant-baseline="middle" font-weight="500" fill="${C.ink}" letter-spacing=".05">L0GIN0UT</text>`;
+    o += `<text transform="matrix(${m.ax.toFixed(3)},${m.ay.toFixed(3)},${m.bx.toFixed(3)},${m.by.toFixed(3)},${ctr[0].toFixed(1)},${ctr[1].toFixed(1)})" y="1.3" font-size=".36" text-anchor="middle" fill="${C.muted}">не вскрывать · гарантия аннулируется</text>`;
+    SCREWS.forEach(([u, v], k) => {
+      const sz = lz + 0.3 + out[k] * 1.4, so = 1 - out[k];
+      if (so < 0.02) return;
+      const a = (out[k] * 720 + 35) * D, r = 0.3;
+      const p1 = proj(u + Math.cos(a) * r, v + Math.sin(a) * r, sz), p2 = proj(u - Math.cos(a) * r, v - Math.sin(a) * r, sz);
+      o += `<g opacity="${so.toFixed(2)}">` + ring(u, v, sz, r, `fill="#A9AFB3" stroke="${C.ink}" stroke-width=".8"`) + `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${C.ink}" stroke-width="1.4"/></g>`;
+      const hc = proj(u, v, sz);
+      if (goal[k] === 0) o += `<circle class="hit" data-s="${k}" cx="${hc[0].toFixed(1)}" cy="${hc[1].toFixed(1)}" r="${Math.max(16, S * 0.6).toFixed(1)}"/>`;
+    });
+    o += '</g>';
+  }
+  svg.innerHTML = o;
+}
+
+let lastPanel = -2;
+function tick() {
+  const target = clamp((scrollY - story.offsetTop) / H, 0, 5.6);
+  const k = reduce.matches ? 1 : 0.12;
+  p += (target - p) * k;
+  if (Math.abs(target - p) < 0.0005) p = target;
+  const tTheta = 45 + (reduce.matches ? 0 : (mx - 0.5) * 16 + (p - 2.8) * 3);
+  theta += (tTheta - theta) * (reduce.matches ? 1 : 0.08);
+  for (let i = 0; i < 4; i++) {
+    out[i] += (goal[i] - out[i]) * (reduce.matches ? 1 : 0.09);
+    if (Math.abs(goal[i] - out[i]) < 0.002) out[i] = goal[i];
+  }
+  const q = p - 0.6, focus = q >= 0 && q < 4 ? Math.floor(q) : -1;
+  for (let i = 0; i < 4; i++) {
+    const tl = focus < 0 ? 1 : i === focus ? 1 : 0.14;
+    const tb = focus === i ? 1 : p > 4.6 ? 0.6 : 0;
+    lop[i] += (tl - lop[i]) * (reduce.matches ? 1 : 0.12);
+    lab[i] += (tb - lab[i]) * (reduce.matches ? 1 : 0.12);
+  }
+  shaftOp += (clamp((p - 4.4) / 0.4) - shaftOp) * (reduce.matches ? 1 : 0.12);
+  const idx = panels.findIndex((el) => p >= +el.dataset.from && p < +el.dataset.to);
+  if (idx !== lastPanel) {
+    panels.forEach((el, i) => { el.classList.toggle('on', i === idx); el.inert = i !== idx; });
+    lastPanel = idx;
+  }
+  const opened = out.filter((x) => x > 0.5).length;
+  hud.textContent = p < 0.3 ? (opened ? `винтов откручено: ${opened} / 4` : 'корпус закрыт') : focus >= 0 ? `слой 0${focus + 1} / 04 — ${LAYERS[focus].name}` : 'разобрано полностью';
+  render();
+  requestAnimationFrame(tick);
+}
+
+svg.addEventListener('pointerdown', (e) => {
+  const s = e.target.dataset.s, pj = e.target.dataset.p;
+  if (s !== undefined) goal[+s] = 1;
+  if (pj !== undefined) select(+pj);
+});
+document.getElementById('unscrew').onclick = (e) => {
+  e.currentTarget.disabled = true;
+  goal.forEach((_, k) => setTimeout(() => { goal[k] = 1; }, reduce.matches ? 0 : k * 260));
+};
+document.getElementById('logout').onclick = () => {
+  goal.fill(0);
+  document.getElementById('unscrew').disabled = false;
+  scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+};
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mx = e.clientX / W; });
+addEventListener('resize', size);
+
+const plist = document.getElementById('plist');
+let selected = -1;
+function select(j) { selected = j; [...plist.querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === j)); hovered = j; }
+PROJECTS.forEach((P, j) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<span class="t"></span><span class="l"></span><span class="d"></span>';
+  b.querySelector('.t').textContent = P.t;
+  b.querySelector('.l').textContent = P.l.map((i) => '0' + (i + 1)).join(' ') + (P.lead ? ' · лид' : '');
+  b.querySelector('.d').textContent = P.d;
+  b.onmouseenter = b.onfocus = () => { hovered = j; };
+  b.onmouseleave = b.onblur = () => { hovered = selected; };
+  b.onclick = () => select(j);
+  li.append(b); plist.append(li);
+});
+select(0); hovered = -1;
+
+size();
+document.fonts.ready.then(() => requestAnimationFrame(tick));
+</script>
+</body>
+</html>

@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="boot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L0GIN0UT</title>
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Martian+Mono:wght@300;400&family=Unbounded:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080807;--ink:#ebe5d6;--mute:#9b9486;--dim:#5d584f;--acc:#ff5b1f;--line:rgba(235,229,214,.16);
+  --fd:"Unbounded","Segoe UI Variable Display","Segoe UI",-apple-system,"SF Pro Display",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fb:"Golos Text",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fm:"Martian Mono",ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --pad:clamp(16px,4vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font-family:var(--fb);-webkit-text-size-adjust:100%;scroll-behavior:smooth;
+  scrollbar-color:var(--dim) var(--bg);scrollbar-width:thin}
+body{margin:0;overflow-x:hidden;line-height:1.5;font-size:16px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid var(--bg);border-radius:0}
+::-webkit-scrollbar-thumb:hover{background:var(--mute)}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+::selection{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit}
+
+#scene{position:fixed;inset:0;width:100%;height:100%;display:none}
+.vignette{position:fixed;inset:0;pointer-events:none;display:none;z-index:1;
+  background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.scrim{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;display:none}
+.gl #scene,.gl .vignette,.gl .scrim{display:block}
+
+/* header */
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:16px;padding:16px var(--pad)}
+html:not(.gl) .bar{background:rgba(8,8,7,.92);border-bottom:1px solid var(--line)}
+.mark{font:500 14px/1 var(--fd);text-decoration:none;opacity:var(--mark,1);padding:8px 0;white-space:nowrap}
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);background:rgba(8,8,7,.6)}
+.lang button{font:400 11px/1 var(--fm);color:var(--mute);background:none;border:0;padding:12px 10px;cursor:pointer;border-radius:0;transition:color .2s,background .2s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.brief-btn{font:500 14px/1 var(--fb);color:var(--ink);background:rgba(8,8,7,.6);border:1px solid var(--line);padding:11px 18px;cursor:pointer;border-radius:0;transition:border-color .2s;white-space:nowrap}
+.brief-btn:hover{border-color:var(--ink)}
+
+/* rail: a hairline tick per stop on a hairline spine at the right edge; the projects fold into one group under
+   their own label (the toggle beside it folds and unfolds); the accent marker glides to the current tick.
+   The rail hangs from a fixed top (the unfolded list centred), so folding moves only the stops below the group. */
+.rail{display:none}
+.gl .rail{--lw:clamp(160px,13vw,180px);display:block;position:fixed;z-index:20;right:var(--pad);top:max(72px,calc(50% - 206px));
+  width:calc(var(--lw) + 25px);font:300 11px/1.2 var(--fm)}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail-list{position:relative}
+.rail-list::before{content:"";position:absolute;right:5px;top:17px;bottom:17px;width:1px;background:var(--line)}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:14px;height:34px;text-decoration:none;color:var(--mute);transition:color .25s}
+.rail a:hover,.rail a[aria-current],.rail a.in{color:var(--ink)}
+.rail .lbl{max-width:var(--lw);overflow:hidden;white-space:nowrap}
+.rail .tick{width:11px;height:1px;background:currentColor;flex:none;transition:width .3s}
+.rail a[aria-current] .tick,.rail a.in .tick{width:22px}
+.rail-head{position:relative}
+.rail-tog{position:absolute;right:-30px;top:50%;margin-top:-14px;width:24px;height:28px;display:grid;place-items:center;padding:0;
+  color:var(--mute);background:none;border:0;cursor:pointer;border-radius:0;transition:color .2s}
+.rail-tog::before{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg);transition:transform .22s}
+.rail-tog[aria-expanded="true"]::before{transform:translateY(1px) rotate(225deg)}
+@media (hover:hover){.rail-tog:hover{color:var(--acc)}}
+.rail-drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s cubic-bezier(.3,0,.2,1)}
+.rail-drop.open{grid-template-rows:1fr}
+.rail-sub{overflow:hidden;min-height:0}
+.rail-sub a{height:26px;gap:26px;font-size:10px}
+.rail-sub .tick{width:6px}
+.rail-sub a[aria-current] .tick{width:14px}
+.rail-now{display:none}
+.rail-marker{position:absolute;left:0;top:0;width:11px;height:3px;margin:-1.5px 0 0 -5.5px;background:var(--acc);pointer-events:none}
+
+/* content: readable fallback by default */
+main{position:relative;z-index:6}
+.stop{padding:clamp(96px,12vh,140px) var(--pad);border-top:1px solid var(--line);scroll-margin-top:70px}
+.stop:first-child{border-top:0}
+.panel{max-width:620px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.name{font:800 clamp(44px,11vw,128px)/.92 var(--fd);margin:0 0 28px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.eyebrow{font:300 11.5px/1.7 var(--fm);color:var(--mute);margin:0 0 12px}
+.role{font:500 clamp(17px,1.6vw,21px)/1.4 var(--fb);margin:0 0 14px;max-width:40ch}
+.about{color:var(--mute);margin:0;max-width:54ch}
+.panel h2{font:600 clamp(24px,2.6vw,38px)/1.08 var(--fd);margin:0 0 16px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.lead{font-size:clamp(16.5px,1.3vw,19px);line-height:1.4;margin:0 0 14px}
+.roleline{font:300 11.5px/1.7 var(--fm);margin:0 0 16px;padding-left:12px;border-left:2px solid var(--acc)}
+.did{list-style:none;padding:0;margin:0 0 18px;color:var(--mute);font-size:15px;line-height:1.45}
+.did li{position:relative;padding-left:20px;margin:0 0 8px}
+.did li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:1px;background:var(--mute)}
+.result{margin:0 0 18px;font-size:15px;line-height:1.45}
+.result b{display:block;font:300 11px/1.6 var(--fm);color:var(--acc)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:0 0 22px}
+.metrics div{display:flex;flex-direction:column-reverse}
+.metrics dd{margin:0;font:600 clamp(22px,2vw,28px)/1 var(--fd);color:var(--acc);font-variant-numeric:tabular-nums}
+.metrics dt{font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:8px}
+.work{list-style:none;padding:0;margin:0}
+.work>li{border-top:1px solid var(--line);padding:14px 0 2px}
+.work .when{display:block;font:300 11px/1.6 var(--fm);color:var(--mute)}
+.work .post{margin:2px 0 10px;font-weight:600}
+.work .post span{font-weight:400;color:var(--mute)}
+.stack{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:6px 16px;font:300 12px/1.6 var(--fm)}
+.out{display:inline-block;font:500 15px var(--fb);text-decoration:none;border-bottom:1px solid var(--acc);padding:6px 0 2px}
+.out:hover{color:var(--acc)}
+.links{list-style:none;padding:0;margin:0 0 26px}
+.links li+li{margin-top:2px}
+.links a{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;text-decoration:none;font:500 clamp(17px,1.6vw,22px)/1.3 var(--fd);padding:6px 0;overflow-wrap:anywhere}
+.links a span{font:300 11px var(--fm);color:var(--mute)}
+.links a:hover{color:var(--acc)}
+.copy{margin:0;font:300 11px/1.6 var(--fm);color:var(--mute)}
+.sub{font:500 14px var(--fb);color:var(--mute);margin:0 0 10px}
+.edu{list-style:none;padding:0;margin:0;font-size:14.5px}
+.edu li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+.edu b{font:300 11.5px/1.9 var(--fm);color:var(--mute)}
+.edu small{display:block;color:var(--mute);font-size:13px}
+
+/* experience mode */
+.gl .stop{height:230vh;padding:0;border:0;scroll-margin-top:0}
+.gl .stop.end{height:100vh}
+.gl .hero .name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.gl .panel{position:fixed;z-index:10;left:clamp(20px,6vw,104px);top:0;bottom:0;margin:auto 0;height:fit-content;width:min(460px,40vw);
+  max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;padding-right:8px;
+  opacity:0;visibility:hidden;will-change:opacity,transform}
+.gl .hero .panel{top:auto;bottom:clamp(28px,8vh,84px);margin:0;width:min(600px,calc(100vw - 2*var(--pad)))}
+.gl.panel-station .scrim{background:linear-gradient(90deg,rgba(8,8,7,.94) 0%,rgba(8,8,7,.78) 28%,rgba(8,8,7,0) 50%)}
+.gl.panel-hero .scrim{background:linear-gradient(0deg,rgba(8,8,7,.9) 0%,rgba(8,8,7,.55) 26%,rgba(8,8,7,0) 44%)}
+
+@media (max-width:760px),(max-aspect-ratio:9/10){
+  .bar{gap:10px}
+  .gl .rail{top:62px;left:calc(var(--pad) - 10px);right:var(--pad);transform:none;width:auto;display:flex;align-items:center;gap:8px}
+  .rail-list{display:flex;align-items:center;flex:none}
+  .rail-list::before{left:20px;right:20px;top:50%;bottom:auto;width:auto;height:1px}
+  .rail a{width:40px;height:40px;justify-content:center}
+  .rail .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .rail .tick{width:1px;height:9px}
+  .rail a[aria-current] .tick,.rail a.in .tick{width:1px;height:17px}
+  .rail-head{display:flex;align-items:center}
+  .rail-tog{position:static;margin:0;width:28px;height:40px}
+  .rail-drop{position:absolute;left:0;top:100%;width:min(320px,calc(100vw - 28px));background:#0f0e0c;border:1px solid var(--line)}
+  .rail-drop:not(.open){visibility:hidden;border-color:transparent}
+  .rail-sub a{width:auto;height:40px;justify-content:flex-end;flex-direction:row-reverse;gap:12px;padding:0 14px;font-size:12px}
+  .rail-sub .lbl{position:static;width:auto;height:auto;clip-path:none;max-width:none;text-overflow:ellipsis}
+  .rail-sub .tick,.rail-sub a[aria-current] .tick{width:11px;height:1px}
+  .rail-sub a[aria-current] .tick{background:var(--acc)}
+  .rail-now{display:block;flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .rail-marker{width:3px;height:9px;margin:-4.5px 0 0 -1.5px}
+  .gl .panel{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:max(44px,env(safe-area-inset-bottom));margin:0;max-height:52vh}
+  .gl .hero .panel{width:auto}
+  .gl.panel-station .scrim{background:linear-gradient(0deg,rgba(8,8,7,.97) 0%,rgba(8,8,7,.9) 46%,rgba(8,8,7,0) 62%)}
+  .panel h2{margin-bottom:10px}
+  .lead{font-size:16px;margin-bottom:10px}
+  .roleline{margin-bottom:12px}
+  .did{font-size:14px;margin-bottom:14px}
+  .result{font-size:14px;margin-bottom:14px}
+  .metrics{gap:12px 20px;margin-bottom:16px}
+  .stack{margin-bottom:14px;font-size:11px}
+}
+@media (max-width:760px){
+  .mark{display:inline-flex;align-items:center;min-height:40px;padding:0}
+  .lang button{font-size:12px;min-height:40px}
+  .brief-btn{min-height:40px}
+  .eyebrow,.roleline,.edu b,.plist small,#brief .who{font-size:12px}
+  .result b,.work .when,.links a span,.stack{font-size:12px}
+  .out{position:relative}
+  .out::after{content:"";position:absolute;inset:-10px -6px}
+  .close{min-height:40px}
+}
+@media (max-width:480px){
+  .brief-btn .tail{display:none}
+  .brief-btn{padding:11px 14px}
+}
+
+/* summary dialog */
+dialog#brief{background:#0f0e0c;color:var(--ink);border:1px solid var(--line);padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;
+  scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+dialog#brief::backdrop{background:rgba(4,4,3,.8)}
+.brief-in{padding:clamp(22px,4.5vw,52px)}
+.brief-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.brief-top h2{font:600 clamp(22px,3vw,32px)/1.1 var(--fd);margin:0}
+.close{font:500 14px var(--fb);color:var(--ink);background:none;border:1px solid var(--line);padding:10px 16px;cursor:pointer;border-radius:0;flex:none}
+.close:hover{border-color:var(--ink)}
+#brief h3{font:600 15px var(--fd);margin:28px 0 12px}
+#brief p{margin:0 0 10px;max-width:62ch}
+#brief .who{font:300 12px/1.7 var(--fm);color:var(--mute)}
+#brief .muted{color:var(--mute)}
+.plist{list-style:none;padding:0;margin:0}
+.plist li{padding:12px 0;border-top:1px solid var(--line)}
+.plist b{font-weight:600}
+.plist small{display:block;font:300 11.5px/1.7 var(--fm);color:var(--mute);margin-top:4px}
+.brief-in{container-type:inline-size}
+.inline-links{display:flex;flex-wrap:wrap;gap:8px 24px;list-style:none;padding:0;margin:0}
+@container (max-width:490px){.inline-links{flex-direction:column;align-items:flex-start}}
+.inline-links a{text-decoration-color:var(--acc);text-underline-offset:4px;overflow-wrap:anywhere}
+.inline-links a:hover{color:var(--acc)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scrim" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" id="mark" href="#top"></a>
+  <div class="lang" role="group" id="lang">
+    <button type="button" data-lang="ru" lang="ru">RU</button>
+    <button type="button" data-lang="en" lang="en">EN</button>
+  </div>
+  <button class="brief-btn" id="brief-open" type="button" aria-haspopup="dialog" aria-controls="brief"></button>
+</header>
+<nav class="rail" id="rail-nav"></nav>
+
+<main id="flight"></main>
+
+<dialog id="brief" aria-labelledby="brief-title"><div class="brief-in" id="brief-body"></div></dialog>
+
+<noscript>
+  <p style="padding:96px 24px 24px"><a href="https://t.me/L0GIN0UT">Telegram</a> · <a href="mailto:ivan.login.02@outlook.com">ivan.login.02@outlook.com</a> · <a href="https://github.com/L0GIN0UT">GitHub</a> · <a href="https://www.linkedin.com/in/ivan-login/">LinkedIn</a></p>
+</noscript>
+
+<script src="data.js"></script>
+<script src="shapes.js"></script>
+<script src="logo-marks.js"></script>
+<script>
+(function () {
+  const SITE = window.SITE;
+  const UI = {
+    ru: {
+      start: 'Начало', exp: 'Опыт', contacts: 'Контакты', rail: 'Маршрут по станциям', lang: 'Язык',
+      projects: 'Проекты', railToggle: 'Список проектов',
+      stack: 'Стек', edu: 'Образование', summary: 'Главное', work: 'Опыт работы',
+      close: 'Закрыть', mail: 'почта'
+    },
+    en: {
+      start: 'Start', exp: 'Experience', contacts: 'Contacts', rail: 'Route through the stations', lang: 'Language',
+      projects: 'Projects', railToggle: 'Project list',
+      stack: 'Stack', edu: 'Education', summary: 'Key points', work: 'Work',
+      close: 'Close', mail: 'email'
+    }
+  };
+  const VIEW = window.DEPTH_VIEW = {
+    lang: 'ru',
+    transition: null,
+    get s() { return SITE[this.lang]; },
+    get t() { return UI[this.lang]; }
+  };
+
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ESC[c]);
+  const ext = (href) => href.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
+  const stackList = (items, label) => `<ul class="stack" aria-label="${esc(label)}">` + items.map((x) => `<li>${esc(x)}</li>`).join('') + '</ul>';
+
+  function contactItems(s, t) {
+    const c = s.contacts;
+    return [
+      { label: 'Telegram', note: c.telegram.replace('https://', ''), href: c.telegram },
+      { label: c.email, note: t.mail, href: 'mailto:' + c.email },
+      { label: 'GitHub', note: c.github.replace('https://', ''), href: c.github },
+      { label: 'LinkedIn', note: c.linkedin.replace('https://www.', ''), href: c.linkedin }
+    ];
+  }
+
+  const briefLabel = (b) => {
+    const cut = b.indexOf(':');
+    return cut < 0 ? esc(b) : `${esc(b.slice(0, cut))}<span class="tail">${esc(b.slice(cut))}</span>`;
+  };
+  // the name and the brief button keep the width of their longest language, so a switch moves nothing in the bar
+  function holdWidth(node, htmls) {
+    const probe = node.cloneNode(false);
+    probe.removeAttribute('id');
+    probe.style.cssText = 'position:absolute;visibility:hidden;min-width:0';
+    node.after(probe);
+    const w = Math.max(...htmls.map((h) => { probe.innerHTML = h; return probe.getBoundingClientRect().width; }));
+    probe.remove();
+    node.style.minWidth = `${w}px`;
+  }
+  function holdBar() {
+    const all = Object.values(SITE);
+    holdWidth(document.getElementById('mark'), all.map((s) => esc(s.name)));
+    holdWidth(document.getElementById('brief-open'), all.map((s) => briefLabel(s.ui.brief)));
+  }
+
+  function render() {
+    const s = VIEW.s, t = VIEW.t;
+    const n = s.projects.length;
+    root.lang = VIEW.lang;
+    document.title = `${s.name} — ${s.eyebrow}`;
+    document.querySelector('meta[name="description"]').setAttribute('content', `${s.headline}. ${s.subhead}`);
+    document.getElementById('mark').textContent = s.name;
+    document.getElementById('lang').setAttribute('aria-label', t.lang);
+    document.querySelectorAll('#lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === VIEW.lang)));
+    const briefBtn = document.getElementById('brief-open');
+    briefBtn.setAttribute('aria-label', s.ui.brief);
+    briefBtn.innerHTML = briefLabel(s.ui.brief);
+
+    const contacts = contactItems(s, t);
+    const eduList = s.education.map((e) => `<li><b>${esc(e.period)}</b><span>${esc(e.degree)}<small>${esc(e.place)}${e.note ? ' · ' + esc(e.note) : ''}</small></span></li>`).join('');
+    const workList = s.work.map((w) => `<li><span class="when">${esc(w.period)}</span><p class="post">${esc(w.role)} <span>· ${esc(w.place)}</span></p><ul class="did">${w.did.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></li>`).join('');
+    const metrics = '<dl class="metrics">' + s.highlights.map((h) => `<div><dt>${esc(h.label)}</dt><dd>${esc(h.value)}</dd></div>`).join('') + '</dl>';
+
+    const parts = [];
+    parts.push(`<section class="stop hero" id="top" data-stop="0">
+      <div class="panel">
+        <h1 class="name">${esc(s.name)}</h1>
+        <p class="eyebrow">${esc(s.eyebrow)}</p>
+        <p class="role">${esc(s.headline)}</p>
+        <p class="about">${esc(s.subhead)}</p>
+      </div></section>`);
+    parts.push(`<section class="stop" id="experience" data-stop="1" aria-labelledby="experience-t">
+      <div class="panel">
+        <h2 id="experience-t">${esc(t.exp)}</h2>
+        <p class="lead">${esc(s.experience)}</p>
+        ${metrics}
+        <ul class="work">${workList}</ul>
+      </div></section>`);
+    s.projects.forEach((p, i) => {
+      const k = i + 2;
+      const link = p.link ? `<a class="out" href="${esc(p.link.href)}"${ext(p.link.href)}>${esc(p.link.label)} ↗</a>` : '';
+      const result = p.result ? `<p class="result"><b>${esc(s.ui.result)}</b>${esc(p.result)}</p>` : '';
+      const stack = p.stack.length ? stackList(p.stack, t.stack) : '';
+      parts.push(`<section class="stop" id="p-${esc(p.id)}" data-stop="${k}" aria-labelledby="p-${esc(p.id)}-t">
+        <article class="panel">
+          <h2 id="p-${esc(p.id)}-t">${esc(p.title)}</h2>
+          <p class="lead">${esc(p.context)}</p>
+          <p class="roleline">${esc(p.role)}</p>
+          <ul class="did">${p.did.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+          ${result}${stack}${link}
+        </article></section>`);
+    });
+    parts.push(`<section class="stop" id="stack" data-stop="${n + 2}" aria-labelledby="stack-t">
+      <div class="panel">
+        <h2 id="stack-t">${esc(t.stack)}</h2>
+        <p class="lead">${esc(s.about.short)}</p>
+        ${s.stack.map((g) => `<p class="sub">${esc(g.group)}</p>${stackList(g.items, g.group)}`).join('')}
+      </div></section>`);
+    parts.push(`<section class="stop" id="education" data-stop="${n + 3}" aria-labelledby="education-t">
+      <div class="panel">
+        <h2 id="education-t">${esc(t.edu)}</h2>
+        <ul class="edu">${eduList}</ul>
+      </div></section>`);
+    parts.push(`<section class="stop end" id="contacts" data-stop="${n + 4}" aria-labelledby="contacts-t">
+      <div class="panel">
+        <h2 id="contacts-t">${esc(t.contacts)}</h2>
+        <p class="lead">${esc(s.status)}</p>
+        <ul class="links">${contacts.map((c) => `<li><a href="${esc(c.href)}"${ext(c.href)}>${esc(c.label)}<span>${esc(c.note)}</span></a></li>`).join('')}</ul>
+        <p class="copy">© ${new Date().getFullYear()} ${esc(s.name)}</p>
+      </div></section>`);
+    document.getElementById('flight').innerHTML = parts.join('');
+
+    const stops = [{ id: 'top', label: t.start }, { id: 'experience', label: t.exp }]
+      .concat(s.projects.map((p) => ({ id: 'p-' + p.id, label: p.title })))
+      .concat([{ id: 'stack', label: t.stack }, { id: 'education', label: t.edu }, { id: 'contacts', label: t.contacts }]);
+    const nav = document.getElementById('rail-nav');
+    const drop = document.getElementById('rail-drop'), open = !!drop && drop.classList.contains('open');
+    const link = (x, k, cls = '') => `<a href="#${esc(x.id)}" data-k="${k}"${cls} title="${esc(x.label)}" aria-label="${esc(x.label)}"><span class="lbl" aria-hidden="true">${esc(x.label)}</span><span class="tick" aria-hidden="true"></span></a>`;
+    const item = (k) => `<li>${link(stops[k], k)}</li>`;
+    nav.setAttribute('aria-label', t.rail);
+    nav.innerHTML = `<ol class="rail-list">${item(0)}${item(1)}
+      <li><div class="rail-head">${link({ id: stops[2].id, label: t.projects }, 2, ' class="head"')}<button type="button" class="rail-tog" aria-expanded="${open}" aria-controls="rail-projects" aria-label="${esc(t.railToggle)}"></button></div>
+        <div class="rail-drop${open ? ' open' : ''}" id="rail-drop"${open ? '' : ' inert'}><ol class="rail-sub" id="rail-projects">${s.projects.map((_, i) => item(i + 2)).join('')}</ol></div></li>
+      ${[n + 2, n + 3, n + 4].map(item).join('')}</ol>
+      <span class="rail-now" aria-hidden="true"></span><span class="rail-marker" aria-hidden="true"></span>`;
+
+    document.getElementById('brief-body').innerHTML = `
+      <div class="brief-top"><h2 id="brief-title">${esc(s.fullName)}</h2><button class="close" type="button" id="brief-close">${esc(t.close)}</button></div>
+      <p class="who">${esc(s.eyebrow)}</p>
+      <p>${esc(s.status)}</p>
+      <p class="muted">${esc(s.experience)}</p>
+      <h3>${esc(t.summary)}</h3>
+      <ul class="plist">${s.summary.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <h3>${esc(t.work)}</h3>
+      <ul class="plist">${s.work.map((w) => `<li><b>${esc(w.role)}</b> · ${esc(w.place)}<small>${esc(w.period)}</small></li>`).join('')}</ul>
+      <h3>${esc(t.edu)}</h3>
+      <ul class="plist">${s.education.map((e) => `<li><b>${esc(e.degree)}</b> · ${esc(e.place)}<small>${esc(e.period)}</small></li>`).join('')}</ul>
+      <h3>${esc(t.contacts)}</h3>
+      <ul class="inline-links">${contacts.map((c) => `<li><a href="${esc(c.href)}"${ext(c.href)}>${esc(c.label)}</a></li>`).join('')}</ul>`;
+  }
+
+  const root = document.documentElement;
+  function readStoredLang() {
+    try { return localStorage.getItem('site-lang'); } catch (err) { console.warn('site-lang unavailable:', err); return null; }
+  }
+  function storeLang(l) {
+    try { localStorage.setItem('site-lang', l); } catch (err) { console.warn('site-lang not saved:', err); }
+  }
+  function pickLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && SITE[q]) return q;
+    const stored = readStoredLang();
+    return stored && SITE[stored] ? stored : 'ru';
+  }
+  function setLang(l) {
+    if (!SITE[l]) return;
+    const apply = () => {
+      if (l === VIEW.lang) return;
+      VIEW.lang = l;
+      storeLang(l);
+      render();
+      document.dispatchEvent(new CustomEvent('depth:lang'));
+    };
+    if (VIEW.transition) VIEW.transition(l, apply); else apply();
+  }
+  window.__setLang = setLang;
+
+  const brief = document.getElementById('brief');
+  const opener = document.getElementById('brief-open');
+  opener.addEventListener('click', () => brief.showModal());
+  brief.addEventListener('click', (e) => {
+    if (e.target === brief || e.target.closest('#brief-close')) brief.close();
+  });
+  brief.addEventListener('close', () => opener.focus());
+  document.getElementById('lang').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lang]');
+    if (b) setLang(b.dataset.lang);
+  });
+
+  VIEW.lang = pickLang();
+  render();
+  holdBar();
+  addEventListener('resize', holdBar);
+  if (document.fonts) document.fonts.ready.then(holdBar);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { VERT, FRAG, POINT_COLORS } from './depth-points.js';
+
+const root = document.documentElement;
+const VIEW = window.DEPTH_VIEW;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobileQuery = matchMedia('(max-width:760px),(max-aspect-ratio:9/10)');
+let advance = () => {};
+window.__advance = (n = 1) => advance(n);
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(R) { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); }
+function boxEdge(R, cx, cy, cz, w, h, d) {
+  const e = (R() * 12) | 0, t = R() - 0.5, a = (e & 1) ? 1 : -1, b = (e & 2) ? 1 : -1;
+  if (e < 4) return [cx + t * w, cy + a * h / 2, cz + b * d / 2];
+  if (e < 8) return [cx + a * w / 2, cy + t * h, cz + b * d / 2];
+  return [cx + a * w / 2, cy + b * h / 2, cz + t * d];
+}
+function rectRing(R, cx, y, cz, w, d) {
+  const s = (R() * 4) | 0, t = R() - 0.5;
+  if (s === 0) return [cx + t * w, y, cz - d / 2];
+  if (s === 1) return [cx + t * w, y, cz + d / 2];
+  if (s === 2) return [cx - w / 2, y, cz + t * d];
+  return [cx + w / 2, y, cz + t * d];
+}
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+/* Critically damped follow (SmoothDamp closed form): no overshoot on a step, stable for any dt. */
+function damp(st, target, smoothTime, dt) {
+  const w = 2 / smoothTime, x = w * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = st.x - target, tmp = (st.v + w * change) * dt;
+  st.v = (st.v - w * tmp) * ex;
+  st.x = target + (change + tmp) * ex;
+}
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/* Centripetal Catmull-Rom through P (arrays of [x,y,z]); idx in [0, P.length-1], segment-local parameter. */
+function crPoint(P, idx, out) {
+  const n = P.length - 1;
+  const i = clamp(Math.floor(idx), 0, n - 1), t = clamp(idx - i, 0, 1);
+  const p1 = P[i], p2 = P[i + 1];
+  const p0 = i > 0 ? P[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1], 2 * p1[2] - p2[2]];
+  const p3 = i + 2 <= n ? P[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1], 2 * p2[2] - p1[2]];
+  const kn = (a, b) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])));
+  const t1 = kn(p0, p1), t2 = t1 + kn(p1, p2), t3 = t2 + kn(p2, p3), u = t1 + (t2 - t1) * t;
+  for (let c = 0; c < 3; c++) {
+    const a1 = ((t1 - u) * p0[c] + u * p1[c]) / t1;
+    const a2 = ((t2 - u) * p1[c] + (u - t1) * p2[c]) / (t2 - t1);
+    const a3 = ((t3 - u) * p2[c] + (u - t2) * p3[c]) / (t3 - t2);
+    const b1 = ((t2 - u) * a1 + u * a2) / t2;
+    const b2 = ((t3 - u) * a2 + (u - t1) * a3) / (t3 - t1);
+    out[c] = ((t2 - u) * b1 + (u - t1) * b2) / (t2 - t1);
+  }
+  return out;
+}
+/* Stops at even indices, a swung-out waypoint between each pair: the flight arcs sideways and back. */
+function route(stopPts) {
+  const P = [];
+  stopPts.forEach((p, k) => {
+    P.push(p);
+    if (k === stopPts.length - 1) return;
+    const q = stopPts[k + 1], a = k * 2.1 + 0.6;
+    P.push([(p[0] + q[0]) / 2 + Math.cos(a) * 12, (p[1] + q[1]) / 2 + Math.sin(a) * 6, (p[2] + q[2]) / 2]);
+  });
+  return P;
+}
+
+/* Rail label options, longest first: the title cut before its first joining preposition (the whole title when it
+   has none), then shorter whole-word prefixes; never a prefix that ends on a preposition. */
+const JOINERS = /^(по|для|и|в|на|с|из|от|к|of|for|by|and|the|a|in|on|to|with)$/i;
+function labelCandidates(title) {
+  const words = title.split(/\s+/).filter(Boolean);
+  const cut = words.findIndex((w, i) => i > 0 && JOINERS.test(w));
+  const out = cut > 0 ? [] : [words.join(' ')];
+  const from = cut > 0 ? cut : words.length - 1;
+  for (let j = from; j >= 1; j--) {
+    if (JOINERS.test(words[j - 1])) continue;
+    out.push(words.slice(0, j).join(' '));
+  }
+  return out;
+}
+
+/* Line-drawing kit: shapes are lists of segments [a, b, tone, weight];
+   points are spread along them by length × weight, so outlines stay crisp at any point budget. */
+function segSampler(R, segs) {
+  let total = 0;
+  const cum = segs.map((s) => (total += Math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1], s[1][2] - s[0][2]) * s[3]));
+  return () => {
+    const r = R() * total;
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; }
+    const s = segs[lo];
+    return [lerp3(s[0], s[1], R()), s[2]];
+  };
+}
+function addPoly(segs, pts, tone, w, closed = false) {
+  for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i], pts[i + 1], tone, w]);
+  if (closed) segs.push([pts[pts.length - 1], pts[0], tone, w]);
+}
+function addBox(segs, c, w, h, d, tone, wt) {
+  const X = [c[0] - w / 2, c[0] + w / 2], Y = [c[1] - h / 2, c[1] + h / 2], Z = [c[2] - d / 2, c[2] + d / 2];
+  for (const a of Y) for (const b of Z) segs.push([[X[0], a, b], [X[1], a, b], tone, wt]);
+  for (const a of X) for (const b of Z) segs.push([[a, Y[0], b], [a, Y[1], b], tone, wt]);
+  for (const a of X) for (const b of Y) segs.push([[a, b, Z[0]], [a, b, Z[1]], tone, wt]);
+}
+function addRectXZ(segs, cx, y, cz, w, d, tone, wt) {
+  const p = [[cx - w / 2, y, cz - d / 2], [cx + w / 2, y, cz - d / 2], [cx + w / 2, y, cz + d / 2], [cx - w / 2, y, cz + d / 2]];
+  addPoly(segs, p, tone, wt, true);
+}
+function ring(c, u, v, r, m, a0 = 0) {
+  const pts = [];
+  for (let i = 0; i < m; i++) {
+    const a = a0 + TAU * i / m, ca = Math.cos(a) * r, sa = Math.sin(a) * r;
+    pts.push([c[0] + u[0] * ca + v[0] * sa, c[1] + u[1] * ca + v[1] * sa, c[2] + u[2] * ca + v[2] * sa]);
+  }
+  return pts;
+}
+const XY = [[1, 0, 0], [0, 1, 0]];
+const rotX = (p, a) => [p[0], p[1] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.sin(a) + p[2] * Math.cos(a)];
+function tilted(emit, a) {
+  return (x, y, z, tone, mode = 0, bx = 0, by = 0, bz = 0) => {
+    const p = rotX([x, y, z], a);
+    const b = mode === 2 ? rotX([bx, by, bz], a) : [bx, by, bz];
+    emit(p[0], p[1], p[2], tone, mode, b[0], b[1], b[2]);
+  };
+}
+
+/* emit(x, y, z, tone, mode, bx, by, bz)
+   tone: 0 dim → 0.5 bone → 1 accent
+   mode 1: flow along x, b = (x0, length, speed); mode 2: travel target→b; mode 3: wave, b = (amp, phase, k)
+   Every form is re-centred and scaled to the free screen area after generation. */
+const FORMS = {
+  // Experience: a time axis from the start marker to a lit "now" bar, work flowing along it
+  timeline(emit, n, R) {
+    const segs = [];
+    segs.push([[-16, 0, 0], [16, 0, 0], 0.32, 1.2]);
+    for (let x = -16; x <= 16.001; x += 2) segs.push([[x, -0.55, 0], [x, 0.55, 0], 0.3, 0.7]);
+    addPoly(segs, ring([-11, 0, 0], ...XY, 1.1, 32), 0.55, 1, true);
+    segs.push([[13, -4.5, 0], [13, 4.5, 0], 1, 1.3]);
+    addPoly(segs, ring([13, 0, 0], ...XY, 1.6, 40), 1, 1, true);
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.62) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); }
+      else if (u < 0.84) emit(-11 + R() * 24, gauss(R) * 0.07, gauss(R) * 0.07, 0.5, 1, -11, 24, 2.2);
+      else { const side = R() < 0.5 ? 2.6 : -2.6; emit(-11 + R() * 24, side, 0, 0.3, 3, 0.4, side, 0.8); }
+    }
+  },
+  // bci-samara: three service towers on a platform under one gateway slab; requests drop from the gateway into the services
+  grid(emit0, n, R) {
+    const T = 0.32, emit = tilted(emit0, T), g = -7, gy = 11.5, segs = [];
+    const towers = [[-10.5, 10, 6.5], [0, 15, 7.5], [10.5, 8, 6.5]];
+    addRectXZ(segs, 0, g, 0, 36, 13, 0.34, 1);
+    for (let x = -14.4; x < 18; x += 3.6) segs.push([[x, g, -6.5], [x, g, 6.5], 0.14, 0.5]);
+    for (const z of [-3.25, 0, 3.25]) segs.push([[-18, g, z], [18, g, z], 0.14, 0.5]);
+    towers.forEach(([x, h, w]) => {
+      addBox(segs, [x, g + h / 2, 0], w, h, 5.5, 0.55, 1.3);
+      for (let y = g + 1.6; y < g + h - 0.5; y += 1.6) addRectXZ(segs, x, y, 0, w, 5.5, 0.28, 0.45);
+      segs.push([[x, g + h, 0], [x, gy, 0], 0.3, 0.6]);
+    });
+    addRectXZ(segs, 0, gy, 0, 30, 4, 1, 1.2);
+    addRectXZ(segs, 0, gy + 0.9, 0, 30, 4, 1, 0.8);
+    for (const x of [-15, 15]) for (const z of [-2, 2]) segs.push([[x, gy, z], [x, gy + 0.9, z], 1, 1]);
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.84) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); }
+      else if (u < 0.95) {
+        const tw = towers[(R() * 3) | 0], x = tw[0] + (R() - 0.5) * 0.3;
+        emit(x, gy, 0, 0.85, 2, x, g + tw[1], 0);
+      } else {
+        const x = (R() - 0.5) * 26;
+        emit(x, gy + 4.5, 0, 0.7, 2, x * 0.25, gy + 0.9, 0);
+      }
+    }
+  },
+  // TraumaGaze: an eye with a ringed iris; behind it the recorded scanpath — fixations joined by saccades
+  eye(emit, n, R) {
+    const segs = [], Z = 2, zB = -5, top = [], bot = [];
+    for (let i = 0; i <= 48; i++) {
+      const x = -12 + 24 * i / 48, y = 5.4 * Math.pow(Math.max(0, 1 - (x / 12) ** 2), 0.85);
+      top.push([x, y, Z]); bot.push([x, -y * 0.9, Z]);
+    }
+    addPoly(segs, top, 0.55, 1.3); addPoly(segs, bot, 0.55, 1.3);
+    addPoly(segs, ring([0, 0, Z], ...XY, 4.1, 72), 1, 1.2, true);
+    addPoly(segs, ring([0, 0, Z], ...XY, 1.75, 40), 0.8, 1.2, true);
+    for (let k = 0; k < 36; k++) {
+      const a = TAU * k / 36, c = Math.cos(a), s = Math.sin(a);
+      segs.push([[c * 2, s * 2, Z], [c * 3.9, s * 3.9, Z], 0.3, 0.4]);
+    }
+    const fx = [[-11, 4.5], [-5, 6.8], [2, 7.4], [9, 5], [12.5, -3], [4, -7], [-6, -5.8]];
+    for (let k = 0; k < fx.length - 1; k++) segs.push([[fx[k][0], fx[k][1], zB], [fx[k + 1][0], fx[k + 1][1], zB], 0.2, 0.45]);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+      const c = [sx * 17, sy * 9.6, zB];
+      segs.push([c, [c[0] - sx * 3, c[1], zB], 0.32, 0.8], [c, [c[0], c[1] - sy * 3, zB], 0.32, 0.8]);
+    }
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.8) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); }
+      else if (u < 0.83) emit(-1.1 + gauss(R) * 0.22, 1.1 + gauss(R) * 0.22, Z + 0.3, 1);
+      else if (u < 0.93) { const f = fx[(R() * fx.length) | 0]; emit(f[0] + gauss(R) * 0.3, f[1] + gauss(R) * 0.3, zB, 0.6); }
+      else { const k = (R() * (fx.length - 1)) | 0, a = fx[k], b = fx[k + 1]; emit(a[0], a[1], zB, 0.9, 2, b[0], b[1], zB); }
+    }
+  },
+  // Gait assessment: three phases of a stride as pose skeletons, the middle one inside a detection box being scanned
+  gait(emit, n, R) {
+    const poses = [
+      { head: [0.9, 7.7], neck: [0.5, 6.3], sh: [0.5, 5.7], elA: [-0.9, 3.5], wrA: [-1.3, 1.2], elB: [1.7, 3.7], wrB: [2.9, 1.9], hip: [0, 0.4], knA: [1.6, -3], anA: [3, -6.4], toA: [4, -6.2], knB: [-0.9, -3.2], anB: [-2.6, -6], toB: [-1.7, -6.9] },
+      { head: [0.6, 8], neck: [0.3, 6.6], sh: [0.3, 6], elA: [0.1, 3.7], wrA: [0.6, 1.4], elB: [0.6, 3.7], wrB: [1.2, 1.5], hip: [0, 0.7], knA: [0.3, -2.9], anA: [0, -6.4], toA: [1.1, -6.9], knB: [1.4, -2.4], anB: [-0.4, -5.3], toB: [0.4, -5.9] },
+      { head: [0.9, 7.8], neck: [0.5, 6.4], sh: [0.5, 5.8], elA: [1.8, 3.8], wrA: [3, 2], elB: [-0.8, 3.6], wrB: [-1.3, 1.3], hip: [0, 0.5], knA: [-1, -3], anA: [-2.9, -5.6], toA: [-2.4, -6.8], knB: [2, -2.4], anB: [2.4, -5.8], toB: [3.4, -6.4] }
+    ];
+    const bones = [['neck', 'hip'], ['sh', 'elA'], ['elA', 'wrA'], ['sh', 'elB'], ['elB', 'wrB'], ['hip', 'knA'], ['knA', 'anA'], ['anA', 'toA'], ['hip', 'knB'], ['knB', 'anB'], ['anB', 'toB']];
+    const offs = [-11, 0, 11], segs = [], joints = [];
+    poses.forEach((P, i) => {
+      const ox = offs[i], main = i === 1, tb = main ? 0.55 : 0.24, w = main ? 1.4 : 0.7;
+      const at = (k) => [P[k][0] + ox, P[k][1], 0];
+      bones.forEach(([a, b]) => segs.push([at(a), at(b), tb, w]));
+      addPoly(segs, ring(at('head'), ...XY, 1.15, 28), tb, w, true);
+      Object.keys(P).forEach((k) => { if (k !== 'head') joints.push([...at(k), main]); });
+    });
+    segs.push([[-17, -7, 0], [17, -7, 0], 0.2, 0.6]);
+    const bx = [-4.6, 5.4], by = [-7.6, 9.8];
+    for (const x of bx) for (const y of by) {
+      const sx = x === bx[0] ? 1 : -1, sy = y === by[0] ? 1 : -1;
+      segs.push([[x, y, 0], [x + sx * 2.2, y, 0], 1, 0.9], [[x, y, 0], [x, y + sy * 2.2, 0], 1, 0.9]);
+    }
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.8) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); }
+      else if (u < 0.94) { const j = joints[(R() * joints.length) | 0]; emit(j[0] + gauss(R) * 0.16, j[1] + gauss(R) * 0.16, gauss(R) * 0.16, j[3] ? 1 : 0.42); }
+      else { const x = bx[0] + R() * (bx[1] - bx[0]); emit(x, by[1], 0, 0.6, 2, x, by[0], 0); }
+    }
+  },
+  // IDS: three lanes of packets flowing through an inspection gate, one anomaly spike
+  stream(emit, n, R) {
+    const L = 46, x0 = -23, per = 16, lanes = [[-1.7, -2.4], [0, 0], [1.7, 2.4]];
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.68) {
+        const li = (R() * 3) | 0, lane = lanes[li], p = (R() * per) | 0;
+        const cx = x0 + (p + 0.5) * (L / per) + li * 0.9, sz = 0.7 + ((p * 7 + li * 3) % 4) * 0.13;
+        const q = boxEdge(R, cx, lane[0], lane[1], sz * 1.4, sz, sz);
+        emit(q[0], q[1], q[2], 0.5, 1, x0, L, 3);
+      } else if (u < 0.8) {
+        const y = Math.pow(R(), 0.8) * 12.5, r = 1.3 * Math.pow(1 - y / 12.5, 2.2) + 0.04;
+        const a = R() * TAU, rr = r * Math.sqrt(R());
+        emit(Math.cos(a) * rr, y, Math.sin(a) * rr, 1);
+      } else if (u < 0.93) {
+        const a = R() * TAU, r = R() < 0.55 ? 4.4 : 6.2;
+        emit(gauss(R) * 0.04, Math.sin(a) * r, Math.cos(a) * r, 0.33);
+      } else {
+        emit(x0 + R() * L, -4.4, (R() - 0.5) * 0.3, 0.22, 1, x0, L, 3);
+      }
+    }
+  },
+  // OnCue: thirteen hexagonal services around a message bus, events travelling between them
+  mesh(emit, n, R) {
+    const N = 13, Rr = 10.5, rb = 3.3, nodes = [], segs = [];
+    for (let i = 0; i < N; i++) {
+      const a = TAU * i / N + 0.24;
+      nodes.push([Math.cos(a) * Rr, Math.sin(a) * Rr, Math.sin(i * 2.1) * 1.4]);
+    }
+    nodes.forEach((c) => {
+      addPoly(segs, ring(c, ...XY, 1.7, 6, Math.PI / 6), 0.55, 1.1, true);
+      addPoly(segs, ring(c, ...XY, 0.8, 6, Math.PI / 6), 0.3, 0.6, true);
+      const l = Math.hypot(c[0], c[1]);
+      segs.push([[c[0] * (l - 1.9) / l, c[1] * (l - 1.9) / l, c[2]], [c[0] * (rb + 0.6) / l, c[1] * (rb + 0.6) / l, 0], 0.18, 0.5]);
+    });
+    addPoly(segs, ring([0, 0, 0], ...XY, rb, 56), 1, 1.3, true);
+    addPoly(segs, ring([0, 0, 0], ...XY, rb + 0.6, 56), 0.55, 0.8, true);
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      if (i / n < 0.82) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); continue; }
+      const c = nodes[(R() * N) | 0], l = Math.hypot(c[0], c[1]), b = [c[0] / l * rb, c[1] / l * rb, 0];
+      if (R() < 0.5) emit(c[0], c[1], c[2], 0.85, 2, b[0], b[1], b[2]);
+      else emit(b[0], b[1], b[2], 0.85, 2, c[0], c[1], c[2]);
+    }
+  },
+  // PillPal: a two-tone capsule inside a 24-hour dial with lit dose times
+  pill(emit, n, R) {
+    const th = 0.62, dir = [Math.cos(th), Math.sin(th), 0], pn = [-Math.sin(th), Math.cos(th), 0], ez = [0, 0, 1];
+    const hl = 3.6, r = 2.6, segs = [], toneAt = (t) => (t < 0 ? 0.55 : 0.28);
+    const at = (t, off = [0, 0, 0]) => [dir[0] * t + off[0], dir[1] * t + off[1], off[2]];
+    for (let t = -hl; t <= hl + 1e-6; t += 0.9) addPoly(segs, ring(at(t), pn, ez, r, 40), Math.abs(t) < 0.01 ? 1 : toneAt(t), Math.abs(t) < 0.01 ? 1.4 : 0.6, true);
+    for (const sgn of [-1, 1]) {
+      for (let j = 1; j <= 3; j++) {
+        const phi = j / 4 * Math.PI / 2;
+        addPoly(segs, ring(at(sgn * (hl + r * Math.sin(phi))), pn, ez, r * Math.cos(phi), 32), toneAt(sgn), 0.5, true);
+      }
+      for (const side of [-1, 1]) segs.push([at(0, [pn[0] * r * side, pn[1] * r * side, 0]), at(sgn * hl, [pn[0] * r * side, pn[1] * r * side, 0]), toneAt(sgn), 1]);
+      const cap = [];
+      for (let k = 0; k <= 16; k++) {
+        const a = -Math.PI / 2 + Math.PI * k / 16;
+        cap.push(at(sgn * (hl + r * Math.cos(a)), [pn[0] * r * Math.sin(a), pn[1] * r * Math.sin(a), 0]));
+      }
+      addPoly(segs, cap, toneAt(sgn), 1);
+    }
+    const D = 11.5, hourA = (h) => Math.PI / 2 - h / 24 * TAU, doses = [8, 14, 21];
+    addPoly(segs, ring([0, 0, 0], ...XY, D, 96), 0.24, 0.8, true);
+    for (let h = 0; h < 24; h++) {
+      const a = hourA(h), c = Math.cos(a), s = Math.sin(a), lit = doses.includes(h), inner = lit ? 9.8 : h % 2 ? 10.9 : 10.4;
+      segs.push([[c * D, s * D, 0], [c * inner, s * inner, 0], lit ? 1 : h % 2 ? 0.26 : 0.4, lit ? 1.6 : 0.8]);
+    }
+    const pick = segSampler(R, segs);
+    for (let i = 0; i < n; i++) {
+      if (i / n < 0.9) { const [q, t] = pick(); emit(q[0], q[1], q[2], t); continue; }
+      const a = hourA(doses[(R() * 3) | 0]);
+      emit(Math.cos(a) * 12.7 + gauss(R) * 0.22, Math.sin(a) * 12.7 + gauss(R) * 0.22, gauss(R) * 0.22, 1);
+    }
+  },
+  // Fantazer: constellation of roles around three hubs, messages travelling the edges
+  graph(emit, n, R) {
+    const N = 16, nodes = [], hubs = [[-4, 2, 0.5], [4.5, -1, 1], [0.5, -4.5, -1.5]], edges = [];
+    for (let i = 0; i < N; i++) {
+      const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+      nodes.push([Math.cos(a) * r * 13, y * 8.5, Math.sin(a) * r * 7]);
+    }
+    nodes.forEach((p, i) => {
+      let best = hubs[0], bd = Infinity;
+      hubs.forEach((h) => { const d = Math.hypot(p[0] - h[0], p[1] - h[1], p[2] - h[2]); if (d < bd) { bd = d; best = h; } });
+      edges.push([p, best]);
+      if (i % 3 === 0) edges.push([p, nodes[(i + 5) % N]]);
+    });
+    edges.push([hubs[0], hubs[1]], [hubs[1], hubs[2]], [hubs[2], hubs[0]]);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.34) {
+        const p = nodes[(R() * N) | 0];
+        emit(p[0] + gauss(R) * 0.42, p[1] + gauss(R) * 0.42, p[2] + gauss(R) * 0.42, 0.55);
+      } else if (u < 0.46) {
+        const h = hubs[(R() * 3) | 0], v = [gauss(R), gauss(R), gauss(R)], l = Math.hypot(v[0], v[1], v[2]) || 1, r = 1.1 + R() * 0.15;
+        emit(h[0] + v[0] / l * r, h[1] + v[1] / l * r, h[2] + v[2] / l * r, 1);
+      } else if (u < 0.8) {
+        const e = edges[(R() * edges.length) | 0], q = lerp3(e[0], e[1], R());
+        emit(q[0] + gauss(R) * 0.05, q[1] + gauss(R) * 0.05, q[2] + gauss(R) * 0.05, 0.22);
+      } else {
+        const e = edges[(R() * edges.length) | 0], [a, b] = R() < 0.5 ? e : [e[1], e[0]];
+        emit(a[0], a[1], a[2], 0.85, 2, b[0], b[1], b[2]);
+      }
+    }
+  },
+  // VR pipeline: eight channel waves converge into a classifier, which branches into a hand
+  hand(emit, n, R) {
+    const node = [0, 0, 0], wrist = [7.1, -5.4, 0], segs = [];
+    const bases = [[5, 1.6], [6.4, 1.9], [7.8, 1.8], [9.1, 1.4]], lens = [4.4, 5, 4.7, 3.8], tilt = [-0.16, -0.04, 0.07, 0.2];
+    const addFinger = (start, ang, ls) => {
+      let p = start, pitch = 0;
+      ls.forEach((l, j) => {
+        const d = [Math.sin(ang) * Math.cos(pitch), Math.cos(ang) * Math.cos(pitch), Math.sin(pitch)];
+        const q = [p[0] + d[0] * l, p[1] + d[1] * l, p[2] + d[2] * l];
+        segs.push([p, q, j === ls.length - 1, l]);
+        p = q; pitch += 0.3;
+      });
+    };
+    bases.forEach(([x, y], f) => addFinger([x, y, 0], tilt[f], [lens[f] * 0.45, lens[f] * 0.32, lens[f] * 0.23]));
+    addFinger([4.4, -2.6, 0.3], -0.95, [2.4, 1.9, 1.4]);
+    const segLen = segs.reduce((s, g) => s + g[3], 0);
+    const pickSeg = () => { let r = R() * segLen; for (const g of segs) { r -= g[3]; if (r <= 0) return g; } return segs[segs.length - 1]; };
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.4) {
+        const x = -18 + R() * 15.8, c = (R() * 8) | 0, conv = Math.pow((x + 18) / 15.8, 1.6);
+        emit(x, (c - 3.5) * 1.25 * (1 - conv), (c - 3.5) * 0.3 * (1 - conv), 0.5, 3, 0.7 * (1 - conv) + 0.04, c * 0.8, 1.3);
+      } else if (u < 0.48) {
+        const v = [gauss(R), gauss(R), gauss(R)], l = Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]) || 1;
+        emit(v[0] / l * 2.2, v[1] / l * 2.2, v[2] / l * 2.2, 1);
+      } else if (u < 0.55) {
+        emit(node[0] + gauss(R) * 0.15, node[1] + gauss(R) * 0.15, 0, 0.78, 2, wrist[0], wrist[1], wrist[2]);
+      } else if (u < 0.6) {
+        const b = R() < 0.8 ? bases[(R() * 4) | 0] : [4.4, -2.6];
+        emit(wrist[0], wrist[1], wrist[2], 0.78, 2, b[0], b[1], 0);
+      } else if (u < 0.74) {
+        const edge = R() < 0.55;
+        let x, y;
+        if (edge) { const q = rectRing(R, 7.05, 0, -1.2, 5.5, 5.6); x = q[0]; y = q[2]; } else { x = 4.3 + R() * 5.5; y = -4 + R() * 5.6; }
+        emit(x, y, -0.06 * (x - 7) * (x - 7), edge ? 0.5 : 0.26);
+      } else {
+        const g = pickSeg(), t = R(), q = lerp3(g[0], g[1], t);
+        emit(q[0] + gauss(R) * 0.2, q[1] + gauss(R) * 0.2, q[2] + gauss(R) * 0.2, g[2] && t > 0.82 ? 1 : 0.55);
+      }
+    }
+  },
+  // Contacts: concentric receding rings, connections arriving at the centre
+  port(emit, n, R) {
+    const radii = [2.6, 5.5, 9, 13], sum = radii.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      if (u < 0.5) {
+        let r = R() * sum, ri = 0;
+        while (r > radii[ri] && ri < 3) { r -= radii[ri]; ri++; }
+        const a = R() * TAU;
+        emit(Math.cos(a) * radii[ri], Math.sin(a) * radii[ri], -ri * 1.6, ri === 0 ? 1 : 0.5 - ri * 0.07);
+      } else if (u < 0.64) {
+        const a = ((R() * 48) | 0) / 48 * TAU, rr = 13.4 + R() * 1.1;
+        emit(Math.cos(a) * rr, Math.sin(a) * rr, -4.8, 0.4);
+      } else if (u < 0.72) {
+        emit(gauss(R) * 0.35, gauss(R) * 0.35, gauss(R) * 0.35, 1);
+      } else {
+        const a = ((R() * 12) | 0) / 12 * TAU + 0.13;
+        emit(Math.cos(a) * 17, Math.sin(a) * 17, 4, 0.6, 2, 0, 0, 0);
+      }
+    }
+  },
+  // generic station for projects added later without a bespoke form
+  lattice(emit, n, R) {
+    for (let i = 0; i < n; i++) {
+      if (i / n < 0.82) {
+        const ring = (R() * 9) | 0, a = R() * TAU;
+        if (R() < 0.5) { const phi = (ring / 8 - 0.5) * Math.PI; emit(Math.cos(a) * Math.cos(phi) * 9, Math.sin(phi) * 9, Math.sin(a) * Math.cos(phi) * 9, 0.45); }
+        else { const th = ring / 9 * Math.PI; emit(Math.cos(a) * Math.cos(th) * 9, Math.sin(a) * 9, Math.cos(a) * Math.sin(th) * 9, 0.45); }
+      } else emit(gauss(R) * 0.8, gauss(R) * 0.8, gauss(R) * 0.8, 1);
+    }
+  }
+};
+
+const FORM_BY_ID = {
+  'bci-samara': 'grid',
+  'traumagaze': 'eye',
+  'limb-function': 'gait',
+  'industrial-ids': 'stream',
+  'oncue': 'mesh',
+  'pillpal': 'pill',
+  'vr-hand': 'hand',
+  'fantazer': 'graph'
+};
+const formFor = (id) => FORMS[FORM_BY_ID[id]] || FORMS.lattice;
+
+/* Picked figures from shapes.js (chosen in concepts/figures.html), rendered like the lab's real-scale viewer:
+   shape units ×16, the variant's yaw/pitch baked in, accent points tone 1, the rest the variant's tone ramp.
+   gen() keeps the sample on its group so step() can animate it with the figure's own motion. */
+const SHAPE_UNIT = 16;
+const pickedShape = (key) => { const list = (window.SHAPES || {})[key]; return list ? list.find((v) => v.picked) || list[0] : null; };
+function shapePlace(v, p, i, out) {
+  const cy = Math.cos(v.view.yaw), sy = Math.sin(v.view.yaw), cp = Math.cos(v.view.pitch), sp = Math.sin(v.view.pitch);
+  const x0 = p[i * 3] * SHAPE_UNIT, y0 = p[i * 3 + 1] * SHAPE_UNIT, z0 = p[i * 3 + 2] * SHAPE_UNIT;
+  const x = x0 * cy + z0 * sy, z = -x0 * sy + z0 * cy;
+  out[0] = x; out[1] = y0 * cp - z * sp; out[2] = y0 * sp + z * cp;
+  return out;
+}
+function shapeForm(v) {
+  return function (emit, n) {
+    const s = v.sample(n, 7), q = [0, 0, 0];
+    for (let i = 0; i < n; i++) {
+      shapePlace(v, s.p, i, q);
+      const a = s.a[i];
+      emit(q[0], q[1], q[2], a >= 0.5 ? 1 : Math.min(0.62, v.tone[0] + v.tone[1] * a));
+    }
+    this.shape = { v, s };
+  };
+}
+const shapeOr = (key, form) => { const v = pickedShape(key); return v ? { gen: shapeForm(v), dens: v.dens } : { gen: form, dens: 1 }; };
+
+function nameForm(name) {
+  const W = 1400, H = 700, fs = 230, lines = name.toUpperCase().split(/\s+/).filter(Boolean);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${fs}px Unbounded, "Segoe UI", system-ui, sans-serif`;
+  const tw = Math.max(...lines.map((t) => ctx.measureText(t).width));
+  if (tw > W * 0.96) ctx.font = `800 ${Math.floor(fs * W * 0.96 / tw)}px Unbounded, "Segoe UI", system-ui, sans-serif`;
+  const lh = parseInt(ctx.font.split(' ')[1], 10) * 1.02;
+  lines.forEach((t, i) => ctx.fillText(t, W / 2, H / 2 + (i - (lines.length - 1) / 2) * lh));
+  const px = ctx.getImageData(0, 0, W, H).data, cand = [];
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (px[(y * W + x) * 4 + 3] > 140) cand.push(x, y);
+  return (emit, count, R) => {
+    for (let i = 0; i < count; i++) {
+      if (!cand.length) { emit(0, 0, 0, 0.55); continue; }
+      const j = ((R() * cand.length / 2) | 0) * 2;
+      emit((cand[j] - W / 2 + R() * 2) / W, -(cand[j + 1] - H / 2 + R() * 2) / W, (R() - 0.5) * 0.02, R() < 0.025 ? 1 : 0.55);
+    }
+  };
+}
+
+/* Stack station: a constellation of the stack's marks (concepts/logo-marks.js: Simple Icons, edge-weighted points),
+   one cluster per group of the stack list around Python as the hub, on a three-column grid that keeps a gap of at
+   least 0.4 of a mark between marks. w: extra density, for the hub; thin dotted links run from the edge of each mark
+   to the edge of its hub, along lanes clear of the other marks. The hub's lower-right shape (Python's second snake)
+   carries the accent, so both snakes and their eyes keep their outline. m: kept on phones. */
+const CONSTELLATION = [
+  { k: 'redis', x: -12, y: 30, s: 5.6, hub: 'postgresql' },
+  { k: 'nginx', x: 12, y: 30, s: 5.6, hub: 'docker' },
+  { k: 'postgresql', x: -12, y: 17.5, s: 7, hub: 'python', m: 1 },
+  { k: 'django', x: 0, y: 17.5, s: 5.6, hub: 'python', m: 1 },
+  { k: 'docker', x: 12, y: 17.5, s: 7, hub: 'python', m: 1 },
+  { k: 'rabbitmq', x: -12, y: 3.75, s: 5.6, hub: 'postgresql' },
+  { k: 'python', x: 0, y: 2.5, s: 10, w: 1.6, m: 1 },
+  { k: 'githubactions', x: 12, y: 3.75, s: 5.6, hub: 'docker' },
+  { k: 'fastapi', x: 0, y: -12.5, s: 5.6, hub: 'python', m: 1 },
+  { k: 'react', x: -12, y: -15, s: 7, hub: 'python', m: 1 },
+  { k: 'numpy', x: 12, y: -15, s: 7, hub: 'python', m: 1 },
+  { k: 'typescript', x: -12, y: -27.5, s: 5.6, hub: 'react' },
+  { k: 'scipy', x: 12, y: -27.5, s: 6.4, w: 1.5, hub: 'numpy' }
+];
+function logoForm(mobile) {
+  const LM = window.LOGO_MARKS, marks = CONSTELLATION.filter((L) => !mobile || L.m).map((L, i) => (
+    { ...L, z: (((i * 7) % 5) - 2) * 0.3, area: LM.coverage(L.k) * L.s * L.s * (L.w || 1) }));
+  const at = Object.fromEntries(marks.map((L) => [L.k, L]));
+  const exit = (M, dx, dy) => Math.min(dx ? (M.s / 2 + 0.6) / Math.abs(dx) : 1, dy ? (M.s / 2 + 0.6) / Math.abs(dy) : 1);
+  const links = marks.filter((L) => at[L.hub]).map((L) => {
+    const H = at[L.hub], dx = H.x - L.x, dy = H.y - L.y, t0 = exit(L, dx, dy), t1 = 1 - exit(H, dx, dy);
+    return { L, H, t0, t1, len: Math.max(0, t1 - t0) * Math.hypot(dx, dy) };
+  });
+  const area = marks.reduce((a, L) => a + L.area, 0), linkLen = links.reduce((a, e) => a + e.len, 0);
+  return (emit, n, R) => {
+    const nLink = Math.round(n * 0.1), nMark = n - nLink;
+    let left = nMark;
+    marks.forEach((L, i) => {
+      const m = i === marks.length - 1 ? left : Math.round(nMark * L.area / area), { p, hot } = LM.sample(L.k, m, R, { part: !L.hub });
+      left -= m;
+      for (let q = 0; q < m; q++) {
+        emit(L.x + (p[q * 2] - 0.5) * L.s, L.y - (p[q * 2 + 1] - 0.5) * L.s, L.z + (R() - 0.5) * 0.25,
+          L.hub ? (R() < 0.02 ? 1 : 0.5) : hot[q] ? 1 : 0.62);
+      }
+    });
+    for (let q = 0; q < nLink; q++) {
+      let u = R() * linkLen, e = links[0];
+      for (const c of links) { e = c; if (u < c.len) break; u -= c.len; }
+      const f = e.t0 + Math.min(u, e.len) / e.len * (e.t1 - e.t0);
+      emit(e.L.x + (e.H.x - e.L.x) * f + gauss(R) * 0.05, e.L.y + (e.H.y - e.L.y) * f + gauss(R) * 0.05, e.L.z + (e.H.z - e.L.z) * f, R() < 0.04 ? 1 : 0.24);
+    }
+  };
+}
+
+const FOV0 = 50;
+const STEP = 110;
+
+async function start() {
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x080807, 1);
+  root.classList.add('gl');
+
+  await Promise.race([document.fonts.load('800 230px "Unbounded"'), new Promise((r) => setTimeout(r, 2500))]);
+
+  const D = STEP;
+  const ids = VIEW.s.projects.map((p) => p.id);
+  const n = ids.length;
+  const last = n + 4;
+  const NG = last + 3; // stations, then ambient haze and transit streams
+
+  // Point budget: ~78k form points + ~26k transit streams on capable desktops, far fewer on phones and low-core / low-memory devices.
+  const weak = matchMedia('(max-width:768px)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const budget = weak ? 33000 : 78000;
+  const nameN = Math.round(budget * (weak ? 0.16 : 0.13));
+  const ambN = Math.round(budget * (weak ? 0.14 : 0.17));
+  const trN = weak ? 8000 : 26000;
+  const perStation = Math.max(1800, Math.round((budget - nameN - ambN) / last));
+  const prCap = weak ? 1.5 : 2;
+
+  const centers = [];
+  for (let k = 0; k <= last; k++) centers.push(k === 0 ? [0, 0, 0] : [Math.sin(k * 1.9) * 4, Math.cos(k * 1.3) * 2.5, -k * D]);
+  const corridor = last * D;
+  const baseRoute = route(centers);
+
+  // Dust streams filling the space between stations: helical strands around the flight route plus a looser haze.
+  function transit(emit, m, R) {
+    const p = [0, 0, 0], q = [0, 0, 0], strands = 7;
+    for (let i = 0; i < m; i++) {
+      const idx = 2 * (((R() * last) | 0) + 0.06 + 0.88 * R());
+      crPoint(baseRoute, idx, p);
+      crPoint(baseRoute, Math.min(2 * last, idx + 0.02), q);
+      let tx = q[0] - p[0], ty = q[1] - p[1], tz = q[2] - p[2];
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      const ul = Math.hypot(tz, tx) || 1, ux = -tz / ul, uz = tx / ul;
+      const vx = -ty * uz, vy = tx * uz - tz * ux, vz = ty * ux;
+      let r, ang, tone, len;
+      if (R() < 0.62) {
+        const sIdx = (R() * strands) | 0;
+        ang = sIdx / strands * TAU + idx * 0.9;
+        r = 8 + (sIdx % 3) * 2.2 + gauss(R) * 0.45;
+        tone = R() < 0.03 ? 0.9 : 0.18 + R() * 0.22;
+        len = 5 + R() * 6;
+      } else {
+        ang = R() * TAU;
+        r = 4 + Math.abs(gauss(R)) * 9;
+        tone = 0.1 + R() * 0.2;
+        len = 2.5;
+      }
+      const cx = Math.cos(ang) * r * 1.3, sy = Math.sin(ang) * r * 0.8;
+      emit(p[0] + ux * cx + vx * sy, p[1] + vy * sy, p[2] + uz * cx + vz * sy, tone, 4, -tx * len, -ty * len, -tz * len);
+    }
+  }
+
+  const station = (f, k) => ({ n: Math.round(perStation * f.dens), gen: f.gen, dustC: centers[k], spread: [22, 14, D * 1.15], size: 1 });
+  const groups = [];
+  groups.push({ n: nameN, gen: nameForm(VIEW.s.name), dustC: [0, 0, -18], spread: [26, 16, 70], size: 1 });
+  groups.push(station(shapeOr('experience', FORMS.timeline), 1));
+  ids.forEach((id, i) => groups.push(station(shapeOr(id, formFor(id)), i + 2)));
+  groups.push({ ...station({ gen: logoForm(mobileQuery.matches), dens: 3.2 }, n + 2), size: 0.85 });
+  groups.push(station(shapeOr('education', FORMS.lattice), n + 3));
+  groups.push(station(shapeOr('contacts', FORMS.port), last));
+  groups.push({ n: ambN, gen: (emit, m, R) => { for (let i = 0; i < m; i++) emit(0, 0, 0, 0.1 + R() * 0.25); }, dustC: [0, 0, -corridor / 2], spread: [34, 22, corridor + 160], size: 0.65, fixed: true });
+  groups.push({ n: trN, gen: transit, size: 0.7, fixed: true, raw: true });
+
+  const total = groups.reduce((a, g) => a + g.n, 0);
+  const A = {
+    dust: new Float32Array(total * 3), target: new Float32Array(total * 3), b: new Float32Array(total * 3),
+    group: new Float32Array(total), seed: new Float32Array(total), tone: new Float32Array(total), mode: new Float32Array(total), size: new Float32Array(total)
+  };
+  const bounds = new Array(NG).fill(null);
+  const YAW_MAX = 0.14, cyM = Math.cos(YAW_MAX), syM = Math.sin(YAW_MAX);
+
+  // Generate one group, then re-centre it on its bounding box and record its extents for fitting.
+  // Dust positions and seeds come from their own stream, so regenerating a form (the name on a language switch)
+  // keeps every point's scattered position: the swap happens while the form is dissolved, without a jump.
+  function fillGroup(gi) {
+    const g = groups[gi];
+    const R = rng(1009 + gi * 7919), Rd = rng(77 + gi * 104729);
+    let idx = g.start;
+    const emit = (x, y, z, tone = 0.5, mode = 0, bx = 0, by = 0, bz = 0) => {
+      const i = idx++, j = i * 3;
+      A.target[j] = x; A.target[j + 1] = y; A.target[j + 2] = z;
+      A.b[j] = bx; A.b[j + 1] = by; A.b[j + 2] = bz;
+      if (g.raw) {
+        A.dust[j] = x; A.dust[j + 1] = y; A.dust[j + 2] = z;
+      } else {
+        A.dust[j] = g.dustC[0] + gauss(Rd) * g.spread[0];
+        A.dust[j + 1] = g.dustC[1] + gauss(Rd) * g.spread[1];
+        A.dust[j + 2] = g.dustC[2] + (Rd() - 0.5) * g.spread[2];
+      }
+      A.group[i] = gi; A.seed[i] = Rd(); A.tone[i] = tone; A.mode[i] = mode;
+      A.size[i] = (0.75 + Rd() * 0.5) * (tone > 0.9 ? 1.3 : 1) * g.size;
+    };
+    g.gen(emit, g.n, R);
+    if (idx - g.start !== g.n) throw new Error(`group ${gi}: emitted ${idx - g.start} of ${g.n}`);
+    const end = g.start + g.n;
+    if (g.fixed) { bounds[gi] = [1, 1, 0]; return; }
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    const grow = (x, y, z) => {
+      if (x < lo[0]) lo[0] = x; if (x > hi[0]) hi[0] = x;
+      if (y < lo[1]) lo[1] = y; if (y > hi[1]) hi[1] = y;
+      if (z < lo[2]) lo[2] = z; if (z > hi[2]) hi[2] = z;
+    };
+    for (let i = g.start; i < end; i++) {
+      const j = i * 3;
+      grow(A.target[j], A.target[j + 1], A.target[j + 2]);
+      if (A.mode[i] === 2) grow(A.b[j], A.b[j + 1], A.b[j + 2]);
+      if (A.mode[i] === 3) { grow(A.target[j], A.target[j + 1] + A.b[j], A.target[j + 2]); grow(A.target[j], A.target[j + 1] - A.b[j], A.target[j + 2]); }
+    }
+    const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    let ex = 0, ey = 0, ez = 0;
+    const measure = (x, y, z) => {
+      ex = Math.max(ex, Math.abs(x) * cyM + Math.abs(z) * syM);
+      ey = Math.max(ey, Math.abs(y));
+      ez = Math.max(ez, Math.abs(z) * cyM + Math.abs(x) * syM);
+    };
+    for (let i = g.start; i < end; i++) {
+      const j = i * 3, m = A.mode[i];
+      A.target[j] -= c[0]; A.target[j + 1] -= c[1]; A.target[j + 2] -= c[2];
+      if (m === 1) A.b[j] -= c[0];
+      if (m === 2) { A.b[j] -= c[0]; A.b[j + 1] -= c[1]; A.b[j + 2] -= c[2]; measure(A.b[j], A.b[j + 1], A.b[j + 2]); }
+      measure(A.target[j], A.target[j + 1] + (m === 3 ? Math.sign(A.target[j + 1]) * A.b[j] : 0), A.target[j + 2]);
+    }
+    bounds[gi] = [ex, ey, ez];
+  }
+  let acc = 0;
+  groups.forEach((g) => { g.start = acc; acc += g.n; });
+  groups.forEach((_, gi) => fillGroup(gi));
+
+  // Animated shape stations: the offset fillGroup applied (re-centring), base sizes, and reusable motion buffers.
+  const live = [];
+  groups.forEach((g, gi) => {
+    if (!g.shape || !g.shape.v.motion) return;
+    const { v, s } = g.shape, q = shapePlace(v, s.p, 0, [0, 0, 0]), j = g.start * 3;
+    live.push({
+      gi, v, s, start: g.start, n: g.n, q,
+      off: [q[0] - A.target[j], q[1] - A.target[j + 1], q[2] - A.target[j + 2]],
+      size0: A.size.slice(g.start, g.start + g.n), cur: new Float32Array(g.n * 3), vis: new Float32Array(g.n),
+    });
+  });
+  const ZERO_PTR = { x: 0, y: 0 };
+  // Fading points shrink with their visibility (the material has no per-point alpha); fully hidden ones move far
+  // behind the station once it is fully formed, and otherwise follow the motion at minimum size.
+  function animateShapes(t) {
+    for (const L of live) {
+      const form = U.uForm.value[L.gi];
+      if (form < 0.02) continue;
+      L.v.motion(t, L.s.p, L.cur, L.s.g, ZERO_PTR, L.vis);
+      for (let i = 0; i < L.n; i++) {
+        const j = (L.start + i) * 3, vis = L.vis[i];
+        A.size[L.start + i] = L.size0[i] * vis;
+        if (vis < 0.02 && form > 0.97) { A.target[j] = 0; A.target[j + 1] = 0; A.target[j + 2] = -4000; continue; }
+        shapePlace(L.v, L.cur, i, L.q);
+        A.target[j] = L.q[0] - L.off[0]; A.target[j + 1] = L.q[1] - L.off[1]; A.target[j + 2] = L.q[2] - L.off[2];
+      }
+      attrs.aTarget.addUpdateRange(L.start * 3, L.n * 3);
+      attrs.aSize.addUpdateRange(L.start, L.n);
+      attrs.aTarget.needsUpdate = true;
+      attrs.aSize.needsUpdate = true;
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  const attrs = {
+    position: new THREE.BufferAttribute(A.dust, 3), aTarget: new THREE.BufferAttribute(A.target, 3), aB: new THREE.BufferAttribute(A.b, 3),
+    aGroup: new THREE.BufferAttribute(A.group, 1), aSeed: new THREE.BufferAttribute(A.seed, 1), aTone: new THREE.BufferAttribute(A.tone, 1),
+    aMode: new THREE.BufferAttribute(A.mode, 1), aSize: new THREE.BufferAttribute(A.size, 1)
+  };
+  Object.entries(attrs).forEach(([k, v]) => geo.setAttribute(k, v));
+
+  const U = {
+    uTime: { value: 0 }, uPR: { value: 1 }, uScale: { value: 1 }, uSize: { value: 0.1 },
+    uFogNear: { value: 40 }, uFogFar: { value: 140 }, uRepel: { value: 0 }, uFlow: { value: 0.35 },
+    uForm: { value: new Array(NG).fill(0) }, uYaw: { value: new Array(NG).fill(0) }, uGScale: { value: new Array(NG).fill(1) },
+    uCenter: { value: Array.from({ length: NG }, (_, g) => new THREE.Vector3(...(centers[g] && g <= last ? centers[g] : [0, 0, 0]))) },
+    uRayO: { value: new THREE.Vector3() }, uRayD: { value: new THREE.Vector3(0, 0, -1) },
+    uDim: { value: new THREE.Color(POINT_COLORS.dim) }, uBase: { value: new THREE.Color(POINT_COLORS.base) }, uAcc: { value: new THREE.Color(POINT_COLORS.acc) }
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT.replace('__NG__', String(NG)), fragmentShader: FRAG, uniforms: U,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  const scene = new THREE.Scene();
+  scene.add(points);
+  const camera = new THREE.PerspectiveCamera(FOV0, 1, 0.1, 1200);
+
+  const bar = document.querySelector('.bar');
+  const railNav = document.getElementById('rail-nav');
+  const scrim = document.querySelector('.scrim');
+  let stops = [], panels = [], panelState = [], railLinks = [], railDrop = null, railHead = null, railNow = null, railMarker = null;
+  function bindDom() {
+    stops = [...document.querySelectorAll('#flight .stop')];
+    panels = stops.map((s) => s.querySelector('.panel'));
+    panelState = panels.map(() => -1);
+    railLinks = [...railNav.querySelectorAll('a[data-k]')];
+    railDrop = document.getElementById('rail-drop');
+    railHead = railNav.querySelector('.rail-head a');
+    railNow = railNav.querySelector('.rail-now');
+    railMarker = railNav.querySelector('.rail-marker');
+  }
+  bindDom();
+
+  let clock = 0, time = 0, intro = reduce ? 1 : 0, current = -1, flight = null;
+  const S = { x: 0, v: 0 }, rollS = { x: 0, v: 0 }, fovS = { x: FOV0, v: 0 };
+  const lookS = [{ x: 0, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }];
+  const lang = { phase: 0, b: 0, swap: null };
+  const L = { W: 1, H: 1, mobile: false, dist: 36, offs: [], stopPts: [], camRoute: [], tops: [], maxScroll: 1 };
+
+  // Screen rectangle (px) left free by the header, rail and the station's text panel.
+  function freeRect(k, w, h) {
+    const top = L.mobile ? railNav.getBoundingClientRect().bottom + 10 : bar.getBoundingClientRect().bottom + 10;
+    const p = panels[k];
+    let r;
+    if (L.mobile) {
+      r = { l: 10, r: w - 10, t: top, b: (p ? p.offsetTop : h) - 14 };
+    } else if (k === 0) {
+      r = { l: 24, r: railNav.getBoundingClientRect().left - 20, t: top, b: (p ? p.offsetTop : h) - 18 };
+    } else {
+      r = { l: p ? p.offsetLeft + p.offsetWidth + 36 : w * 0.45, r: railNav.getBoundingClientRect().left - 28, t: top, b: h - 28 };
+    }
+    if (r.b - r.t < 120) r.b = r.t + 120;
+    if (r.r - r.l < 160) r.l = r.r - 160;
+    return r;
+  }
+
+  // Whole-word rail labels: the longest option that fits the label column; the full title stays in title/aria-label.
+  function fitRail() {
+    railLinks.forEach((a) => {
+      const lbl = a.querySelector('.lbl'), full = a.title;
+      if (L.mobile) { lbl.textContent = labelCandidates(full)[0]; return; }
+      const room = parseFloat(getComputedStyle(lbl).maxWidth) - 2;
+      for (const c of labelCandidates(full)) {
+        lbl.textContent = c;
+        if (lbl.scrollWidth <= room) break;
+      }
+    });
+  }
+
+  const setScale = () => { U.uScale.value = L.H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))); };
+
+  function layout() {
+    const w = innerWidth, h = innerHeight, aspect = w / h;
+    L.W = w; L.H = h;
+    L.mobile = mobileQuery.matches;
+    fitRail();
+    const pr = Math.min(devicePixelRatio || 1, prCap);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    const tanH = Math.tan(THREE.MathUtils.degToRad(FOV0 / 2));
+    L.dist = Math.max(34, 38 / aspect) / (2 * tanH);
+    const visH = 2 * L.dist * tanH, wpp = visH / h;
+    for (let k = 0; k <= last; k++) {
+      const r = freeRect(k, w, h), b = bounds[k];
+      L.offs[k] = [-((r.l + r.r) / 2 - w / 2) * wpp, ((r.t + r.b) / 2 - h / 2) * wpp];
+      L.stopPts[k] = [centers[k][0] + L.offs[k][0], centers[k][1] + L.offs[k][1], centers[k][2]];
+      const hw = (r.r - r.l) / 2 * wpp * (L.mobile && k === 0 ? 0.84 : 0.92), hh = (r.b - r.t) / 2 * wpp * 0.9;
+      const fit = Math.min(hw / (b[0] + hw * b[2] / L.dist), hh / (b[1] + hh * b[2] / L.dist));
+      U.uGScale.value[k] = clamp(fit, 0.12, k === 0 ? 400 : 1.5);
+    }
+    L.camRoute = route(L.stopPts);
+    U.uPR.value = pr;
+    setScale();
+    U.uSize.value = 0.095 * L.dist / 32 * (weak ? 1.15 : 1);
+    U.uFogNear.value = L.dist + 4;
+    U.uFogFar.value = L.dist + D * 0.95;
+    L.tops = stops.map((s) => s.offsetTop);
+    L.maxScroll = Math.max(1, document.documentElement.scrollHeight - h);
+    if (ready && !flight) window.scrollTo({ top: topFor(here), behavior: 'instant' });
+    placeMarker();
+  }
+
+  // On the stacked (mobile) layout each stop holds still for the first and last DWELL of its scroll span,
+  // so the figure is settled and its text readable there; the flight takes the middle part.
+  const DWELL = 0.22;
+  function readScroll() {
+    const y = Math.min(scrollY, L.maxScroll);
+    if (y >= L.maxScroll - 1) return last;
+    for (let k = last - 1; k >= 0; k--) {
+      if (y >= L.tops[k]) {
+        const end = Math.min(L.tops[k + 1], L.maxScroll);
+        const u = Math.min(1, (y - L.tops[k]) / Math.max(1, end - L.tops[k]));
+        return k + (L.mobile ? clamp((u - DWELL) / (1 - 2 * DWELL), 0, 1) : u);
+      }
+    }
+    return 0;
+  }
+  const topFor = (k) => (k >= last ? L.maxScroll : Math.min(L.tops[k], L.maxScroll));
+
+  const ptr = { x: 0, y: 0, sx: 0, sy: 0, seen: -99, hover: false, energy: 0 };
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = -(e.clientY / innerHeight * 2 - 1);
+    ptr.seen = clock; ptr.hover = true;
+  }, { passive: true });
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) ptr.hover = false; });
+  // Touch: a tap pokes the cloud like the cursor does; a scrolling swipe leaves the figure alone.
+  let tap = null;
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    tap = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (tap && t && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10) tap = null;
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (!tap) return;
+    ptr.x = tap.x / innerWidth * 2 - 1; ptr.y = -(tap.y / innerHeight * 2 - 1);
+    ptr.seen = clock;
+    tap = null;
+  }, { passive: true });
+
+  const look = new THREE.Vector3(), ndc = new THREE.Vector2();
+  const ray = new THREE.Raycaster();
+  const yawNow = new Array(NG).fill(0);
+  const P = [0, 0, 0], Q = [0, 0, 0];
+
+  // Camera rig for progress s: per-segment ease-in-out that flattens to linear at speed (no stop-and-go on long flights),
+  // position on the spline, look-ahead along it, banking from the sideways swing, FOV breathing in transit.
+  // A paged flight is already eased, so it moves linearly along s: eased twice, the camera would hang still for the
+  // first third of the flight and then rush the distance in a few frames.
+  function rig(s, speed, eased = false) {
+    const k = clamp(Math.floor(s), 0, last - 1), f = clamp(s - k, 0, 1);
+    const lin = reduce ? 0 : smooth(0.9, 2.6, speed);
+    const e = f - Math.sin(TAU * f) / TAU * (eased ? 0 : 1 - lin);
+    const idx = 2 * (k + e);
+    const tr = reduce ? 0 : Math.sin(Math.PI * f);
+    crPoint(L.camRoute, idx, P);
+    crPoint(L.camRoute, Math.min(2 * last, idx + 0.7 * tr), Q);
+    const a = L.stopPts[k], b = L.stopPts[k + 1];
+    const lat = P[0] - (a[0] + (b[0] - a[0]) * e);
+    return { tr, lin, roll: reduce ? 0 : clamp(-lat * 0.0075, -0.1, 0.1) };
+  }
+
+  function snap() {
+    S.x = readScroll(); S.v = 0;
+    rig(S.x, 0);
+    lookS.forEach((st, c) => { st.x = Q[c]; st.v = 0; });
+  }
+
+  /* rail: the current stop's tick carries the marker; a project's is the «Projects» tick while the list is folded,
+     and always in the narrow row, where the list is a drop-down that marks its current item itself. The marker
+     glides over MARK_MS between the live positions of the tick it leaves and the tick it heads for, so it stays on
+     the spine while ticks slide. The list never clips the marker: it folds only once the marker is on its way out
+     (FOLD_AFTER into the glide), and on unfolding the marker waits OPEN_LEAD before heading for a tick inside it. */
+  const MARK_MS = 450, FOLD_AFTER = 290, OPEN_LEAD = 220;
+  const inProjects = (k) => k >= 2 && k < n + 2;
+  let railPinned = false, railOpen = false, foldTimer = 0;
+  let markAt = null, markFrom = null, markTo = null, markT0 = 0, markRaf = 0, trackUntil = 0;
+  function setRailOpen(open) {
+    if (railOpen === open) return;
+    clearTimeout(foldTimer);
+    const leaving = !open && !L.mobile && !reduce && markTo && markTo.closest('.rail-drop');
+    railOpen = open;
+    railNav.querySelector('.rail-tog').setAttribute('aria-expanded', String(open));
+    const fold = () => {
+      railDrop.classList.toggle('open', open);
+      railDrop.inert = !open;
+      trackUntil = performance.now() + 300;
+      if (!markRaf) markRaf = requestAnimationFrame(stepMarker);
+    };
+    if (open) { fold(); placeMarker(L.mobile ? 0 : OPEN_LEAD); return; }
+    placeMarker();
+    if (leaving) foldTimer = setTimeout(fold, FOLD_AFTER); else fold();
+  }
+  const closeRail = () => { railPinned = false; setRailOpen(false); };
+  const tickAt = (a) => {
+    const r = a.querySelector('.tick').getBoundingClientRect(), o = railNav.getBoundingClientRect();
+    return [(L.mobile ? r.left + r.width / 2 : r.right - 5.5) - o.left, r.top + r.height / 2 - o.top];
+  };
+  function stepMarker(now) {
+    markRaf = 0;
+    const from = markFrom instanceof Element ? tickAt(markFrom) : markFrom, to = tickAt(markTo);
+    const q = reduce ? 1 : clamp((now - markT0) / MARK_MS, 0, 1), e = easeInOut(q);
+    markAt = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
+    railMarker.style.transform = `translate(${markAt[0].toFixed(1)}px,${markAt[1].toFixed(1)}px)`;
+    if (q < 1 || now < trackUntil) markRaf = requestAnimationFrame(stepMarker);
+  }
+  function placeMarker(lead = 0) {
+    const cur = railNav.querySelector('a[aria-current]');
+    const a = cur && cur.closest('.rail-drop') && (L.mobile || !railOpen) ? railHead : cur;
+    if (!a) return;
+    if (a !== markTo) {
+      const now = performance.now(), moving = markAt && now < markT0 + MARK_MS;
+      markFrom = moving || !markTo || !markTo.isConnected ? markAt || a : markTo;
+      markTo = a;
+      markT0 = now + lead;
+    }
+    if (!markRaf) markRaf = requestAnimationFrame(stepMarker);
+  }
+  function showStation(k) {
+    railLinks.forEach((a) => {
+      if (+a.dataset.k === k && a !== railHead) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    railHead.classList.toggle('in', inProjects(k));
+    railNow.textContent = labelCandidates(railNav.querySelector('a[aria-current]').title)[0];
+    if (!L.mobile) setRailOpen(inProjects(k) || railPinned);
+    placeMarker();
+  }
+
+  /* paging: one gesture = one stop. A wheel flick, a swipe, PageUp/PageDown, the arrows or Space fly to the
+     neighbouring stop over PAGE_MS, the figure forming in step with the flight; a jump over several stops takes a
+     little longer (jumpMs, at most 1.85 s). Input is locked meanwhile, and the
+     tail of a gesture (trackpad inertia, a held wheel) is spent: the next step needs a quiet gap or a fresh rise.
+     A text panel taller than its box scrolls first; only at its top or bottom does the next gesture page.
+     The rail, the name and Home/End fly straight to their stop, the stops in between left unformed. */
+  const PAGE_MS = 1600, GAP_MS = 200, STEP_MIN = 30, SWIPE_MIN = 40, IDLE_MS = 150;
+  const jumpMs = (d) => PAGE_MS + 250 * Math.min(1, Math.max(0, d - 1) / 4);
+  const brief = document.getElementById('brief');
+  let here = 0, ready = false, freeP = -1, freeAt = 0, scrolled = false, lastScrollAt = 0;
+  const blocked = () => !ready || brief.open || !root.classList.contains('gl');
+  function flyTo(k) {
+    k = clamp(k, 0, last);
+    freeP = -1;
+    here = k;
+    showStation(k);
+    const y1 = topFor(k);
+    if (reduce) { flight = null; window.scrollTo({ top: y1, behavior: 'instant' }); snap(); return; }
+    flight = { from: S.x, to: k, t: 0, dur: jumpMs(Math.abs(k - S.x)) / 1000, y0: scrollY, y1, y: scrollY };
+  }
+  /* the neighbour in direction dir, its panel entered at the near edge */
+  function page(dir) {
+    const k = here + dir;
+    if (k < 0 || k > last) return;
+    if (panels[k]) panels[k].scrollTop = dir > 0 ? 0 : panels[k].scrollHeight;
+    flyTo(k);
+  }
+  function panelRoom(dir) {
+    const p = panels[here];
+    if (!p || !dir) return false;
+    const y = freeP >= 0 ? freeP : p.scrollTop;
+    return dir > 0 ? y < p.scrollHeight - p.clientHeight - 2 : y > 2;
+  }
+  function scrollPanel(px) {
+    const p = panels[here];
+    if (freeP < 0) freeAt = p.scrollTop;
+    freeP = clamp((freeP >= 0 ? freeP : freeAt) + px, 0, p.scrollHeight - p.clientHeight);
+    if (reduce) { p.scrollTop = freeP; freeP = -1; }
+  }
+  addEventListener('scroll', (e) => { scrolled = true; lastScrollAt = e.timeStamp; }, { passive: true });
+  /* the page scrolled by other means (scrollbar, find in page): settle on the nearest stop */
+  function resync() {
+    if (Math.abs(scrollY - topFor(here)) > 2) flyTo(Math.round(readScroll()));
+  }
+
+  /* wheel: a gesture starts after a quiet gap or on a sharp rise of the delta, and pages once, after STEP_MIN px */
+  const wheel = { at: -1e9, prev: 0, sum: 0, spent: false };
+  addEventListener('wheel', (e) => {
+    if (blocked() || e.ctrlKey) return;
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    const d = e.deltaY * unit, a = Math.abs(d);
+    if (a < Math.abs(e.deltaX) * unit) return;
+    e.preventDefault();
+    const fresh = e.timeStamp - wheel.at > GAP_MS || (a > wheel.prev * 1.6 && a > 24);
+    wheel.at = e.timeStamp; wheel.prev = a;
+    if (fresh) { wheel.spent = false; wheel.sum = 0; }
+    if (flight) { wheel.spent = true; return; }
+    if (panelRoom(Math.sign(d))) { scrollPanel(d); wheel.spent = true; return; }
+    if (wheel.spent || !d) return;
+    wheel.sum += d;
+    if (Math.abs(wheel.sum) >= STEP_MIN) { wheel.spent = true; page(Math.sign(wheel.sum)); }
+  }, { passive: false });
+
+  /* touch: on a panel with room to scroll the finger scrolls it natively; elsewhere a swipe of SWIPE_MIN px or a
+     quick flick pages; a sideways move does nothing */
+  const touch = { on: false, x: 0, y: 0, t: 0, free: false, panel: false };
+  addEventListener('touchstart', (e) => {
+    touch.on = e.touches.length === 1 && !blocked() && !railNav.contains(e.target);
+    if (!touch.on) return;
+    freeP = -1;
+    const t = e.touches[0];
+    touch.x = t.clientX; touch.y = t.clientY; touch.t = e.timeStamp; touch.free = false;
+    touch.panel = !!panels[here] && panels[here].contains(e.target);
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!touch.on) return;
+    if (e.touches.length > 1) { touch.on = false; return; }
+    const dy = touch.y - e.touches[0].clientY;
+    if (!flight && touch.panel && panelRoom(Math.sign(dy))) { touch.free = true; return; }
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  addEventListener('touchend', (e) => {
+    if (!touch.on) return;
+    touch.on = false;
+    const p = e.changedTouches[0], dy = touch.y - p.clientY, dx = touch.x - p.clientX, ms = Math.max(1, e.timeStamp - touch.t);
+    if (touch.free || flight || Math.abs(dy) < Math.abs(dx)) return;
+    if (Math.abs(dy) >= SWIPE_MIN || (Math.abs(dy) >= 16 && Math.abs(dy) / ms > 0.3)) page(Math.sign(dy));
+  }, { passive: true });
+  addEventListener('touchcancel', () => { touch.on = false; }, { passive: true });
+
+  const STEP_KEYS = { PageDown: [1, 0.85], PageUp: [-1, 0.85], ArrowDown: [1, 0.1], ArrowUp: [-1, 0.1], ' ': [1, 0.85] };
+  addEventListener('keydown', (e) => {
+    if (blocked() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const tg = e.target instanceof Element ? e.target : document.body;
+    if (tg.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      if (!flight) flyTo(e.key === 'Home' ? 0 : last);
+      return;
+    }
+    const m = STEP_KEYS[e.key];
+    if (!m || (e.key === ' ' && tg.closest('button, a'))) return;
+    e.preventDefault();
+    if (flight) return;
+    const dir = e.key === ' ' && e.shiftKey ? -1 : m[0];
+    if (panelRoom(dir)) scrollPanel(dir * m[1] * panels[here].clientHeight); else page(dir);
+  });
+
+  railNav.addEventListener('click', (e) => {
+    if (e.target.closest('.rail-tog')) {
+      railPinned = !railOpen;
+      setRailOpen(railPinned);
+      return;
+    }
+    const a = e.target.closest('a[data-k]');
+    if (!a || !root.classList.contains('gl')) return;
+    e.preventDefault();
+    if (L.mobile) closeRail();
+    const k = Number(a.dataset.k);
+    if (panels[k]) panels[k].scrollTop = 0;
+    flyTo(k);
+  });
+  railNav.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && railOpen) { closeRail(); railNav.querySelector('.rail-tog').focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (L.mobile && railOpen && !railNav.contains(e.target)) closeRail();
+  });
+  document.getElementById('mark').addEventListener('click', (e) => {
+    if (!root.classList.contains('gl')) return;
+    e.preventDefault();
+    if (panels[0]) panels[0].scrollTop = 0;
+    flyTo(0);
+  });
+
+  // Language switch: forms burst into dust, the text blurs out; the swap happens at full dissolve, then everything re-forms.
+  VIEW.transition = reduce ? null : (l, apply) => {
+    if (lang.phase === 0 && l === VIEW.lang) return;
+    lang.swap = apply;
+    lang.phase = 1;
+  };
+
+  function setPanel(k, a, ty, blur) {
+    const el = panels[k], key = a < 0.004 ? 0 : a;
+    if (key === 0 && panelState[k] === 0) return;
+    panelState[k] = key;
+    el.style.opacity = key ? a.toFixed(3) : '0';
+    el.style.visibility = key ? 'visible' : 'hidden';
+    el.style.pointerEvents = a > 0.4 ? '' : 'none';
+    el.style.transform = `translate3d(0,${ty.toFixed(1)}px,0)`;
+    el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
+  }
+  function clearPanels() {
+    panels.forEach((el) => { if (el) el.removeAttribute('style'); });
+  }
+
+  function step(dt) {
+    clock += dt;
+    if (!reduce) time += dt;
+    intro = reduce ? 1 : Math.min(1, intro + dt / 2.6);
+
+    if (lang.phase === 1) {
+      lang.b = Math.min(1, lang.b + dt / 0.38);
+      if (lang.b >= 1) { const swap = lang.swap; lang.swap = null; lang.phase = 2; swap(); }
+    } else if (lang.phase === 2) {
+      lang.b = Math.max(0, lang.b - dt / 1.1);
+      if (lang.b <= 0) lang.phase = 0;
+    }
+    const burst = lang.b * lang.b * (3 - 2 * lang.b);
+
+    // A flight drives the progress directly (it lands exactly on its stop) and carries the scroll position along;
+    // otherwise the progress follows the scroll, and a stray scroll settles on the nearest stop once it rests.
+    if (flight && Math.abs(scrollY - flight.y) > 3) flight = null;
+    const skip = flight ? [Math.min(Math.round(flight.from), flight.to), Math.max(Math.round(flight.from), flight.to)] : null;
+    if (flight) {
+      flight.t = Math.min(1, flight.t + dt / flight.dur);
+      const e = easeInOut(flight.t), x = flight.from + (flight.to - flight.from) * e;
+      window.scrollTo({ top: flight.y0 + (flight.y1 - flight.y0) * e, behavior: 'instant' });
+      flight.y = scrollY;
+      if (dt > 0) S.v = (x - S.x) / dt;
+      S.x = x;
+      if (flight.t >= 1) { flight = null; S.v = 0; }
+    } else {
+      const sTarget = readScroll();
+      if (reduce) { S.x = sTarget; S.v = 0; } else damp(S, sTarget, 0.5, dt);
+      if (Math.abs(S.x - sTarget) < 1e-4 && Math.abs(S.v) < 1e-3) { S.x = sTarget; S.v = 0; }
+      if (scrolled && !touch.on && performance.now() - lastScrollAt > IDLE_MS) { scrolled = false; if (ready) resync(); }
+    }
+    if (freeP >= 0) {
+      freeAt += (freeP - freeAt) * (1 - Math.exp(-dt * 18));
+      if (Math.abs(freeP - freeAt) < 0.5) { freeAt = freeP; freeP = -1; }
+      panels[here].scrollTop = freeAt;
+    }
+    const s = clamp(S.x, 0, last), speed = Math.abs(S.v);
+    const between = (k) => skip && k > skip[0] && k < skip[1];
+
+    const ease = 1 - Math.exp(-dt * 3.5);
+    ptr.sx += (ptr.x - ptr.sx) * ease; ptr.sy += (ptr.y - ptr.sy) * ease;
+    const want = clock - ptr.seen < 1.4 ? 1 : (ptr.hover ? 0.45 : 0);
+    ptr.energy += (want - ptr.energy) * (1 - Math.exp(-dt * 3));
+    U.uRepel.value = ptr.energy;
+
+    for (let k = 0; k <= last; k++) {
+      const d = Math.abs(s - k);
+      let f = 1 - smooth(0.16, 0.72, d);
+      if (k === 0) {
+        const io = 1 - Math.pow(1 - intro, 3);
+        f = (1 - (L.mobile ? smooth(0.16, 0.6, s) : smooth(0.02, 0.42, s))) * io;
+        yawNow[k] = s * 0.5;
+      } else {
+        yawNow[k] = (s - k) * 0.75 + Math.sin(time * 0.18 + k) * 0.1;
+      }
+      U.uForm.value[k] = between(k) ? 0 : f * (1 - burst * (k === 0 ? 1 : 0.65));
+      U.uYaw.value[k] = yawNow[k];
+    }
+    U.uTime.value = time;
+    if (!reduce) animateShapes(time);
+
+    const r = rig(s, speed, !!skip);
+    U.uFlow.value = 0.35 + 0.65 * Math.max(r.tr, r.lin);
+    if (reduce) {
+      rollS.x = 0; fovS.x = FOV0;
+      lookS.forEach((st, c) => { st.x = Q[c]; st.v = 0; });
+    } else {
+      damp(rollS, r.roll, 0.35, dt);
+      damp(fovS, FOV0 + 7 * r.tr + 3 * r.lin, 0.4, dt);
+      lookS.forEach((st, c) => damp(st, Q[c], 0.25, dt));
+    }
+    const par = L.mobile ? 0 : 1;
+    camera.position.set(P[0] + ptr.sx * 2.2 * par, P[1] + ptr.sy * 1.4 * par, P[2] + L.dist);
+    look.set(lookS[0].x, lookS[1].x, lookS[2].x);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(look);
+    camera.rotateZ(rollS.x);
+    if (Math.abs(camera.fov - fovS.x) > 1e-3) { camera.fov = fovS.x; camera.updateProjectionMatrix(); setScale(); }
+    camera.updateMatrixWorld();
+    ndc.set(ptr.sx, ptr.sy);
+    ray.setFromCamera(ndc, camera);
+    U.uRayO.value.copy(ray.ray.origin);
+    U.uRayD.value.copy(ray.ray.direction);
+
+    // Text panels follow the same smoothed progress: cross-fade with a parallax drift, hidden while flying fast.
+    // On the stacked layout a panel shows only while its figure is fully formed (d < 0.16), so panels never overlap.
+    const gate = reduce ? 1 : 1 - smooth(1.0, 2.2, speed);
+    const drift = reduce ? 0 : (L.mobile ? 70 : 120);
+    const [fadeIn, fadeOut] = L.mobile ? [0.04, 0.15] : [0.1, 0.36];
+    let bestA = 0;
+    for (let k = 0; k < panels.length; k++) {
+      const d = s - k;
+      const a = between(k) ? 0 : (1 - smooth(fadeIn, fadeOut, Math.abs(d))) * gate * (1 - burst);
+      setPanel(k, a, -d * drift, burst * 7);
+      bestA = Math.max(bestA, a);
+    }
+    scrim.style.opacity = bestA.toFixed(3);
+
+    const nearK = Math.round(s);
+    if (nearK !== current) {
+      root.classList.toggle('panel-hero', nearK === 0);
+      root.classList.toggle('panel-station', nearK > 0);
+      current = nearK;
+    }
+    railNav.style.opacity = (1 - 0.75 * burst).toFixed(3);
+    root.style.setProperty('--mark', (smooth(0.15, 0.5, s) * (1 - burst)).toFixed(3));
+
+  }
+
+  function rebuildName() {
+    groups[0].gen = nameForm(VIEW.s.name);
+    fillGroup(0);
+    Object.values(attrs).forEach((a) => { a.needsUpdate = true; });
+  }
+
+  layout();
+  snap();
+  showStation(here);
+  addEventListener('resize', layout);
+  mobileQuery.addEventListener('change', () => { layout(); railPinned = false; setRailOpen(false); showStation(here); });
+  /* boot.js has restored the scroll: settle on the stop there and show it at once */
+  const settle = () => {
+    here = clamp(Math.round(readScroll()), 0, last);
+    window.scrollTo({ top: topFor(here), behavior: 'instant' });
+    snap();
+    showStation(here);
+    ready = true;
+  };
+  if (root.classList.contains('booting')) addEventListener('boot:ready', settle, { once: true }); else settle();
+  document.fonts.ready.then(() => { rebuildName(); layout(); });
+  document.addEventListener('depth:lang', () => {
+    bindDom();
+    current = -1;
+    rebuildName();
+    layout();
+    showStation(here);
+  });
+
+  let raf = 0, prev = performance.now();
+  const loop = (now) => {
+    step(Math.min(0.05, (now - prev) / 1000));
+    prev = now;
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(loop);
+  };
+  advance = (count) => {
+    for (let i = 0; i < count; i++) step(1 / 60);
+    renderer.render(scene, camera);
+  };
+  document.addEventListener('visibilitychange', () => {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) { prev = performance.now(); raf = requestAnimationFrame(loop); }
+  });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    VIEW.transition = null;
+    clearPanels();
+    root.classList.remove('gl', 'panel-hero', 'panel-station');
+  });
+  step(0);
+  renderer.render(scene, camera);
+  if (!document.hidden) raf = requestAnimationFrame(loop);
+}
+
+start().catch((err) => {
+  console.error('Depth scene disabled:', err);
+  VIEW.transition = null;
+  document.querySelectorAll('#flight .panel').forEach((el) => el.removeAttribute('style'));
+  root.classList.remove('gl', 'panel-hero', 'panel-station');
+});
+</script>
+</body>
+</html>

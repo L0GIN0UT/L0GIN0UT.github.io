@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Иван Логин · L0GIN0UT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:SHRP,wght@0..100,300..800&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c0b; --bg2:#111311; --line:#1e211d; --line2:#30342d;
+  --tx:#e9e7e0; --mu:#9a9d93; --dim:#5f635a;
+  --up:#93cf7c; --warn:#f0b43c; --down:#ff5b3a;
+  --f:'Geologica',system-ui,sans-serif;
+  --m:'Martian Mono',ui-monospace,monospace;
+  --bar:52px; --dt:#80847a;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--tx);-webkit-text-size-adjust:100%;scrollbar-color:var(--line2) var(--bg)}
+body{margin:0;font:400 17px/1.6 var(--f);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--warn);outline-offset:3px}
+::selection{background:var(--warn);color:var(--bg)}
+
+.bar{position:fixed;left:0;right:0;top:0;z-index:5;height:var(--bar);display:flex;align-items:center;gap:22px;padding:0 clamp(16px,3vw,40px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{margin-right:auto;font-weight:500;text-decoration:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job{font:400 11.5px/1 var(--m);font-stretch:82%;color:var(--mu);text-decoration:none;white-space:nowrap}
+.job::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;background:var(--up);vertical-align:0}
+.job:hover{color:var(--tx)}
+.lang{display:flex}
+.lang button{appearance:none;background:none;border:0;padding:6px 6px;font:500 11px/1 var(--m);font-stretch:80%;color:var(--dt);cursor:pointer}
+.lang button[aria-pressed="true"]{color:var(--tx)}
+.lang button:hover{color:var(--tx)}
+
+.lay{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);padding-top:var(--bar)}
+.txt{grid-column:1;grid-row:1;min-width:0;padding:0 clamp(28px,3.4vw,60px) 32vh clamp(28px,5vw,88px)}
+.viz{grid-column:2;grid-row:1;align-self:start;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));border-left:1px solid var(--line)}
+.viz canvas{display:block;width:100%;height:100%}
+
+.step{position:relative;padding:40px 0;opacity:.56;transition:opacity .35s ease}
+.step.on{opacity:1}
+.step::before{content:"";position:absolute;left:-24px;top:46px;bottom:46px;width:1px;background:var(--line);transition:background .35s}
+.step.on::before{background:var(--up)}
+.k{margin:0 0 12px;font:400 11px/1.4 var(--m);font-stretch:82%;letter-spacing:.04em;text-transform:uppercase;color:var(--dt)}
+.k b{font-weight:400;color:var(--mu)}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.015em}
+h2{font-size:28px;line-height:1.2;margin-bottom:10px}
+h3{font-size:24px;line-height:1.2;margin-bottom:6px}
+p{margin:0 0 10px}
+.mu{color:var(--mu)}
+.lbl{display:inline-block;min-width:52px;margin-right:10px;font:400 10.5px/1 var(--m);font-stretch:80%;text-transform:uppercase;letter-spacing:.05em;color:var(--dt)}
+ul.did{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:7px}
+ul.did li{position:relative;padding-left:20px;font-size:16px;line-height:1.5}
+ul.did li::before{content:"";position:absolute;left:0;top:.78em;width:9px;height:1px;background:var(--dim)}
+.res{padding:10px 0 0;border-top:1px solid var(--line)}
+.res .lbl{color:var(--up)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font:400 11.5px/1 var(--m);font-stretch:82%;padding:6px 8px;border:1px solid var(--line2);color:var(--mu)}
+.lnk{display:inline-block;margin-top:14px;font:400 12.5px/1.3 var(--m);font-stretch:82%;text-decoration:none;border-bottom:1px solid var(--line2)}
+.lnk:hover{border-color:var(--warn)}
+
+.tw{transition:color .3s,border-color .3s,background .2s;border-bottom:1px dotted transparent}
+.on .tw{color:var(--c);border-bottom-color:color-mix(in srgb,var(--c) 45%,transparent);cursor:default}
+.on .tw:hover,.on .tw.hl{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.on .chip.tw{border-color:color-mix(in srgb,var(--c) 45%,var(--line2))}
+
+.hero{padding-top:clamp(48px,11vh,120px)}
+.hero h1{font-size:clamp(44px,4.6vw,68px);line-height:1;margin:6px 0 20px;letter-spacing:-.03em}
+.hero .head{font-size:22px;line-height:1.35;margin-bottom:14px}
+.status{display:flex;gap:12px;margin:22px 0 18px;padding:14px 16px;border:1px solid var(--line2);background:var(--bg2);font-size:15.5px;line-height:1.5}
+.status::before{content:"";flex:none;width:7px;height:7px;margin-top:.6em;background:var(--up)}
+.contacts{display:flex;flex-wrap:wrap;gap:8px 20px;font:400 12.5px/1.4 var(--m);font-stretch:82%}
+.contacts a{text-decoration:none;border-bottom:1px solid var(--line2)}
+.contacts a:hover{border-color:var(--warn)}
+.hl4{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.hl4 b{display:block;font-weight:500;font-size:22px;line-height:1.15;letter-spacing:-.01em}
+.hl4 span{display:block;font-size:13.5px;line-height:1.4;color:var(--mu);margin-top:4px}
+.idx{list-style:none;margin:14px 0 0;padding:0;columns:2;column-gap:24px}
+.idx li{break-inside:avoid;margin:0 0 6px;font-size:15.5px}
+.idx a{text-decoration:none;color:var(--mu)}
+.idx a:hover{color:var(--tx)}
+.idx i{font-style:normal;font:400 11px var(--m);color:var(--dt);margin-right:8px}
+.sg{margin:14px 0 0}
+.sg h4{margin:0 0 4px;font:400 11px/1.4 var(--m);font-stretch:82%;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.sg .chips{margin-top:4px}
+.edu{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:16px}
+.edu b{display:block;font-weight:500}
+.edu span{display:block;font-size:15px;color:var(--mu)}
+.big{display:grid;gap:10px;margin-top:16px;font:400 15px/1.3 var(--m);font-stretch:85%}
+.big a{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line2);text-decoration:none}
+.big a:hover{border-color:var(--warn)}
+.big a span{color:var(--dt)}
+.proj-sep{height:1px;background:var(--line);margin:0}
+
+@media (max-width:900px){
+  .lay{display:block}
+  .viz{position:sticky;top:var(--bar);z-index:3;height:35vh;background:var(--bg);border-left:0;border-bottom:1px solid var(--line)}
+  .txt{padding:0 20px 40vh 30px}
+  .step::before{left:-14px}
+  .hero{padding-top:28px}
+  .job{display:none}
+}
+@media (max-width:520px){
+  .hl4{grid-template-columns:1fr}
+  .idx{columns:1}
+  .big a{flex-direction:column;gap:2px}
+  .bar{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .step,.tw,.step::before{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" id="brand" href="#s-hero"></a>
+  <a class="job" id="job" href="#s-contact"></a>
+  <div class="lang" role="group" aria-label="language">
+    <button type="button" data-l="ru" aria-pressed="true">RU</button>
+    <button type="button" data-l="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main class="lay">
+  <div class="viz" id="viz"><canvas id="cv" role="img" aria-label=""></canvas></div>
+  <div class="txt" id="txt"></div>
+</main>
+
+<script src="../data.js"></script>
+<script>
+(() => {
+'use strict';
+const SITE = window.SITE;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const UI = {
+  ru: { job:'ищу работу · связь', res:'итог', role:'роль', me:'Иван', exp:'опыт', proj:'проекты', stack:'стек', edu:'образование', contact:'связь', hr:'HR', lead:'техлид', open:'ищу работу', traffic:'трафик · PCAP', ml:'ML-модель', emg:'ЭМГ', aria:'Схема сервиса «Иван Логин»: что внутри', kExp:'опыт работы', kProj:'проекты', kStack:'стек', kEdu:'образование', kContact:'связь', write:'Связаться', title:'Иван Логин' },
+  en: { job:'open to work · contact', res:'result', role:'role', me:'Ivan', exp:'experience', proj:'projects', stack:'stack', edu:'education', contact:'contact', hr:'HR', lead:'tech lead', open:'open to work', traffic:'traffic · PCAP', ml:'ML model', emg:'EMG', aria:'Diagram of the “Ivan Login” service and what is inside', kExp:'experience', kProj:'projects', kStack:'stack', kEdu:'education', kContact:'contact', write:'Get in touch', title:'Ivan Login' },
+};
+
+// Project internals, derived only from each project's stack (plus the source named in its did/context).
+const SPEC = {
+  'bci-samara': { cols:5,
+    n:[['c','React · Vite',0,0,'client'],['ng','Nginx',1,0],['gw','FastAPI',2,0],['drf','DRF',3,0],['pg','PostgreSQL',4,-1,'store'],['rd','Redis',4,0,'store'],['mq','RabbitMQ',4,1]],
+    e:[['<','c'],['c','ng'],['ng','gw'],['gw','drf'],['drf','pg'],['drf','rd'],['drf','mq']],
+    f:['Docker',1,4,-1,1] },
+  'traumagaze': { cols:5,
+    n:[['c','React',0,0,'client'],['ng','Nginx',1,0],['fa','FastAPI',2,-1],['dj','Django',2,1],['mq','RabbitMQ',3,-1],['ce','Celery',4,-1],['rd','Redis',3,0,'store'],['pg','PostgreSQL',3,1,'store'],['elk','ELK',4,1,'log']],
+    e:[['<','c'],['c','ng'],['ng','fa'],['ng','dj'],['fa','mq'],['mq','ce'],['fa','rd'],['dj','pg'],['ce','elk','log']],
+    f:['Docker',1,4,-1,1] },
+  'limb-function': { cols:6,
+    n:[['c','React · TS · Vite',0,0,'client'],['ng','Nginx',1,0],['fa','FastAPI',2,0],['mq','RabbitMQ',3,0],['ce','Celery',4,0],['yo','YOLO',5,-1],['mp','MediaPipe',5,1],['elk','ELK',3,1.6,'log']],
+    e:[['<','c'],['c','ng'],['ng','fa'],['fa','mq'],['mq','ce'],['ce','yo'],['ce','mp'],['fa','elk','log'],['ce','elk','log']],
+    f:['Docker',1,5,-1,1.6] },
+  'industrial-ids': { cols:5,
+    n:[['c','React',0,-1,'client'],['ng','Nginx',1,-1],['fa','FastAPI',2,-1],['dj','Django',3,-1],['pg','PostgreSQL',4,0,'store'],['pc','$traffic',0,1,'client'],['mq','RabbitMQ',1,1],['ce','Celery',2,1],['ml','$ml',3,1],['elk','ELK',4,1.8,'log']],
+    e:[['<','c'],['c','ng'],['ng','fa'],['fa','dj'],['dj','pg'],['pc','mq'],['mq','ce'],['ce','ml'],['ml','pg'],['ml','elk','log']],
+    f:['Docker',1,4,-1,1.8] },
+  'oncue': { cols:5,
+    n:[['c','Next.js · TS',0,0,'client'],['ng','Nginx',1,0],['sv','FastAPI ×13',2,0,'many'],['sa','SQLAlchemy',3,-1],['pg','PostgreSQL',4,-1,'store'],['mq','RabbitMQ',3,0],['cf','Centrifugo',4,0],['rd','Redis',3,1,'store']],
+    e:[['<','c'],['c','ng'],['ng','sv'],['sv','sa'],['sa','pg'],['sv','mq'],['mq','cf'],['sv','rd'],['cf','c',{via:1.75}]],
+    f:['Docker',1,4,-1,1] },
+  'pillpal': { cols:4,
+    n:[['c','Flutter',0,0,'client'],['fa','FastAPI',1,0],['sa','SQLAlchemy',2,-1],['pg','PostgreSQL',3,-1,'store'],['rd','Redis',2,1,'store'],['arq','ARQ',3,1]],
+    e:[['<','c'],['c','fa'],['fa','sa'],['sa','pg'],['fa','rd'],['rd','arq']],
+    f:['RU / EU',1,3,-1,1] },
+  'vr-hand': { cols:6,
+    n:[['s','$emg',0,0,'client'],['ls','pylsl',1,0],['pd','Pydantic',2,0],['np','NumPy · SciPy',3,0],['xg','XGBoost',4,0],['un','Unity',5,0,'client']],
+    e:[['s','ls'],['ls','pd'],['pd','np'],['np','xg'],['xg','un']],
+    f:['Python',1,4,0,0] },
+  'fantazer': { cols:3,
+    n:[['ng','Nginx',0,0],['dj','Django · DRF',1,0],['pg','PostgreSQL',2,-1,'store'],['elk','ELK',2,0,'log'],['mq','RabbitMQ',2,1]],
+    e:[['<','ng'],['ng','dj'],['dj','pg'],['dj','mq'],['dj','elk','log']],
+    f:['Docker',0,2,-1,1] },
+};
+// Extra spellings of a node's label as they occur in the text.
+const ALIAS = { TS:['TypeScript'], DRF:['Django REST Framework','Django'], pylsl:['LSL'], 'ML-модель':['ML'], 'ML model':['ML'], 'трафик':['трафика'] };
+const WORK_PROJECTS = ['bci-samara', 'traumagaze', 'limb-function'];
+
+const C = { bg:[11,12,11], bg2:[17,19,17], line:[30,33,29], line2:[48,52,45], edge:[66,71,62], tx:[233,231,224], mu:[154,157,147], dim:[95,99,90], up:[147,207,124], warn:[240,180,60] };
+// One colour per technology role; the text uses the same colour for the same word.
+const CAT = [
+  [/^(React|Vite|TS|TypeScript|Next\.js|Flutter|Unity|ЭМГ|EMG|трафик|traffic|PCAP)\b/i, [127,178,232]],
+  [/^(FastAPI|Django|DRF|SQLAlchemy|Pydantic|Python|pylsl)/i, [147,207,124]],
+  [/^(PostgreSQL|Redis)/i, [240,180,60]],
+  [/^(RabbitMQ|Celery|ARQ|Centrifugo)/i, [236,132,96]],
+  [/^(YOLO|MediaPipe|XGBoost|NumPy|SciPy|ML)/i, [190,160,240]],
+  [/^(Nginx|Docker|ELK|GitHub Actions|pre-commit)/i, [200,197,186]],
+];
+const catCol = s => { for (const [re, c] of CAT) if (re.test(s)) return c; return null; };
+const hex = c => c ? `rgb(${c[0]},${c[1]},${c[2]})` : 'var(--tx)';
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a < 0 ? 0 : a > 1 ? 1 : a})`;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const ease = t => (1 - Math.cos(Math.PI * clamp(t, 0, 1))) / 2;
+const pick = a => a[(Math.random() * a.length) | 0];
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const cv = document.getElementById('cv'), cx = cv.getContext('2d'), $viz = document.getElementById('viz'), $txt = document.getElementById('txt');
+
+let lang = 'ru', S, U, ROOTN, IVAN, BYID, TERMS;
+let W = 0, H = 0, DPR = 1, FW = 0, FH = 0, FX = 0, FY = 0;
+
+// ---------- scene tree ----------
+function node(id, label, x, y, w, h, o) {
+  const n = Object.assign({ id, label, x, y, w, h, kind:'svc', ghost:.4, r0:.13, r1:.3, mode:'tag', dim:1, pulse:0, col:null }, o || {});
+  BYID.set(id, n);
+  return n;
+}
+function scene(w, h, nodes, edges, extra) {
+  return Object.assign({ w, h, nodes, edges: edges || [], frames: [], pk: [], acc: 0 }, extra || {});
+}
+function link(sc, list) {
+  const byLocal = {};
+  sc.nodes.forEach(n => { byLocal[n.lid || n.id] = n; });
+  sc.edges = list.map(([a, b, o]) => ({
+    a: a === '<' ? '<' : byLocal[a], b: b === '>' ? '>' : byLocal[b],
+    log: o === 'log', via: o && o.via != null ? o.via : null, hl: 0, hlT: 0,
+  }));
+}
+
+function projScene(p) {
+  const sp = SPEC[p.id], step = (1500 - 380) / (sp.cols - 1), nw = Math.min(210, step * .74);
+  const X = c => 190 + c * step, Y = r => 450 + r * 175;
+  const terms = new Map();
+  const nodes = sp.n.map(([lid, lab, c, r, kind]) => {
+    const label = lab[0] === '$' ? U[lab.slice(1)] : lab;
+    const n = node(p.id + '/' + lid, label, X(c), Y(r), kind === 'many' ? nw * 1.1 : nw, kind === 'many' ? 124 : 88,
+      { lid, kind: kind || 'svc', sqp: kind === 'many' ? new Array(13).fill(0) : null, col: catCol(label) });
+    label.split(' · ').forEach(t => { t = t.replace(/\s×\d+$/, ''); if (!terms.has(t)) terms.set(t, n.id); });
+    return n;
+  });
+  sp.n.forEach(([lid, lab]) => {
+    const label = lab[0] === '$' ? U[lab.slice(1)] : lab;
+    label.split(' · ').forEach(t => (ALIAS[t] || []).forEach(a => { if (!terms.has(a)) terms.set(a, p.id + '/' + lid); }));
+  });
+  const sc = scene(1500, 900, nodes);
+  link(sc, sp.e.map(([a, b, o]) => [a, b, o && o.via != null ? { via: Y(o.via) } : o]));
+  const [fl, c0, c1, r0, r1] = sp.f;
+  sc.frames.push({ label: fl, col: catCol(fl), x0: X(c0) - nw / 2 - 34, x1: X(c1) + nw / 2 + 34, y0: Y(r0) - 44 - 46, y1: Y(r1) + 44 + 30 });
+  if (!terms.has(fl)) terms.set(fl, 'frame:' + p.id);
+  TERMS[p.id] = terms;
+  return sc;
+}
+
+function build() {
+  S = SITE[lang]; U = UI[lang]; BYID = new Map(); TERMS = {};
+  const w = S.work[0];
+
+  const projNodes = S.projects.map((p, i) => node(p.id, p.title, 175 + (i % 4) * 317, 200 + Math.floor(i / 4) * 300, 250, 150,
+    { scene: projScene(p), mode: 'center', ghost: .3, r0: .17, r1: .3 }));
+  const projSc = scene(1300, 700, projNodes, [], { showKids: true });
+
+  const job = node('exp/job', w.role, 250, 250, 300, 124, { kind: 'job' });
+  const workNodes = WORK_PROJECTS.map((pid, i) => {
+    const p = S.projects.find(x => x.id === pid);
+    return node('exp/' + pid, p.title, 740, 105 + i * 145, 300, 86, { kind: 'link', go: pid });
+  });
+  const expSc = scene(1000, 500, [job, ...workNodes]);
+  link(expSc, [['<', 'exp/job'], ...WORK_PROJECTS.map(pid => ['exp/job', 'exp/' + pid])]);
+  TERMS.exp = new Map(WORK_PROJECTS.map(pid => [S.projects.find(x => x.id === pid).title, 'exp/' + pid]));
+
+  const gpos = [[230, 290], [650, 290], [1070, 290], [440, 690], [860, 690]];
+  TERMS.stack = new Map();
+  const groups = S.stack.map((g, i) => {
+    const rows = Math.ceil(g.items.length / 2);
+    const items = g.items.map((it, j) => {
+      const id = 'stack/' + i + '/' + j;
+      it.split(' / ').forEach(t => { if (!TERMS.stack.has(t)) TERMS.stack.set(t, id); });
+      return node(id, it, j % 2 ? 660 : 240, 375 + (Math.floor(j / 2) - (rows - 1) / 2) * 205, 380, 170,
+        { kind: /SQL|Redis/.test(it) ? 'store' : 'svc', fmax: 13, col: catCol(it) });
+    });
+    return node('stack/' + i, g.group, gpos[i][0], gpos[i][1], 360, 300, { scene: scene(900, 750, items), r0: .12, r1: .26 });
+  });
+  TERMS.stack.set('nginx', TERMS.stack.get('Nginx'));
+  const stackSc = scene(1300, 1000, groups);
+
+  const eduNodes = S.education.slice().reverse().map((e, i) => node('edu/' + i, e.degree.split(':')[0], 230 + i * 370, 220, 290, 116, { kind: 'job' }));
+  const eduSc = scene(1200, 440, eduNodes);
+  link(eduSc, [['<', 'edu/0'], ['edu/0', 'edu/1'], ['edu/1', 'edu/2']]);
+
+  const ct = S.contacts;
+  const hub = node('contact/hub', U.open, 270, 250, 270, 96, { col: C.up });
+  const outs = [['Telegram', ct.telegram], ['Email', 'mailto:' + ct.email], ['GitHub', ct.github], ['LinkedIn', ct.linkedin]]
+    .map(([l, href], i) => node('contact/' + l.toLowerCase(), l, 800, 100 + i * 100, 250, 64, { kind: 'out', href }));
+  const contactSc = scene(1100, 500, [hub, ...outs]);
+  link(contactSc, [['<', 'contact/hub'], ...outs.map(o => ['contact/hub', o.id])]);
+
+  const me = node('me', U.me, 220, 500, 170, 64, { kind: 'gate' });
+  const exp = node('exp', U.exp, 650, 200, 300, 150, { scene: expSc });
+  const proj = node('proj', U.proj, 700, 530, 520, 280, { scene: projSc, r0: .15, r1: .3, ghost: 1 });
+  const edu = node('edu', U.edu, 650, 860, 300, 110, { scene: eduSc });
+  const stack = node('stack', U.stack, 1270, 330, 300, 230, { scene: stackSc, kind: 'stack' });
+  const contact = node('contact', U.contact, 1300, 810, 220, 100, { scene: contactSc, kind: 'notify' });
+  const ivanSc = scene(1600, 1000, [me, exp, proj, edu, stack, contact]);
+  link(ivanSc, [['<', 'me'], ['me', 'exp'], ['me', 'proj'], ['me', 'edu'], ['exp', 'stack'], ['proj', 'stack'], ['proj', 'contact'], ['edu', 'contact'], ['contact', '>']]);
+
+  IVAN = node('ivan', 'ivan-login', 0, 0, 1000, 625, { scene: ivanSc, mode: 'ivan', ghost: .2, r0: .5, r1: .95 });
+  const hr = node('hr', U.hr, -840, -130, 190, 66, { kind: 'ext', click: false });
+  const lead = node('lead', U.lead, -840, 130, 190, 66, { kind: 'ext', click: false });
+  const rootSc = scene(0, 0, [hr, lead, IVAN], [], { root: true });
+  link(rootSc, [['hr', 'ivan'], ['lead', 'ivan']]);
+  ROOTN = { id: 'root', scene: rootSc, root: true, dim: 1 };
+  BYID.set('root', ROOTN);
+
+  setParents(rootSc, ROOTN, 1);
+  place(rootSc, 0, 0, 1);
+}
+
+function setParents(sc, parent, depth) {
+  sc.owner = parent;
+  sc.nodes.forEach(n => {
+    n.parent = parent; n.parentScene = sc; n.depth = depth;
+    if (n.scene) setParents(n.scene, n, depth + 1);
+  });
+}
+
+function place(sc, ox, oy, s) {
+  sc.ox = ox; sc.oy = oy; sc.s = s;
+  sc.v = (sc.root ? 300 : 360) * s;
+  sc.rate = sc.root ? 1.1 : 1.25;
+  for (const n of sc.nodes) {
+    n.wx = ox + n.x * s; n.wy = oy + n.y * s; n.ww = n.w * s; n.wh = n.h * s;
+    if (n.scene) {
+      const c = n.scene, s2 = Math.min(n.ww / c.w, n.wh / c.h);
+      place(c, n.wx - c.w * s2 / 2, n.wy - c.h * s2 / 2, s2);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const k of c.nodes) {
+        x0 = Math.min(x0, k.wx - k.ww / 2); x1 = Math.max(x1, k.wx + k.ww / 2);
+        y0 = Math.min(y0, k.wy - k.wh / 2 - (k.scene ? 40 * s2 : 0)); y1 = Math.max(y1, k.wy + k.wh / 2);
+      }
+      for (const f of c.frames) {
+        x0 = Math.min(x0, c.ox + f.x0 * s2); x1 = Math.max(x1, c.ox + f.x1 * s2);
+        y0 = Math.min(y0, c.oy + f.y0 * s2); y1 = Math.max(y1, c.oy + f.y1 * s2);
+      }
+      for (const e of c.edges) if (e.via != null) y1 = Math.max(y1, c.oy + e.via * s2 + 10 * s2);
+      n.bb = [x0, y0, x1, y1];
+    }
+  }
+  sc.out = new Map(); sc.ins = []; sc.srcs = [];
+  const hasIn = new Set(sc.edges.filter(e => e.a !== '<').map(e => e.b));
+  for (const e of sc.edges) {
+    e.pts = route(sc, e);
+    e.cum = [0];
+    for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + Math.hypot(e.pts[i][0] - e.pts[i - 1][0], e.pts[i][1] - e.pts[i - 1][1]));
+    e.len = e.cum[e.cum.length - 1];
+    if (e.a === '<') { sc.ins.push(e); sc.srcs.push(e); }
+    else {
+      if (!sc.out.has(e.a)) sc.out.set(e.a, []);
+      sc.out.get(e.a).push(e);
+      if (!hasIn.has(e.a)) sc.srcs.push(e);
+    }
+  }
+}
+function inY(n) {
+  if (n.scene && n.scene.edges) { const e = n.scene.edges.find(k => k.a === '<'); if (e) return n.scene.oy + e.b.y * n.scene.s; }
+  return n.wy;
+}
+function route(sc, e) {
+  const s = sc.s;
+  if (e.a === '<') { const y = inY(e.b); return [[sc.ox, y], [e.b.wx - e.b.ww / 2, y]]; }
+  if (e.b === '>') { const a = e.a; return [[a.wx + a.ww / 2, a.wy], [sc.ox + sc.w * s, a.wy]]; }
+  const a = e.a, b = e.b;
+  if (e.via != null) {
+    const vy = sc.oy + e.via * s, p0 = [a.wx, a.wy + a.wh / 2], p1 = [b.wx, b.wy + b.wh / 2];
+    return [p0, [p0[0], vy], [p1[0], vy], p1];
+  }
+  const ax = a.wx + a.ww / 2, bx = b.wx - b.ww / 2;
+  if (bx - ax > 12 * s) {
+    const p0 = [ax, a.wy], p1 = [bx, inY(b)];
+    if (Math.abs(p0[1] - p1[1]) < .5 * s) return [p0, p1];
+    const mx = (ax + bx) / 2;
+    return [p0, [mx, p0[1]], [mx, p1[1]], p1];
+  }
+  const down = b.wy > a.wy;
+  const p0 = [a.wx, down ? a.wy + a.wh / 2 : a.wy - a.wh / 2], p1 = [b.wx, down ? b.wy - b.wh / 2 : b.wy + b.wh / 2];
+  if (Math.abs(p0[0] - p1[0]) < .5 * s) return [p0, p1];
+  const my = (p0[1] + p1[1]) / 2;
+  return [p0, [p0[0], my], [p1[0], my], p1];
+}
+function along(e, d) {
+  const c = e.cum, P = e.pts;
+  let i = 1;
+  while (i < c.length - 1 && c[i] < d) i++;
+  const t = (d - c[i - 1]) / Math.max(1e-9, c[i] - c[i - 1]);
+  return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t];
+}
+
+// ---------- camera ----------
+let cam = [0, 0, 1], Z = 1;
+function camFor(n) {
+  if (n === ROOTN) {
+    const v = IVAN, x0 = -940, x1 = v.wx + v.ww / 2, z = Math.min(FW / ((x1 - x0) * 1.06), FH * .8 / v.wh);
+    return [(x0 + x1) / 2, v.wy, W / z];
+  }
+  if (n.scene) {
+    const b = n.bb, bw = (b[2] - b[0]) * 1.04, bh = (b[3] - b[1]) * 1.06, z = Math.min(FW / bw, FH / bh, 1.25 / n.scene.s);
+    return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, W / z];
+  }
+  const z = Math.min(Math.min(FW * .3, 360) / n.ww, FH * .34 / n.wh);
+  return [n.wx, n.wy, W / z];
+}
+// van Wijk & Nuij smooth zoom-pan: constant perceived speed, zoom in log space
+function vw(p0, p1) {
+  const rho = 1.3, r2 = rho * rho, r4 = r2 * r2;
+  const [ux0, uy0, w0] = p0, [ux1, uy1, w1] = p1, dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy;
+  if (d2 < 1e-9 * w0 * w0) {
+    const S = Math.log(w1 / w0) / rho;
+    return { S: Math.abs(S), f: t => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)] };
+  }
+  const d1 = Math.sqrt(d2);
+  const b0 = (w1 * w1 - w0 * w0 + r4 * d2) / (2 * w0 * r2 * d1), b1 = (w1 * w1 - w0 * w0 - r4 * d2) / (2 * w1 * r2 * d1);
+  const q0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), q1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (q1 - q0) / rho;
+  const ch = Math.cosh(q0), sh = Math.sinh(q0);
+  return { S, f: t => { const s = t * S, u = w0 / (r2 * d1) * (ch * Math.tanh(rho * s + q0) - sh); return [ux0 + u * dx, uy0 + u * dy, w0 * ch / Math.cosh(rho * s + q0)]; } };
+}
+
+let flight = null, FOCUS = null, HOVER = null, HL = null, PATH = new Set();
+function flyTo(n, instant) {
+  const v = vw(cam, camFor(n));
+  flight = { from: cam.slice(), to: n, t0: performance.now(), dur: RM || instant ? 0 : clamp(Math.abs(v.S) * 300, 600, 900) };
+  FOCUS = n;
+  onFocus();
+}
+function isAncestor(a, n) { for (let k = n && n.parent; k; k = k.parent) if (k === a) return true; return false; }
+
+// ---------- text metrics ----------
+const BW = new Map();
+function setFont(px, wt, mono) { cx.font = `${wt} ${px}px ${mono ? '"Martian Mono", ui-monospace, monospace' : 'Geologica, system-ui, sans-serif'}`; }
+function bw(s, wt, mono) {
+  const k = wt + (mono ? 'm' : 'g') + s;
+  let v = BW.get(k);
+  if (v === undefined) { setFont(100, wt, mono); v = cx.measureText(s).width / 100; BW.set(k, v); }
+  return v;
+}
+function greedy(s, maxEm, wt, mono) {
+  const ws = s.split(' '), L = [];
+  let cur = '';
+  for (const w of ws) {
+    const t = cur ? cur + ' ' + w : w;
+    if (bw(t, wt, mono) <= maxEm) cur = t;
+    else { if (!cur || bw(w, wt, mono) > maxEm) return null; L.push(cur); cur = w; }
+  }
+  if (cur) L.push(cur);
+  return L;
+}
+function wrap(s, maxW, fs, wt, mono, maxL) {
+  for (let f = fs; f >= 6; f *= .92) { const L = greedy(s, maxW / f, wt, mono); if (L && L.length <= maxL) return { L, fs: f }; }
+  return { L: [s], fs: 6 };
+}
+function textBlock(L, fs, x, y, wt, mono, col, a, lh) {
+  setFont(fs, wt, mono);
+  cx.fillStyle = rgba(col, a);
+  const h = fs * (lh || 1.25), y0 = y - (L.length - 1) * h / 2;
+  L.forEach((l, i) => cx.fillText(l, x, Math.round(y0 + i * h)));
+}
+
+// ---------- render ----------
+let ACT = new Set(), NEXT_ACT = new Set(), HITS = [], KD = 0;
+const LIVE = new Set(), PULSE = new Set();
+const P = (x, y, o) => [(x - cam[0]) * Z + FX + o[0], (y - cam[1]) * Z + FY + o[1]];
+
+function dimTarget(n) {
+  if (!FOCUS || FOCUS === ROOTN || n === FOCUS) return 1;
+  if (isAncestor(n, FOCUS)) return 1;
+  for (let k = n.parent; k; k = k.parent) if (k === FOCUS) return 1;
+  return .32;
+}
+
+function drawScene(sc, a, kt, o, d) {
+  if (a < .01) return;
+  let sw = Infinity;
+  if (!sc.root) {
+    const s0 = P(sc.ox, sc.oy, o);
+    sw = sc.w * sc.s * Z;
+    const sh = sc.h * sc.s * Z;
+    if (sw < 20 || s0[0] > W || s0[1] > H || s0[0] + sw < 0 || s0[1] + sh < 0) return;
+  }
+  const eP = sc.root ? 1 : smooth(sw, 70, 240);
+  if (sw > 150 && a > .1) NEXT_ACT.add(sc);
+  drawEdges(sc, a * eP, o);
+  drawPackets(sc, a * eP, o);
+  for (const n of sc.nodes) drawNode(n, a, kt, o, d);
+  for (const f of sc.frames) drawFrame(sc, f, a * eP * kt, o);
+}
+
+function drawEdges(sc, a, o) {
+  if (a < .01) return;
+  cx.lineWidth = 1;
+  for (const e of sc.edges) {
+    const da = Math.min(e.a === '<' ? 1 : e.a.dim, e.b === '>' ? 1 : e.b.dim), ea = a * da;
+    e.hl += (e.hlT - e.hl) * KD;
+    if (ea < .01) continue;
+    cx.beginPath();
+    e.pts.forEach((p, i) => { const s = P(p[0], p[1], o), X = Math.round(s[0]) + .5, Y = Math.round(s[1]) + .5; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); });
+    cx.setLineDash(e.log ? [2, 4] : []);
+    cx.strokeStyle = rgba(e.log ? C.line2 : C.edge, ea * .95);
+    cx.stroke();
+    if (e.hl > .01) { cx.strokeStyle = rgba(C.warn, ea * e.hl * .7); cx.stroke(); }
+  }
+  cx.setLineDash([]);
+}
+function drawPackets(sc, a, o) {
+  if (a < .02 || !sc.pk.length) return;
+  for (const p of sc.pk) {
+    const tc = p.e.b !== '>' && p.e.b.col;
+    const col = p.e.log ? C.mu : tc || C.up, pa = a * (p.e.log ? .5 : 1);
+    for (let k = 2; k >= 0; k--) {
+      const w = P(...along(p.e, Math.max(0, p.d - k * 7 / Z)), o), s = k ? 2 : 3;
+      cx.fillStyle = rgba(col, pa * (k ? .28 / k : 1));
+      cx.fillRect(Math.round(w[0] - s / 2), Math.round(w[1] - s / 2), s, s);
+    }
+  }
+}
+function drawFrame(sc, f, a, o) {
+  if (a < .02) return;
+  const p0 = P(sc.ox + f.x0 * sc.s, sc.oy + f.y0 * sc.s, o), p1 = P(sc.ox + f.x1 * sc.s, sc.oy + f.y1 * sc.s, o);
+  const on = HL === f;
+  cx.setLineDash([3, 5]);
+  cx.lineWidth = on ? 1.5 : 1;
+  cx.strokeStyle = on ? rgba(f.col || C.tx, a) : rgba(C.line2, a);
+  cx.strokeRect(Math.round(p0[0]) + .5, Math.round(p0[1]) + .5, Math.round(p1[0] - p0[0]), Math.round(p1[1] - p0[1]));
+  cx.setLineDash([]); cx.lineWidth = 1;
+  const fs = Math.min(11, 22 * sc.s * Z);
+  const ta = a * smooth(fs, 6.5, 8.5);
+  if (ta > .01) {
+    cx.textAlign = 'left'; cx.textBaseline = 'top';
+    setFont(fs, 400, true);
+    cx.fillStyle = rgba(on ? (f.col || C.tx) : f.col ? f.col : C.dim, ta * (on ? 1 : .75));
+    cx.fillText(f.label, Math.round(p0[0] + fs * 1.1), Math.round(p0[1] + fs * .9));
+  }
+}
+
+function drawNode(n, a, kt, o, d) {
+  const p = P(n.wx - n.ww / 2, n.wy - n.wh / 2, o), r = { x: p[0], y: p[1], w: n.ww * Z, h: n.wh * Z };
+  if (r.x > W + 60 || r.y > H + 60 || r.x + r.w < -60 || r.y + r.h < -60 || r.w < 2) return;
+  const hlOther = HL && HL !== n && HL.parentScene === n.parentScene;
+  n.dim += (dimTarget(n) * (hlOther ? .45 : 1) - n.dim) * KD;
+  const pres = smooth(r.w, 8, 30), na = a * pres * n.dim;
+  if (na < .01) return;
+  const isC = !!n.scene, rr = r.w / W;
+  const fade = isC ? 1 - smooth(Math.max(rr, r.h / H), .55, .85) : 1;
+  const X = Math.round(r.x) + .5, Y = Math.round(r.y) + .5, Wd = Math.max(1, Math.round(r.w) - 1), Hd = Math.max(1, Math.round(r.h) - 1);
+  const on = HL === n;
+
+  if (n.kind === 'stack' && fade > .01) {
+    const k = clamp(r.w * .018, 2, 6);
+    cx.strokeStyle = rgba(C.line2, na * .7 * fade);
+    cx.strokeRect(X + 2 * k, Y - 2 * k, Wd, Hd);
+    cx.strokeRect(X + k, Y - k, Wd, Hd);
+  }
+  if (n.kind !== 'ext') {
+    cx.fillStyle = rgba(n === IVAN ? C.bg2 : C.bg, na * (isC ? (n === IVAN ? .75 : .94) * fade : 1));
+    cx.fillRect(r.x, r.y, r.w, r.h);
+    if (on && !isC) { cx.fillStyle = rgba(n.col || C.tx, na * .14); cx.fillRect(r.x, r.y, r.w, r.h); }
+  }
+
+  if (isC) {
+    const rev = smooth(rr, n.r0, n.r1);
+    const ia = na * (n.ghost + (1 - n.ghost) * rev), kk = (n.scene.showKids ? 1 : rev) * kt;
+    const par = (1 - rev) * .06, oo = [o[0] + (r.x + r.w / 2 - W / 2) * par, o[1] + (r.y + r.h / 2 - H / 2) * par];
+    drawScene(n.scene, ia, kk, oo, d + 1);
+  }
+
+  const bA = na * fade;
+  if (bA > .01) {
+    let col = n.kind === 'ext' || n.kind === 'log' ? C.dim : isC ? C.edge : C.line2, ca = n.kind === 'svc' || n.kind === 'store' ? .95 : 1;
+    if (n.col && !isC) { col = n.col; ca = .62; }
+    if (on) { col = n.col || C.tx; ca = 1; }
+    else if (HOVER === n) { col = C.tx; ca = 1; }
+    cx.lineWidth = on ? 1.5 : 1;
+    cx.setLineDash(n.kind === 'ext' || n.kind === 'log' ? [3, 3] : []);
+    cx.strokeStyle = rgba(col, bA * ca);
+    cx.strokeRect(X, Y, Wd, Hd);
+    cx.setLineDash([]);
+    if (n.kind === 'store') {
+      const t = Math.round(clamp(r.h * .13, 3, 8));
+      cx.beginPath(); cx.moveTo(X, Y + t); cx.lineTo(X + Wd, Y + t); cx.stroke();
+    }
+    cx.lineWidth = 1;
+    if (n.kind === 'gate') { cx.fillStyle = rgba(C.tx, bA); cx.fillRect(Math.round(r.x), Math.round(r.y), 2, Math.round(r.h)); }
+    if (n.pulse > .01 && !isC) {
+      const g = (1 - n.pulse) * 7, pc = n.col || C.up;
+      cx.strokeStyle = rgba(pc, bA * n.pulse * .55);
+      cx.strokeRect(X, Y, Wd, Hd);
+      cx.strokeStyle = rgba(pc, bA * n.pulse * .22);
+      cx.strokeRect(X - g, Y - g, Wd + 2 * g, Hd + 2 * g);
+    }
+  }
+
+  const ta = na * kt;
+  cx.textBaseline = 'middle';
+  if (!isC && ta > .01) drawLeafText(n, r, ta);
+  else if (n === IVAN) drawIvanHead(r, na * fade);
+  else if (isC && ta > .01) {
+    let tagA = 1;
+    if (n.mode === 'center') {
+      tagA = smooth(rr, .17, .24);
+      const fs = Math.min(14, r.h * .2), ca = ta * (1 - smooth(rr, .1, .16)) * smooth(fs, 6.5, 9);
+      if (ca > .01) {
+        const t = wrap(n.label, r.w - Math.max(12, r.w * .14), fs, 400, false, 3);
+        cx.textAlign = 'center';
+        textBlock(t.L, t.fs, r.x + r.w / 2, r.y + r.h / 2, 400, false, C.tx, ca);
+      }
+    }
+    const fs = Math.min(12, r.w * .045), tA = ta * tagA * fade * smooth(fs, 6.5, 8.5);
+    if (tA > .01) {
+      cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+      setFont(fs, 400, true);
+      cx.fillStyle = rgba(HOVER === n || on ? C.tx : C.mu, tA);
+      cx.fillText(n.label, Math.round(r.x), Math.round(r.y - fs * .8));
+      cx.textBaseline = 'middle';
+    }
+  }
+
+  if (n.click !== false && na > .45 && kt > .5 && r.w >= 18) HITS.push({ n, x: r.x, y: r.y, w: r.w, h: r.h, d });
+}
+
+function drawLeafText(n, r, ta) {
+  let fs = Math.min(n.fmax || 14, r.h * .29);
+  if (n.kind === 'many') fs = Math.min(14, r.h * .17);
+  const la = ta * smooth(fs, 6.5, 9);
+  if (la < .01) return;
+  const t = wrap(n.label, r.w - Math.max(12, r.w * .12), fs, 400, false, 2);
+  const col = n.kind === 'ext' || n.kind === 'log' ? C.mu : C.tx;
+  cx.textAlign = 'center';
+  const cxp = r.x + r.w / 2;
+  if (n.kind === 'many') {
+    textBlock(t.L, t.fs, cxp, r.y + r.h * .34, 400, false, col, la);
+    const q = clamp(r.w / 26, 2, 7), gap = q * .9, tot = 13 * q + 12 * gap, x0 = cxp - tot / 2, y0 = r.y + r.h * .62;
+    for (let i = 0; i < 13; i++) {
+      cx.fillStyle = rgba(n.col || C.up, ta * (.22 + .78 * n.sqp[i]));
+      cx.fillRect(Math.round(x0 + i * (q + gap)), Math.round(y0), Math.round(q), Math.round(q));
+    }
+  } else textBlock(t.L, t.fs, cxp, r.y + r.h / 2, 400, false, col, la);
+}
+
+function drawIvanHead(r, a) {
+  const fs = Math.min(15, r.w * .021);
+  if (fs < 5 || a < .01) return;
+  const x = r.x + fs * 1.7, y = r.y + fs * 2.1;
+  cx.textAlign = 'left'; cx.textBaseline = 'middle';
+  const q = Math.max(3, fs * .42);
+  cx.fillStyle = rgba(C.up, a);
+  cx.fillRect(Math.round(x), Math.round(y - q / 2), Math.round(q), Math.round(q));
+  setFont(fs, 500, true);
+  cx.fillStyle = rgba(C.tx, a);
+  cx.fillText(IVAN.label, Math.round(x + q + fs * .7), Math.round(y));
+}
+
+function drawGrid() {
+  const L = Math.log2(Z), fr = L - Math.floor(L), sp = 56 * Math.pow(2, fr);
+  const ox = ((-cam[0] * Z * .85 + FX) % sp + sp) % sp, oy = ((-cam[1] * Z * .85 + FY) % sp + sp) % sp;
+  cx.fillStyle = rgba(C.line2, .55);
+  for (let x = ox - sp; x < W; x += sp) for (let y = oy - sp; y < H; y += sp) cx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  if (fr > .02) {
+    cx.fillStyle = rgba(C.line2, .55 * fr);
+    const h = sp / 2;
+    for (let i = -2, x = ox - sp; x < W; i++, x += h) for (let j = -2, y = oy - sp; y < H; j++, y += h) if ((i & 1) || (j & 1)) cx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  }
+}
+
+function render() {
+  cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  cx.fillStyle = rgba(C.bg, 1);
+  cx.fillRect(0, 0, W, H);
+  drawGrid();
+  HITS = []; NEXT_ACT = new Set();
+  drawScene(ROOTN.scene, 1, 1, [0, 0], 1);
+  ACT = NEXT_ACT;
+  const g = cx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .4, W / 2, H / 2, Math.max(W, H) * .8);
+  g.addColorStop(0, rgba(C.bg, 0)); g.addColorStop(1, rgba(C.bg, .75));
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+}
+
+// ---------- packets ----------
+function spawn(sc, e) { if (RM || sc.pk.length > 36) return; sc.pk.push({ e, d: 0 }); LIVE.add(sc); }
+function feed(sc, depth) {
+  if (!ACT.has(sc) || depth > 3) return;
+  if (sc.ins.length) { spawn(sc, pick(sc.ins)); return; }
+  const k = pick(sc.nodes);
+  hit(k);
+  if (k.scene) feed(k.scene, depth + 1);
+}
+function hit(n) {
+  if (RM) return;
+  n.pulse = 1; PULSE.add(n);
+  if (n.sqp) n.sqp[(Math.random() * 13) | 0] = 1;
+}
+function arrive(sc, e) {
+  const b = e.b;
+  if (b === '>') return;
+  hit(b);
+  if (b.scene) feed(b.scene, 0);
+  const outs = sc.out.get(b);
+  if (!outs) return;
+  const main = outs.filter(k => !k.log), logs = outs.filter(k => k.log);
+  if (main.length && Math.random() < .9) spawn(sc, pick(main));
+  if (logs.length && Math.random() < .5) spawn(sc, pick(logs));
+}
+function step(dt) {
+  if (!RM) for (const sc of ACT) {
+    if (!sc.srcs.length) continue;
+    sc.acc += dt * sc.rate;
+    while (sc.acc >= 1) { sc.acc -= 1; spawn(sc, pick(sc.srcs)); }
+  }
+  for (const sc of LIVE) {
+    if (!ACT.has(sc)) { sc.pk.length = 0; LIVE.delete(sc); continue; }
+    const cur = sc.pk;
+    sc.pk = [];
+    for (const p of cur) {
+      p.d += dt * sc.v * (p.e.log ? .55 : 1);
+      if (p.d >= p.e.len) arrive(sc, p.e); else sc.pk.push(p);
+    }
+  }
+  for (const n of PULSE) {
+    n.pulse = Math.max(0, n.pulse - dt * 1.5);
+    if (n.sqp) for (let i = 0; i < 13; i++) n.sqp[i] = Math.max(0, n.sqp[i] - dt * 1.2);
+    if (n.pulse <= 0 && (!n.sqp || n.sqp.every(v => v <= 0))) PULSE.delete(n);
+  }
+}
+
+// ---------- focus path (amber route from the entry to the focused node) ----------
+function bfsPath(sc, target) {
+  const prev = new Map(), Q = [];
+  for (const e of sc.srcs) {
+    const start = e.a === '<' ? e.b : e.a;
+    if (!prev.has(start)) { prev.set(start, e.a === '<' ? e : null); Q.push(start); }
+  }
+  while (Q.length) {
+    const u = Q.shift();
+    if (u === target) break;
+    for (const e of sc.out.get(u) || []) if (!e.log && e.b !== '>' && !prev.has(e.b)) { prev.set(e.b, e); Q.push(e.b); }
+  }
+  let x = target, guard = 0;
+  while (prev.get(x) && guard++ < 20) { const e = prev.get(x); PATH.add(e); if (e.a === '<') break; x = e.a; }
+}
+function onFocus() {
+  PATH = new Set();
+  for (let c = FOCUS; c && c !== ROOTN; c = c.parent) if (c.parentScene && !c.parentScene.root) bfsPath(c.parentScene, c);
+  (function walk(sc) { sc.edges.forEach(e => { e.hlT = PATH.has(e) ? 1 : 0; }); sc.nodes.forEach(n => n.scene && walk(n.scene)); })(ROOTN.scene);
+}
+
+// ---------- loop ----------
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(.05, last ? (ts - last) / 1000 : .016);
+  last = ts;
+  KD = 1 - Math.exp(-dt * 6);
+  if (flight) {
+    const B = camFor(flight.to), t = flight.dur ? (ts - flight.t0) / flight.dur : 1;
+    cam = t >= 1 ? B : vw(flight.from, B).f(ease(t));
+  }
+  Z = W / cam[2];
+  step(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+function resize() {
+  const b = $viz.getBoundingClientRect();
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = Math.max(1, b.width); H = Math.max(1, b.height);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  const small = H < 420, pad = small ? 12 : 40;
+  FW = W - 2 * (small ? 14 : 44); FH = Math.max(80, H - 2 * pad); FX = W / 2; FY = H / 2;
+  if (flight) cam = camFor(flight.to);
+}
+
+// ---------- text column ----------
+function tagger(map) {
+  const terms = [...map.keys()].sort((a, b) => b.length - a.length);
+  if (!terms.length) return esc;
+  const re = new RegExp('(?<![\\p{L}\\p{N}])(' + terms.map(reEsc).join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+  const low = new Map([...map].map(([k, v]) => [k.toLowerCase(), v]));
+  return s => esc(s).replace(re, m => tw(low.get(m.toLowerCase()), m));
+}
+function colOf(id) {
+  if (id.startsWith('frame:')) return BYID.get(id.slice(6)).scene.frames[0].col;
+  const n = BYID.get(id);
+  return n && n.col;
+}
+function tw(id, html, cls) { return `<span class="tw${cls ? ' ' + cls : ''}" data-n="${esc(id)}" style="--c:${hex(colOf(id))}">${html}</span>`; }
+
+let STEPS = [], cur = -1;
+function renderText() {
+  const w = S.work[0], ct = S.contacts, N = S.projects.length, pad = i => String(i).padStart(2, '0');
+  const steps = [];
+  const sec = (id, target, html, cls) => { steps.push(target); return `<section class="step ${cls || ''}" id="s-${id}" data-i="${steps.length - 1}">${html}</section>`; };
+  let h = '';
+  const contactsRow = `<div class="contacts"><a href="${esc(ct.telegram)}" target="_blank" rel="noopener">Telegram</a><a href="mailto:${esc(ct.email)}">${esc(ct.email)}</a><a href="${esc(ct.github)}" target="_blank" rel="noopener">GitHub</a><a href="${esc(ct.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></div>`;
+  h += sec('hero', 'root', `<p class="k">${esc(S.eyebrow)}</p><h1>${esc(S.name)}</h1><p class="head">${esc(S.headline)}</p><p class="mu">${esc(S.subhead)}</p><p class="mu">${esc(S.about.long)}</p>
+    <div class="status">${esc(S.status)}</div>${contactsRow}
+    <div class="hl4">${S.highlights.map(x => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`, 'hero');
+
+  const tExp = tagger(TERMS.exp);
+  h += sec('exp', 'exp', `<p class="k">${esc(U.kExp)}</p><h2>${tw('exp/job', esc(w.role))}</h2><p class="mu">${esc(w.place)} · ${esc(w.period)}</p>
+    <ul class="did">${w.did.map(d => `<li>${tExp(d)}</li>`).join('')}</ul>`);
+
+  h += sec('proj', 'proj', `<p class="k">${esc(U.kProj)}</p><h2>${esc(S.highlights[3].value)} ${esc(S.highlights[3].label)}</h2>
+    <ol class="idx">${S.projects.map((p, i) => `<li><a href="#s-${esc(p.id)}" data-n="${esc(p.id)}"><i>${pad(i + 1)}</i>${esc(p.title)}</a></li>`).join('')}</ol>`);
+
+  S.projects.forEach((p, i) => {
+    const t = tagger(TERMS[p.id]);
+    const chips = p.stack.map(s => {
+      const id = TERMS[p.id].get(s) || [...TERMS[p.id]].find(([k]) => k.toLowerCase() === s.toLowerCase())?.[1];
+      return id ? tw(id, esc(s), 'chip') : `<span class="chip">${esc(s)}</span>`;
+    }).join('');
+    h += sec(p.id, p.id, `<p class="k"><b>${pad(i + 1)}</b> / ${pad(N)}</p><h3>${esc(p.title)}</h3><p class="mu">${t(p.context)}</p>
+      <p><span class="lbl">${esc(U.role)}</span>${t(p.role)}</p>
+      <ul class="did">${p.did.map(d => `<li>${t(d)}</li>`).join('')}</ul>
+      ${p.result ? `<p class="res"><span class="lbl">${esc(U.res)}</span>${t(p.result)}</p>` : ''}
+      <div class="chips">${chips}</div>
+      ${p.link ? `<a class="lnk" href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)} ↗</a>` : ''}`);
+  });
+
+  const tSt = tagger(TERMS.stack);
+  h += sec('stack', 'stack', `<p class="k">${esc(U.kStack)}</p><h2>${esc(S.subhead.split('.')[0])}</h2><p>${tSt(S.about.short)}</p>
+    ${S.stack.map((g, i) => `<div class="sg"><h4>${esc(g.group)}</h4><div class="chips">${g.items.map((it, j) => tw('stack/' + i + '/' + j, esc(it), 'chip')).join('')}</div></div>`).join('')}
+    <p class="mu" style="margin-top:16px">${tSt(S.about.deploy)}</p>`);
+
+  const E = S.education.length;
+  h += sec('edu', 'edu', `<p class="k">${esc(U.kEdu)}</p><ul class="edu">${S.education.map((e, k) => `<li>${tw('edu/' + (E - 1 - k), `<b>${esc(e.degree)}</b>`)}<span>${esc(e.place)} · ${esc(e.period)}</span>${e.note ? `<span>${esc(e.note)}</span>` : ''}</li>`).join('')}</ul>`);
+
+  h += sec('contact', 'contact', `<p class="k">${esc(U.kContact)}</p><h2>${esc(U.write)}</h2><div class="status">${esc(S.status)}</div>
+    <div class="big">
+      <a href="${esc(ct.telegram)}" target="_blank" rel="noopener" data-n="contact/telegram">Telegram <span>${esc(ct.telegram.replace('https://', ''))}</span></a>
+      <a href="mailto:${esc(ct.email)}" data-n="contact/email">Email <span>${esc(ct.email)}</span></a>
+      <a href="${esc(ct.github)}" target="_blank" rel="noopener" data-n="contact/github">GitHub <span>${esc(ct.github.replace('https://', ''))}</span></a>
+      <a href="${esc(ct.linkedin)}" target="_blank" rel="noopener" data-n="contact/linkedin">LinkedIn <span>${esc(ct.linkedin.replace('https://www.', ''))}</span></a>
+    </div>`);
+  $txt.innerHTML = h;
+  STEPS = [...$txt.querySelectorAll('.step')].map((el, i) => ({ el, target: steps[i] }));
+}
+
+function triggerY() {
+  if (innerWidth <= 900) { const b = $viz.getBoundingClientRect().bottom; return b + (innerHeight - b) * .35; }
+  return innerHeight * .5;
+}
+function activate(i, instant) {
+  if (i === cur && !instant) return;
+  cur = i;
+  STEPS.forEach((s, k) => s.el.classList.toggle('on', k === i));
+  HL = null;
+  flyTo(BYID.get(STEPS[i].target), instant);
+}
+function pickStep() {
+  const ty = triggerY();
+  let idx = 0;
+  STEPS.forEach((s, i) => { if (s.el.getBoundingClientRect().top <= ty) idx = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) idx = STEPS.length - 1;
+  activate(idx);
+}
+function goStep(i) {
+  const el = STEPS[i].el;
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - triggerY() + 24, behavior: RM ? 'auto' : 'smooth' });
+}
+function resolveHL(id) {
+  if (id.startsWith('frame:')) { const n = BYID.get(id.slice(6)); return n && n.scene.frames[0]; }
+  return BYID.get(id) || null;
+}
+
+// ---------- input ----------
+let ticking = false;
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; pickStep(); }); } }, { passive: true });
+addEventListener('resize', () => { resize(); pickStep(); });
+
+function hlFrom(e) {
+  const t = e.target.closest && e.target.closest('[data-n]');
+  $txt.querySelectorAll('.tw.hl').forEach(x => x.classList.remove('hl'));
+  if (!t || !t.closest('.step.on')) { HL = null; return; }
+  HL = resolveHL(t.dataset.n);
+}
+$txt.addEventListener('mouseover', hlFrom);
+$txt.addEventListener('focusin', hlFrom);
+$txt.addEventListener('mouseleave', () => { HL = null; });
+$txt.addEventListener('click', e => {
+  const a = e.target.closest('.idx a');
+  if (!a) return;
+  e.preventDefault();
+  goStep(STEPS.findIndex(s => s.target === a.dataset.n));
+});
+
+function stepOfNode(n) {
+  if (n.go) n = BYID.get(n.go);
+  for (let k = n; k; k = k.parent) { const i = STEPS.findIndex(s => s.target === k.id); if (i >= 0) return i; }
+  return -1;
+}
+function hitAt(x, y) {
+  let best = null;
+  for (const h of HITS) if (x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h && (!best || h.d >= best.d)) best = h;
+  return best ? best.n : null;
+}
+cv.addEventListener('mousemove', e => {
+  const h = hitAt(e.offsetX, e.offsetY), i = h ? stepOfNode(h) : -1;
+  HOVER = h && (h.href || (i >= 0 && i !== cur)) ? h : null;
+  cv.style.cursor = HOVER ? 'pointer' : 'default';
+});
+cv.addEventListener('mouseleave', () => { HOVER = null; });
+cv.addEventListener('click', e => {
+  const h = hitAt(e.offsetX, e.offsetY);
+  if (!h) return;
+  if (h.href) { if (h.href.startsWith('mailto:')) location.href = h.href; else window.open(h.href, '_blank', 'noopener'); return; }
+  const i = stepOfNode(h);
+  if (i >= 0 && i !== cur) goStep(i);
+});
+document.getElementById('job').addEventListener('click', e => { e.preventDefault(); goStep(STEPS.length - 1); });
+document.getElementById('brand').addEventListener('click', e => { e.preventDefault(); goStep(0); });
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => window.__setLang(b.dataset.l)));
+
+window.__setLang = l => {
+  if (!SITE[l]) return;
+  const keep = cur >= 0 ? cur : 0, rel = STEPS[keep] ? STEPS[keep].el.getBoundingClientRect().top : null;
+  lang = l;
+  LIVE.clear(); PULSE.clear(); HL = null; HOVER = null;
+  build();
+  renderText();
+  if (rel !== null) scrollTo(0, STEPS[keep].el.getBoundingClientRect().top + scrollY - rel);
+  cur = -1;
+  activate(keep, true);
+  document.documentElement.lang = l;
+  document.title = U.title + ' · L0GIN0UT';
+  cv.setAttribute('aria-label', U.aria);
+  document.getElementById('brand').textContent = S.name;
+  document.getElementById('job').textContent = U.job;
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+};
+window.__step = () => cur >= 0 && STEPS[cur].target;
+
+resize();
+window.__setLang('ru');
+pickStep();
+if (document.fonts) Promise.all([document.fonts.load('400 13px Geologica'), document.fonts.load('500 13px "Martian Mono"')]).then(() => BW.clear(), () => {});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
