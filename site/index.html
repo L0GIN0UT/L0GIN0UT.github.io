@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" id="favicon" href="icons/scheme.svg" type="image/svg+xml">
 <title>Иван Логин — Python backend-разработчик</title>
 <style>
 :root{--bg:#0b0b0c;--ink:#ecebe6;--mu:#8d8b85;--line:rgba(255,255,255,.14);--acc:#ff5b1f}
@@ -90,6 +90,7 @@ function srcFor(i) { return `${VERSIONS[i].file}?lang=${lang()}` }
 function remember(i) {
   cur = i
   localStorage.setItem('site-v-last', VERSIONS[i].key)
+  document.getElementById('favicon').href = `icons/${VERSIONS[i].key}.svg`
   const u = new URL(location.href)
   u.searchParams.set('v', VERSIONS[i].key)
   history.replaceState(null, '', u)
