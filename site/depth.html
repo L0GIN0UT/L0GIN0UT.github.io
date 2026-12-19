@@ -212,8 +212,8 @@ dialog#brief::backdrop{background:rgba(4,4,3,.8)}
 <header class="bar">
   <a class="mark" id="mark" href="#top"></a>
   <div class="lang" role="group" id="lang">
-    <button type="button" data-lang="ru" lang="ru">RU</button>
     <button type="button" data-lang="en" lang="en">EN</button>
+    <button type="button" data-lang="ru" lang="ru">RU</button>
   </div>
   <button class="brief-btn" id="brief-open" type="button" aria-haspopup="dialog" aria-controls="brief"></button>
 </header>
@@ -227,6 +227,7 @@ dialog#brief::backdrop{background:rgba(4,4,3,.8)}
   <p style="padding:96px 24px 24px"><a href="https://t.me/L0GIN0UT">Telegram</a> · <a href="mailto:ivan.login.02@outlook.com">ivan.login.02@outlook.com</a> · <a href="https://github.com/L0GIN0UT">GitHub</a> · <a href="https://www.linkedin.com/in/ivan-login/">LinkedIn</a></p>
 </noscript>
 
+<script src="lang.js"></script>
 <script src="data.js"></script>
 <script src="shapes.js"></script>
 <script src="logo-marks.js"></script>
@@ -396,7 +397,7 @@ dialog#brief::backdrop{background:rgba(4,4,3,.8)}
     const q = new URLSearchParams(location.search).get('lang');
     if (q && SITE[q]) return q;
     const stored = readStoredLang();
-    return stored && SITE[stored] ? stored : 'ru';
+    return stored && SITE[stored] ? stored : defaultLang();
   }
   function setLang(l) {
     if (!SITE[l]) return;

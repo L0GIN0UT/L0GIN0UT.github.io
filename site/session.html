@@ -252,8 +252,8 @@ dialog#brief::backdrop{background:rgba(3,4,5,.74)}
   <a class="mark" href="#hero" id="mark"><span class="m-in" id="markIn"></span><span class="m-out" id="markOut"></span></a>
   <div class="top-r">
     <div class="lang" role="group" id="langGroup">
-      <button type="button" data-lang="ru" lang="ru">RU</button>
       <button type="button" data-lang="en" lang="en">EN</button>
+      <button type="button" data-lang="ru" lang="ru">RU</button>
     </div>
     <button class="brief-btn" id="briefOpen" type="button" aria-haspopup="dialog"></button>
   </div>
@@ -348,6 +348,7 @@ dialog#brief::backdrop{background:rgba(3,4,5,.74)}
   </div>
 </dialog>
 
+<script src="lang.js"></script>
 <script src="data.js"></script>
 <script src="shapes.js"></script>
 <script src="logo-marks.js"></script>
@@ -394,7 +395,7 @@ function pickLang() {
   if (q && I18N[q] && window.SITE[q]) return q;
   let s = null;
   try { s = localStorage.getItem('site-lang'); } catch (err) { s = null; }
-  return s && I18N[s] && window.SITE[s] ? s : 'ru';
+  return s && I18N[s] && window.SITE[s] ? s : defaultLang();
 }
 let lang = pickLang(), D = window.SITE[lang], T = I18N[lang];
 

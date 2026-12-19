@@ -215,8 +215,8 @@ html:has(#brief[open]){overflow:hidden}
   <a class="job" id="job" href="#s-contact"></a>
   <button class="brief-btn" id="brief-open" type="button" aria-haspopup="dialog" aria-controls="brief"></button>
   <div class="lang" role="group" aria-label="language">
-    <button type="button" data-l="ru" aria-pressed="true">RU</button>
     <button type="button" data-l="en" aria-pressed="false">EN</button>
+    <button type="button" data-l="ru" aria-pressed="true">RU</button>
   </div>
   <nav class="rail" id="rail"></nav>
 </header>
@@ -226,6 +226,7 @@ html:has(#brief[open]){overflow:hidden}
   <div class="txt" id="txt"></div>
 </main>
 
+<script src="lang.js"></script>
 <script src="data.js"></script>
 <script>
 (() => {
@@ -2647,7 +2648,7 @@ resize();
 window.__setLang((() => {
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'ru' || q === 'en') return q;
-  try { return localStorage.getItem('site-lang') === 'en' ? 'en' : 'ru'; } catch (e) { return 'ru'; }
+  try { const s = localStorage.getItem('site-lang'); return s === 'en' || s === 'ru' ? s : defaultLang(); } catch (e) { return defaultLang(); }
 })());
 // settle on the step the browser restored the scroll to, and show it at once
 measurePages();

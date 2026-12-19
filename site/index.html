@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   <span class="pl-who" aria-hidden="true"><span class="pl-in"><span class="n" id="plLabel"></span> <span id="plText"></span></span></span>
   <span class="pl-dots" id="plDots"></span>
 </nav>
+<script src="lang.js"></script>
 <script>
 const VERSIONS = [
   { key: 'scheme', file: 'scheme.html', accent: '#3ddc84', name: { ru: 'Схема', en: 'Diagram' } },
@@ -72,7 +73,7 @@ function bez(x1, y1, x2, y2) {
 const ease = bez(0.55, 0.05, 0.25, 1)
 const rect = (x, y, w, h) => `M${x.toFixed(1)} ${y.toFixed(1)}h${w.toFixed(1)}v${h.toFixed(1)}h${(-w).toFixed(1)}z`
 
-const lang = () => (localStorage.getItem('site-lang') === 'en' ? 'en' : 'ru')
+const lang = () => { const s = localStorage.getItem('site-lang'); return s === 'en' || s === 'ru' ? s : defaultLang() }
 const params = new URLSearchParams(location.search)
 let front = document.getElementById('va'), back = document.getElementById('vb')
 let cur = -1, busy = false

@@ -292,7 +292,7 @@ html.src #status{transform:none}
       <a href="#about" data-t="nav.about"></a><a href="#projects" data-t="nav.projects"></a><a href="#stack" data-t="nav.stack"></a><a href="#edu" data-t="nav.edu"></a><a href="#contacts" data-t="nav.contacts"></a>
     </nav>
     <div class="seg" role="group" id="langs" data-ta="langLabel">
-      <button type="button" data-l="ru" lang="ru">RU</button><button type="button" data-l="en" lang="en">EN</button>
+      <button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="ru" lang="ru">RU</button>
     </div>
     <button id="brief-open" class="bar-brief" type="button" aria-haspopup="dialog"></button>
     <div id="tog" class="tog" role="group" data-ta="togLabel">
@@ -326,6 +326,7 @@ html.src #status{transform:none}
 
 <div id="status" aria-hidden="true"><b>src/</b><span id="st-files"></span><span class="r" data-t="statusHint"></span></div>
 
+<script src="lang.js"></script>
 <script src="data.js"></script>
 <script>
 (() => {
@@ -369,7 +370,7 @@ const UI = {
 };
 const qLang = new URLSearchParams(location.search).get('lang');
 const readStored = () => { try { return localStorage.getItem('site-lang'); } catch { return null; } };
-let lang = LANGS.includes(qLang) ? qLang : LANGS.includes(readStored()) ? readStored() : 'ru';
+let lang = LANGS.includes(qLang) ? qLang : LANGS.includes(readStored()) ? readStored() : defaultLang();
 let S = SITE[lang], T = UI[lang];
 
 /* per-project flow shown in the view and as `pipeline=` in projects.py; ids missing here fall back to the stack */

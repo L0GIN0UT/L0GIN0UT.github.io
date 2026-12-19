@@ -255,8 +255,8 @@ dialog.brief::backdrop{background:rgba(4,4,5,.78);backdrop-filter:blur(3px)}
   <div class="tools">
     <button type="button" class="tool" id="brief-open" aria-haspopup="dialog"></button>
     <div class="lang" role="group" id="lang">
-      <button type="button" data-lang="ru">RU</button>
       <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
     </div>
   </div>
 </header>
@@ -320,6 +320,7 @@ dialog.brief::backdrop{background:rgba(4,4,5,.78);backdrop-filter:blur(3px)}
   </div>
 </dialog>
 
+<script src="lang.js"></script>
 <script src="data.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <script type="module">
@@ -368,7 +369,7 @@ const pickLang = () => {
   if (q === 'ru' || q === 'en') return q;
   let s = null;
   try { s = localStorage.getItem('site-lang'); } catch { s = null; }
-  return s === 'en' || s === 'ru' ? s : 'ru';
+  return s === 'en' || s === 'ru' ? s : defaultLang();
 };
 let lang = pickLang();
 const D = () => SITE[lang];
