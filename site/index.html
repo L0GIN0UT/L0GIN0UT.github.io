@@ -87,13 +87,20 @@ function nextIndex(exclude) {
 
 function srcFor(i) { return `${VERSIONS[i].file}?lang=${lang()}` }
 
+// Chrome shows the icon it stored for the new ?v= URL after replaceState; a fresh <link> overrides it
+function setIcon(key) {
+  const old = document.getElementById('favicon'), link = old.cloneNode()
+  link.href = `icons/${key}.svg?v=2`
+  old.replaceWith(link)
+}
+
 function remember(i) {
   cur = i
   localStorage.setItem('site-v-last', VERSIONS[i].key)
-  document.getElementById('favicon').href = `icons/${VERSIONS[i].key}.svg`
   const u = new URL(location.href)
   u.searchParams.set('v', VERSIONS[i].key)
   history.replaceState(null, '', u)
+  setIcon(VERSIONS[i].key)
   front.title = VERSIONS[i].name[lang()]
   renderPlaque()
 }
